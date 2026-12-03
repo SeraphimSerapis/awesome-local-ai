@@ -5,6 +5,22 @@ Monday in UTC. Contributors add a fragment in `changelog.d/` with their catalog
 PR, and maintainers compile fragments into weekly sections with
 `python3 scripts/catalog.py changelog`.
 
+## Week of 2026-11-23
+
+### Added
+
+- [AudioSmith](https://github.com/hehehai/AudioSmith), a macOS voice studio for text to speech, voice cloning, audiobooks, dubbing and transcription on MLX, with a local OpenAI-compatible API and MCP server.
+- [VoxtMini](https://github.com/hehehai/VoxtMini), macOS voice input that transcribes, translates and rewrites at the cursor with local Qwen3-ASR or Whisper models on MLX.
+
+### Updated
+
+- [TandemEngine (TandemLLM)](https://github.com/TandemLLM/TandemEngine), updated the canonical repository URL, commit-pinned evidence, and summary after the upstream rename and TandemApp split.
+- Refreshed commit-pinned evidence and fixed factual drift for [ClickHouse Loom](https://github.com/ClickHouse/loom) (published v1.3.0 release and local Ollama preset), [sparkrun](https://github.com/spark-arena/sparkrun) (SparkRoute moved to an optional external plugin with LiteLLM default), and [whichquant](https://github.com/ngo-binh0108/whichquant) (cleared unverified hardware tags, switched local_mode to local-client, and noted source-only distribution).
+
+### Removed
+
+- Removed [agent-qa](https://github.com/vostride/agent-qa) (non-OSI FSL-1.1-ALv2 source-available license and ephemeral external docs) and [DGX Spark Fan Control](https://github.com/christopherowen/dgx-spark-fan-control) (unanswered breakage on current DGX Spark kernel and EC firmware), and retired the unused `ios`, `ipados`, and `tune-systems` taxonomy tags.
+
 ## Week of 2026-11-16
 
 ### Added
@@ -12,6 +28,8 @@ PR, and maintainers compile fragments into weekly sections with
 - [vLLM Windows Build](https://github.com/aivrar/vllm-windows-build), community native Windows wheels and patches for single-GPU vLLM serving with an OpenAI-compatible API on NVIDIA GPUs, without WSL or Docker.
 - [Off Grid AI](https://github.com/off-grid-ai/OGAD), a desktop app for macOS, Windows and Linux that runs chat, vision, image generation, transcription and speech locally, with a local OpenAI-compatible gateway API, optional API-key authentication and an optional paid Pro layer in a separate package.
 - [RAI](https://github.com/Classevelabs/rai), a Rust engine that runs 4-bit language models on the CPU, with one-step installers for Windows, macOS and Linux, a local chat page and API, and pinned starter models.
+- [ClickHouse Loom](https://github.com/ClickHouse/loom), a self-hosted MCP server for shared agent memory, cited document retrieval and code intelligence, with documented local model configuration and preview limitations.
+- [Live Translator](https://github.com/umutcetinkaya/live-translator), a macOS menu bar app that shows live translated subtitles for any system audio, translating on the device with TranslateGemma through MLX.
 
 ### Updated
 
