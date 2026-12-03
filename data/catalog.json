@@ -1047,6 +1047,85 @@
       "health_flags": []
     },
     {
+      "id": "sahkarmi",
+      "name": "Sahkarmi",
+      "repository": "https://github.com/ganguydhrubo/Sahkarmi",
+      "description": "Run local-first desktop AI coworkers with a built-in browser, local file search, approval pauses, and Ollama or LM Studio support.",
+      "category": "applications",
+      "use_cases": [
+        "run-local-agents",
+        "chat-with-models",
+        "use-local-agents"
+      ],
+      "platforms": [
+        "windows",
+        "macos"
+      ],
+      "hardware": [],
+      "local_mode": "local-client",
+      "compatibility": [
+        "Connects to local Ollama (http://127.0.0.1:11434/v1), LM Studio (http://127.0.0.1:1234/v1), and OpenAI-compatible endpoints via bundled OpenCode.",
+        "Supports local SQLite FTS5 and optional SHA-256-verified potion-base-8M static embeddings for knowledge search, plus optional sherpa-onnx, Whisper, and Kokoro voice models."
+      ],
+      "limitations": [
+        "Marked as a development preview in README.md; coworkers run with local file, command, network, and embedded browser access, and approval pauses before payments, sends, or web forms rely on model instruction compliance rather than an OS container sandbox.",
+        "Requires a separately running local model server (such as Ollama or LM Studio) or an external CLI/API key for inference; plain HTTP is restricted to localhost and LAN addresses.",
+        "No Sahkarmi account or cloud sign-in is required for local models or bundled OpenCode free models; optional sign-in applies only if you connect external providers (Claude, Codex, Google Antigravity) or sign into sites in the embedded browser.",
+        "Windows x64 installer is at v0.38.0 while macOS builds remain at v0.37.0 in releases; installed builds check GitHub Releases for updates.",
+        "Opt-in daily user count and app health telemetry/analytics counters are off by default until enabled in Settings > About; third-party bundled and on-request assets are listed in NOTICE (MIT, SIL OFL 1.1, CC BY 4.0, Apache-2.0)."
+      ],
+      "license": {
+        "spdx": "Apache-2.0",
+        "url": "https://raw.githubusercontent.com/ganguydhrubo/Sahkarmi/806c86fea057d044dad4c0537d0a33334f61386a/LICENSE"
+      },
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/ganguydhrubo/Sahkarmi/806c86fea057d044dad4c0537d0a33334f61386a/README.md",
+          "note": "Documents local-first desktop coworkers, embedded WebContentsView browser, permission-gated desktop control, approval inbox, and development preview caveats."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/ganguydhrubo/Sahkarmi/806c86fea057d044dad4c0537d0a33334f61386a/src/backend/own-ai.ts",
+          "note": "Implements Your own AI connections for Ollama (127.0.0.1:11434/v1), LM Studio (127.0.0.1:1234/v1), and OpenAI-compatible endpoints via bundled OpenCode with DPAPI key storage and local-address HTTP checks."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/ganguydhrubo/Sahkarmi/806c86fea057d044dad4c0537d0a33334f61386a/src/backend/knowledge/embedding-model-store.ts",
+          "note": "Documents optional SHA-256-verified potion-base-8M static embedding model download for local knowledge search."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/ganguydhrubo/Sahkarmi/806c86fea057d044dad4c0537d0a33334f61386a/CHANGELOG.md",
+          "note": "Documents v0.38.0 release additions including Your own AI (Ollama/LM Studio), saved logins, browser profiles, and opt-in app health."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/ganguydhrubo/Sahkarmi/806c86fea057d044dad4c0537d0a33334f61386a/PRIVACY.md",
+          "note": "Documents local data storage, GitHub Releases update checks, and opt-in daily count and app health counters."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/ganguydhrubo/Sahkarmi/806c86fea057d044dad4c0537d0a33334f61386a/NOTICE",
+          "note": "Lists Apache-2.0 attribution and third-party licenses for bundled OpenCode, fonts, and optional voice models."
+        }
+      ],
+      "last_reviewed": "2026-12-03",
+      "record_path": "data/projects/sahkarmi.json",
+      "labels": {
+        "category": "Applications and model management",
+        "local_mode": "Local client or agent",
+        "use_cases": [
+          "Run autonomous agents with local models",
+          "Chat with a local model",
+          "Connect a coding agent to a local model"
+        ],
+        "platforms": [
+          "Windows",
+          "macOS"
+        ],
+        "hardware": []
+      },
+      "health": null,
+      "health_flags": [
+        "unchecked"
+      ]
+    },
+    {
       "id": "spark-doctor",
       "name": "Spark Doctor",
       "repository": "https://github.com/joeynyc/spark-doctor",

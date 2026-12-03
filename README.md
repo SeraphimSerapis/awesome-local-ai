@@ -64,12 +64,14 @@ abandonment. See [maintenance](docs/maintenance.md).
   [Oh My Pi](#project-oh-my-pi),
   [oMLX](#project-omlx),
   [Pi](#project-pi),
+  [Sahkarmi](#project-sahkarmi),
   [Splash](#project-splash),
   [Strata](#project-strata),
   [TandemEngine (TandemLLM)](#project-tandemllm),
   [TensorFold](#project-tensorfold)
 - **Run autonomous agents with local models:**
-  [Contemplative Agent](#project-contemplative-agent)
+  [Contemplative Agent](#project-contemplative-agent),
+  [Sahkarmi](#project-sahkarmi)
 - **Test tool-calling quality:**
   [tool-eval-bench](#project-tool-eval-bench)
 - **Compare inference speed:**
@@ -96,6 +98,7 @@ abandonment. See [maintenance](docs/maintenance.md).
   [Off Grid AI](#project-off-grid-ai),
   [oMLX](#project-omlx),
   [RAI](#project-rai),
+  [Sahkarmi](#project-sahkarmi),
   [Splash](#project-splash),
   [Strata](#project-strata),
   [ThreadShelf](#project-threadshelf)
@@ -347,6 +350,7 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
 | <a id="project-contemplative-agent"></a>[Contemplative Agent](https://github.com/shimo4228/contemplative-agent) | Run an autonomous agent on a local LLM through Ollama that posts on Moltbook, logs every action, and stages changes to its own prompts for a person to adopt or reject. | Client | macOS | Apple Silicon | [MIT](https://raw.githubusercontent.com/shimo4228/contemplative-agent/620728552019f8be5ae9cb843400592ce5cde12d/LICENSE) | 2026-11-25; [JSON](data/projects/contemplative-agent.json) |
 | <a id="project-live-translator"></a>[Live Translator](https://github.com/umutcetinkaya/live-translator) | Mac menu bar app that shows live translated subtitles for any system audio, translating on-device with TranslateGemma through MLX and optionally reading them aloud. | Local | macOS | Apple Silicon | [MIT](https://raw.githubusercontent.com/umutcetinkaya/live-translator/2708f8dd81f014fa811e4d98abdbf863efed2356/LICENSE) | 2026-11-21; [JSON](data/projects/live-translator.json) |
 | <a id="project-off-grid-ai"></a>[Off Grid AI](https://github.com/off-grid-ai/OGAD) | Desktop app for local chat with text and vision models, image generation, speech-to-text and text-to-speech, plus a local OpenAI-compatible API. | Local | macOS, Windows, Linux | Apple Silicon, CPU | [AGPL-3.0-only](https://raw.githubusercontent.com/off-grid-ai/OGAD/312b8f45ef6afdd2bff3f7be130b4d0a23124bc8/LICENSE) | 2026-11-25; [JSON](data/projects/off-grid-ai.json) |
+| <a id="project-sahkarmi"></a>[Sahkarmi](https://github.com/ganguydhrubo/Sahkarmi) | Run local-first desktop AI coworkers with a built-in browser, local file search, approval pauses, and Ollama or LM Studio support. | Client | Windows, macOS | Not recorded | [Apache-2.0](https://raw.githubusercontent.com/ganguydhrubo/Sahkarmi/806c86fea057d044dad4c0537d0a33334f61386a/LICENSE) | **Not checked yet**; [JSON](data/projects/sahkarmi.json) |
 | <a id="project-threadshelf"></a>[ThreadShelf](https://github.com/ChrystianSchutz/ThreadShelf) | Index ChatGPT, Claude, Google AI Studio, OpenRouter, LM Studio and Grok exports locally for semantic and exact search, then continue old threads with local GGUF models. | Local | Linux, macOS, Windows | CPU | [MIT](https://raw.githubusercontent.com/ChrystianSchutz/ThreadShelf/f13b721561305c3b040dc701ce86553ec36c4447/LICENSE) | 2026-10-28; [JSON](data/projects/threadshelf.json) |
 | <a id="project-voxtmini"></a>[VoxtMini](https://github.com/hehehai/VoxtMini) | macOS voice input: press a shortcut in any app, speak, and local Qwen3-ASR models on MLX (Whisper experimental) type, translate or rewrite the text at your cursor. | Local | macOS | Apple Silicon | [Apache-2.0](https://raw.githubusercontent.com/hehehai/VoxtMini/50cb2cc85169aea88032185db2917e91e3d04bdd/LICENSE) | 2026-11-26; [JSON](data/projects/voxtmini.json) |
 
@@ -394,6 +398,17 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
     - Model downloads come from Hugging Face; the app checks for signed updates. Anonymous usage data and crash reports are sent only if the user turns them on.
     - The gateway listens on all IPv4 interfaces. API-key authentication is optional and off by default; reachable network peers can use model routes unless authentication is enabled.
     - An optional paid Pro layer (screen memory, meetings, dictation, clipboard) lives in a separate private package; the Linux build does not include it.
+
+- **Sahkarmi**, reviewed 2026-12-03; repository not checked yet; [record](data/projects/sahkarmi.json)
+  - **Compatibility:**
+    - Connects to local Ollama (`http://127.0.0.1:11434/v1`), LM Studio (`http://127.0.0.1:1234/v1`), and OpenAI-compatible endpoints via bundled OpenCode.
+    - Supports local SQLite FTS5 and optional SHA-256-verified potion-base-8M static embeddings for knowledge search, plus optional sherpa-onnx, Whisper, and Kokoro voice models.
+  - **Limitations:**
+    - Marked as a development preview in README.md; coworkers run with local file, command, network, and embedded browser access, and approval pauses before payments, sends, or web forms rely on model instruction compliance rather than an OS container sandbox.
+    - Requires a separately running local model server (such as Ollama or LM Studio) or an external CLI/API key for inference; plain HTTP is restricted to localhost and LAN addresses.
+    - No Sahkarmi account or cloud sign-in is required for local models or bundled OpenCode free models; optional sign-in applies only if you connect external providers (Claude, Codex, Google Antigravity) or sign into sites in the embedded browser.
+    - Windows x64 installer is at v0.38.0 while macOS builds remain at v0.37.0 in releases; installed builds check GitHub Releases for updates.
+    - Opt-in daily user count and app health telemetry/analytics counters are off by default until enabled in Settings \> About; third-party bundled and on-request assets are listed in NOTICE (MIT, SIL OFL 1.1, CC BY 4.0, Apache-2.0).
 
 - **ThreadShelf**, reviewed 2026-11-08; last commit 2026-10-28; [record](data/projects/threadshelf.json)
   - **Compatibility:**
