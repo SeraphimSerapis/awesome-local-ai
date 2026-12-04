@@ -501,6 +501,12 @@
         "chat-with-models",
         "extend-agents"
       ],
+      "platforms": [
+        "macos"
+      ],
+      "hardware": [
+        "apple-silicon"
+      ],
       "local_mode": "local",
       "compatibility": [
         "Transcribes audio and video on device with Whisper through the bundled whisper.cpp worker or Qwen3-ASR through audio.cpp with Silero VAD. Speaker diarization is a separate sherpa-onnx capability using Pyannote 3.0 and speaker-embedding models to label timestamped segments.",
@@ -512,7 +518,7 @@
         "Release artifacts target macOS 14+ on Apple Silicon and Intel, and Windows 10 version 2004+ x64. Linux and Windows ARM are not supported. This entry does not claim real-machine acceptance for any target.",
         "On-device capabilities download their model weights on first use rather than during installation; a missing model is reported before the feature runs.",
         "AI answers and generated content need a model connection, local or cloud; editing, organization, search, transcription and OCR work without one.",
-        "When a desktop build has the analytics endpoint configured, it sends at most one app_started event per installation per UTC day. The event includes a persistent random installation UUID, app version, platform and event name, but no library content. The local analytics preference is enabled by default and can be disabled in Settings → About; builds without the endpoint send no event.",
+        "When a desktop build has the analytics endpoint configured, it sends at most one app_started event per installation per UTC day. The event includes a persistent random installation UUID, app version, platform and event name, but no library content. The local analytics preference is enabled by default and can be disabled in Settings \u2192 About; builds without the endpoint send no event.",
         "The library is single-user and local, with no sync service or shared workspace.",
         "Public installers are not yet Apple-notarized or Authenticode-signed, so macOS and Windows may require a first-launch security confirmation."
       ],
@@ -550,6 +556,12 @@
         "use_cases": [
           "Chat with a local model",
           "Add skills, extensions, or MCP tools"
+        ],
+        "platforms": [
+          "macOS"
+        ],
+        "hardware": [
+          "Apple Silicon"
         ]
       },
       "health": null,
