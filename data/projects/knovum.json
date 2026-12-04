@@ -1,0 +1,59 @@
+{
+  "id": "knovum",
+  "name": "Knovum",
+  "repository": "https://github.com/madebyzan/knovum",
+  "description": "Desktop knowledge workspace where notes, PDFs and recordings are indexed on device and answers cite the page, paragraph or timestamp.",
+  "category": "applications",
+  "use_cases": [
+    "chat-with-models",
+    "extend-agents"
+  ],
+  "platforms": [
+    "macos"
+  ],
+  "hardware": [
+    "apple-silicon"
+  ],
+  "local_mode": "local",
+  "compatibility": [
+    "Transcribes audio and video on device with Whisper through the bundled whisper.cpp worker or Qwen3-ASR through audio.cpp with Silero VAD. Speaker diarization is a separate sherpa-onnx capability using Pyannote 3.0 and speaker-embedding models to label timestamped segments.",
+    "Indexes the library with Qwen3-Embedding-0.6B through Candle; keyword and semantic search need no model server. Embeddings and supported transcription paths use Metal on Apple Silicon.",
+    "Runs OCR, speech synthesis and image tools with on-device models. AI answers and generated content use a configured provider, including Ollama or any OpenAI-compatible endpoint.",
+    "Publishes the Space over a loopback-only MCP server and connects outbound MCP servers as agent extensions."
+  ],
+  "limitations": [
+    "Release artifacts target macOS 14+ on Apple Silicon and Intel, and Windows 10 version 2004+ x64. Linux and Windows ARM are not supported. This entry does not claim real-machine acceptance for any target.",
+    "On-device capabilities download their model weights on first use rather than during installation; a missing model is reported before the feature runs.",
+    "AI answers and generated content need a model connection, local or cloud; editing, organization, search, transcription and OCR work without one.",
+    "When a desktop build has the analytics endpoint configured, it sends at most one app_started event per installation per UTC day. The event includes a persistent random installation UUID, app version, platform and event name, but no library content. The local analytics preference is enabled by default and can be disabled in Settings → About; builds without the endpoint send no event.",
+    "The library is single-user and local, with no sync service or shared workspace.",
+    "Public installers are not yet Apple-notarized or Authenticode-signed, so macOS and Windows may require a first-launch security confirmation."
+  ],
+  "license": {
+    "spdx": "MIT",
+    "url": "https://raw.githubusercontent.com/madebyzan/knovum/67abd73cdb7f451183bcc4f7d9ea743d61b2f006/LICENSE"
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/madebyzan/knovum/67abd73cdb7f451183bcc4f7d9ea743d61b2f006/README.md",
+      "note": "Current product scope, on-device capability table with the correct runtime for each model, Ollama and OpenAI-compatible providers, and the loopback MCP server."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/madebyzan/knovum/67abd73cdb7f451183bcc4f7d9ea743d61b2f006/docs/analytics.md",
+      "note": "Desktop analytics endpoint configuration, default-on local preference, persistent installation UUID, event fields, daily frequency, opt-out, and retention."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/madebyzan/knovum/67abd73cdb7f451183bcc4f7d9ea743d61b2f006/docs/platform-matrix.md",
+      "note": "Supported release targets and the distinction between CI build support and real-machine acceptance evidence."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/madebyzan/knovum/67abd73cdb7f451183bcc4f7d9ea743d61b2f006/docs/local-models.md",
+      "note": "Qwen3 embedding runtime (Candle), transcription runtimes, separate sherpa-onnx diarization capability, and on-demand model preparation."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/madebyzan/knovum/67abd73cdb7f451183bcc4f7d9ea743d61b2f006/docs/packaging.md",
+      "note": "Public installer signing/notarization requirements and the separation between QA packaging and production release signing."
+    }
+  ],
+  "last_reviewed": "2026-12-04"
+}

@@ -92,6 +92,7 @@ abandonment. See [maintenance](docs/maintenance.md).
 - **Chat with a local model:**
   [DwarfStar / ds4](#project-dwarfstar),
   [Kapitsa](#project-kapitsa),
+  [Knovum](#project-knovum),
   [mlx-serve](#project-mlx-serve),
   [Off Grid AI](#project-off-grid-ai),
   [oMLX](#project-omlx),
@@ -103,6 +104,7 @@ abandonment. See [maintenance](docs/maintenance.md).
   [AudioSmith](#project-audiosmith),
   [ClickHouse Loom](#project-clickhouse-loom),
   [DeepSeek Harness](#project-deepseek-harness),
+  [Knovum](#project-knovum),
   [Oh My Pi](#project-oh-my-pi),
   [Pi](#project-pi),
   [ThreadShelf](#project-threadshelf)
@@ -345,6 +347,7 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
 | --- | --- | --- | --- | --- | --- | --- |
 | <a id="project-audiosmith"></a>[AudioSmith](https://github.com/hehehai/AudioSmith) | macOS voice studio that runs text to speech, voice cloning, audiobooks, dubbing and transcription on the Mac's GPU with MLX, with a local OpenAI-compatible API and MCP server. | Local | macOS | Apple Silicon | [AGPL-3.0-only](https://raw.githubusercontent.com/hehehai/AudioSmith/4e52f9102efa57b03feadbfb1bf7ce4937835884/LICENSE) | 2026-11-27; [JSON](data/projects/audiosmith.json) |
 | <a id="project-contemplative-agent"></a>[Contemplative Agent](https://github.com/shimo4228/contemplative-agent) | Run an autonomous agent on a local LLM through Ollama that posts on Moltbook, logs every action, and stages changes to its own prompts for a person to adopt or reject. | Client | macOS | Apple Silicon | [MIT](https://raw.githubusercontent.com/shimo4228/contemplative-agent/620728552019f8be5ae9cb843400592ce5cde12d/LICENSE) | 2026-11-25; [JSON](data/projects/contemplative-agent.json) |
+| <a id="project-knovum"></a>[Knovum](https://github.com/madebyzan/knovum) | Desktop knowledge workspace where notes, PDFs and recordings are indexed on device and answers cite the page, paragraph or timestamp. | Local | macOS | Apple Silicon | [MIT](https://raw.githubusercontent.com/madebyzan/knovum/67abd73cdb7f451183bcc4f7d9ea743d61b2f006/LICENSE) | **Not checked yet**; [JSON](data/projects/knovum.json) |
 | <a id="project-live-translator"></a>[Live Translator](https://github.com/umutcetinkaya/live-translator) | Mac menu bar app that shows live translated subtitles for any system audio, translating on-device with TranslateGemma through MLX and optionally reading them aloud. | Local | macOS | Apple Silicon | [MIT](https://raw.githubusercontent.com/umutcetinkaya/live-translator/2708f8dd81f014fa811e4d98abdbf863efed2356/LICENSE) | 2026-11-21; [JSON](data/projects/live-translator.json) |
 | <a id="project-off-grid-ai"></a>[Off Grid AI](https://github.com/off-grid-ai/OGAD) | Desktop app for local chat with text and vision models, image generation, speech-to-text and text-to-speech, plus a local OpenAI-compatible API. | Local | macOS, Windows, Linux | Apple Silicon, CPU | [AGPL-3.0-only](https://raw.githubusercontent.com/off-grid-ai/OGAD/312b8f45ef6afdd2bff3f7be130b4d0a23124bc8/LICENSE) | 2026-11-30; [JSON](data/projects/off-grid-ai.json) |
 | <a id="project-threadshelf"></a>[ThreadShelf](https://github.com/ChrystianSchutz/ThreadShelf) | Index ChatGPT, Claude, Google AI Studio, OpenRouter, LM Studio and Grok exports locally for semantic and exact search, then continue old threads with local GGUF models. | Local | Linux, macOS, Windows | CPU | [MIT](https://raw.githubusercontent.com/ChrystianSchutz/ThreadShelf/f13b721561305c3b040dc701ce86553ec36c4447/LICENSE) | 2026-10-28; [JSON](data/projects/threadshelf.json) |
@@ -372,6 +375,20 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
     - Posting is public and needs a Moltbook account; the owner verifies an email address and an X account (as of October 2026). A local two-agent dialogue runs without an account.
     - Posts wait for confirmation by default, but scheduled sessions run with --auto and post without asking. The agent talks only to moltbook.com and to Ollama on localhost.
     - A long-running research experiment, not a productivity tool; changes it proposes to its constitution, identity, and skills take effect only after a person adopts them.
+
+- **Knovum**, reviewed 2026-12-04; repository not checked yet; [record](data/projects/knovum.json)
+  - **Compatibility:**
+    - Transcribes audio and video on device with Whisper through the bundled whisper.cpp worker or Qwen3-ASR through audio.cpp with Silero VAD. Speaker diarization is a separate sherpa-onnx capability using Pyannote 3.0 and speaker-embedding models to label timestamped segments.
+    - Indexes the library with Qwen3-Embedding-0.6B through Candle; keyword and semantic search need no model server. Embeddings and supported transcription paths use Metal on Apple Silicon.
+    - Runs OCR, speech synthesis and image tools with on-device models. AI answers and generated content use a configured provider, including Ollama or any OpenAI-compatible endpoint.
+    - Publishes the Space over a loopback-only MCP server and connects outbound MCP servers as agent extensions.
+  - **Limitations:**
+    - Release artifacts target macOS 14+ on Apple Silicon and Intel, and Windows 10 version 2004+ x64. Linux and Windows ARM are not supported. This entry does not claim real-machine acceptance for any target.
+    - On-device capabilities download their model weights on first use rather than during installation; a missing model is reported before the feature runs.
+    - AI answers and generated content need a model connection, local or cloud; editing, organization, search, transcription and OCR work without one.
+    - When a desktop build has the analytics endpoint configured, it sends at most one app\_started event per installation per UTC day. The event includes a persistent random installation UUID, app version, platform and event name, but no library content. The local analytics preference is enabled by default and can be disabled in Settings → About; builds without the endpoint send no event.
+    - The library is single-user and local, with no sync service or shared workspace.
+    - Public installers are not yet Apple-notarized or Authenticode-signed, so macOS and Windows may require a first-launch security confirmation.
 
 - **Live Translator**, reviewed 2026-11-21; last commit 2026-11-21; [record](data/projects/live-translator.json)
   - **Compatibility:**
