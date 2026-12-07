@@ -1029,6 +1029,63 @@
       "health_flags": []
     },
     {
+      "id": "plainsay",
+      "name": "Plainsay",
+      "repository": "https://github.com/conrader/plainsay",
+      "description": "Native macOS menu bar dictation app for Apple Silicon that transcribes speech on device with WhisperKit or FluidAudio Parakeet and inserts text at the cursor.",
+      "category": "applications",
+      "use_cases": [
+        "serve-models"
+      ],
+      "platforms": [
+        "macos"
+      ],
+      "hardware": [
+        "apple-silicon"
+      ],
+      "local_mode": "local",
+      "compatibility": [
+        "Runs on-device speech-to-text on Apple Silicon (macOS 14+) using WhisperKit (CoreML) or FluidAudio Parakeet with no account or cloud sign-in required.",
+        "Distributes as a signed and notarized ~12 MB DMG and Homebrew cask (`brew install --cask conrader/plainsay/plainsay`), built natively in Swift, SwiftUI, and AppKit.",
+        "Optional hosted Cloud mode (US$4/month or US$40/year, VAT included) adds remote transcription and text polishing, while Local mode works completely offline once models are downloaded."
+      ],
+      "limitations": [
+        "Requires Apple Silicon and macOS 14 (Sonoma) or newer; Intel Macs, Linux, and Windows are not supported.",
+        "On-device WhisperKit and Parakeet model weights download on first use rather than shipping inside the ~12 MB app bundle.",
+        "Requires macOS Microphone and Accessibility permissions for audio capture and cursor text insertion.",
+        "Optional Cloud mode requires an account and subscription; Local mode is free and offline."
+      ],
+      "license": {
+        "spdx": "MIT",
+        "url": "https://raw.githubusercontent.com/conrader/plainsay/c1fad8da6491c3953ca0eb75f5b3f6c9af814bc6/LICENSE"
+      },
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/conrader/plainsay/c1fad8da6491c3953ca0eb75f5b3f6c9af814bc6/README.md",
+          "note": "On-device WhisperKit and FluidAudio Parakeet support, Apple Silicon and macOS 14+ requirement, permissions, Homebrew/DMG installation, and free Local vs optional Cloud mode."
+        }
+      ],
+      "last_reviewed": "2026-12-07",
+      "record_path": "data/projects/plainsay.json",
+      "labels": {
+        "category": "Applications and model management",
+        "local_mode": "Local workload",
+        "use_cases": [
+          "Run a model on my hardware"
+        ],
+        "platforms": [
+          "macOS"
+        ],
+        "hardware": [
+          "Apple Silicon"
+        ]
+      },
+      "health": null,
+      "health_flags": [
+        "unchecked"
+      ]
+    },
+    {
       "id": "rai",
       "name": "RAI",
       "repository": "https://github.com/Classevelabs/rai",

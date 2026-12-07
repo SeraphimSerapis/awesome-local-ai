@@ -47,6 +47,7 @@ abandonment. See [maintenance](docs/maintenance.md).
   [mlx-serve](#project-mlx-serve),
   [Off Grid AI](#project-off-grid-ai),
   [oMLX](#project-omlx),
+  [Plainsay](#project-plainsay),
   [RAI](#project-rai),
   [spark-vllm-docker](#project-spark-vllm-docker),
   [sparkrun](#project-sparkrun),
@@ -350,6 +351,7 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
 | <a id="project-knovum"></a>[Knovum](https://github.com/madebyzan/knovum) | Desktop knowledge workspace where notes, PDFs and recordings are indexed on device and answers cite the page, paragraph or timestamp. | Local | macOS | Apple Silicon | [MIT](https://raw.githubusercontent.com/madebyzan/knovum/67abd73cdb7f451183bcc4f7d9ea743d61b2f006/LICENSE) | **Not checked yet**; [JSON](data/projects/knovum.json) |
 | <a id="project-live-translator"></a>[Live Translator](https://github.com/umutcetinkaya/live-translator) | Mac menu bar app that shows live translated subtitles for any system audio, translating on-device with TranslateGemma through MLX and optionally reading them aloud. | Local | macOS | Apple Silicon | [MIT](https://raw.githubusercontent.com/umutcetinkaya/live-translator/2708f8dd81f014fa811e4d98abdbf863efed2356/LICENSE) | 2026-11-21; [JSON](data/projects/live-translator.json) |
 | <a id="project-off-grid-ai"></a>[Off Grid AI](https://github.com/off-grid-ai/OGAD) | Desktop app for local chat with text and vision models, image generation, speech-to-text and text-to-speech, plus a local OpenAI-compatible API. | Local | macOS, Windows, Linux | Apple Silicon, CPU | [AGPL-3.0-only](https://raw.githubusercontent.com/off-grid-ai/OGAD/312b8f45ef6afdd2bff3f7be130b4d0a23124bc8/LICENSE) | 2026-11-30; [JSON](data/projects/off-grid-ai.json) |
+| <a id="project-plainsay"></a>[Plainsay](https://github.com/conrader/plainsay) | Native macOS menu bar dictation app for Apple Silicon that transcribes speech on device with WhisperKit or FluidAudio Parakeet and inserts text at the cursor. | Local | macOS | Apple Silicon | [MIT](https://raw.githubusercontent.com/conrader/plainsay/c1fad8da6491c3953ca0eb75f5b3f6c9af814bc6/LICENSE) | **Not checked yet**; [JSON](data/projects/plainsay.json) |
 | <a id="project-threadshelf"></a>[ThreadShelf](https://github.com/ChrystianSchutz/ThreadShelf) | Index ChatGPT, Claude, Google AI Studio, OpenRouter, LM Studio and Grok exports locally for semantic and exact search, then continue old threads with local GGUF models. | Local | Linux, macOS, Windows | CPU | [MIT](https://raw.githubusercontent.com/ChrystianSchutz/ThreadShelf/f13b721561305c3b040dc701ce86553ec36c4447/LICENSE) | 2026-10-28; [JSON](data/projects/threadshelf.json) |
 | <a id="project-voxtmini"></a>[VoxtMini](https://github.com/hehehai/VoxtMini) | macOS voice input: press a shortcut in any app, speak, and local Qwen3-ASR models on MLX (Whisper experimental) type, translate or rewrite the text at your cursor. | Local | macOS | Apple Silicon | [Apache-2.0](https://raw.githubusercontent.com/hehehai/VoxtMini/50cb2cc85169aea88032185db2917e91e3d04bdd/LICENSE) | 2026-11-30; [JSON](data/projects/voxtmini.json) |
 
@@ -411,6 +413,17 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
     - Model downloads come from Hugging Face; the app checks for signed updates. Anonymous usage data and crash reports are sent only if the user turns them on.
     - The gateway listens on all IPv4 interfaces. API-key authentication is optional and off by default; reachable network peers can use model routes unless authentication is enabled.
     - An optional paid Pro layer (screen memory, meetings, dictation, clipboard) lives in a separate private package; the Linux build does not include it.
+
+- **Plainsay**, reviewed 2026-12-07; repository not checked yet; [record](data/projects/plainsay.json)
+  - **Compatibility:**
+    - Runs on-device speech-to-text on Apple Silicon (macOS 14+) using WhisperKit (CoreML) or FluidAudio Parakeet with no account or cloud sign-in required.
+    - Distributes as a signed and notarized ~12 MB DMG and Homebrew cask (\`brew install --cask conrader/plainsay/plainsay\`), built natively in Swift, SwiftUI, and AppKit.
+    - Optional hosted Cloud mode (US$4/month or US$40/year, VAT included) adds remote transcription and text polishing, while Local mode works completely offline once models are downloaded.
+  - **Limitations:**
+    - Requires Apple Silicon and macOS 14 (Sonoma) or newer; Intel Macs, Linux, and Windows are not supported.
+    - On-device WhisperKit and Parakeet model weights download on first use rather than shipping inside the ~12 MB app bundle.
+    - Requires macOS Microphone and Accessibility permissions for audio capture and cursor text insertion.
+    - Optional Cloud mode requires an account and subscription; Local mode is free and offline.
 
 - **ThreadShelf**, reviewed 2026-11-08; last commit 2026-10-28; [record](data/projects/threadshelf.json)
   - **Compatibility:**
