@@ -23,7 +23,8 @@
     "Requires Apple Silicon and macOS 14 (Sonoma) or newer; Intel Macs, Linux, and Windows are not supported.",
     "On-device WhisperKit and Parakeet model weights download on first use rather than shipping inside the ~12 MB app bundle.",
     "Requires macOS Microphone and Accessibility permissions for audio capture and cursor text insertion.",
-    "Optional Cloud mode requires an account and subscription; Local mode is free and offline."
+    "Optional Cloud mode requires an account and subscription; Local mode is free and offline.",
+    "Automatic checks for signed updates are enabled by default and can be disabled in Settings."
   ],
   "license": {
     "spdx": "MIT",
