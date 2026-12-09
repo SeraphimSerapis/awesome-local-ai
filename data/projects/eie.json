@@ -8,20 +8,32 @@
     "serve-models",
     "chat-with-models"
   ],
-  "platforms": [],
-  "hardware": [],
+  "platforms": [
+    "windows",
+    "macos"
+  ],
+  "hardware": [
+    "cpu",
+    "nvidia-gpu",
+    "amd-gpu",
+    "apple-silicon"
+  ],
   "local_mode": "local",
   "compatibility": [
     "GGUF models through documented llama.cpp runtime forks.",
-    "HTTP chat and embedding endpoints implement a subset of the OpenAI API format."
+    "HTTP chat and embedding endpoints implement a subset of the OpenAI API format.",
+    "Tested desktop configurations: Windows 11 Intel Core i7-10850H CPU, RTX 4090 Laptop CUDA (i9-14900HX host), and GMKtec EVO-X2 Ryzen AI Max+ 395 / Radeon 8060S HIP; macOS Intel i5-8279U CPU and MacBook Pro 2021 Apple Silicon M1-family Metal.",
+    "Android native CPU bundles: Galaxy Z Flip6 / SM8650 (Snapdragon 8 Gen 3), Android 16, dotprod and i8mm, with a published raw-evidence receipt.",
+    "Android field measurements reported by the maintainer: Snapdragon 8 Elite / Hexagon HTP v79; Snapdragon 8 Gen 3 / Hexagon HTP v75, Adreno 750 OpenCL and CPU i8mm; Snapdragon 888 / CPU dotprod; Dimensity 9000+ / CPU i8mm."
   ],
   "limitations": [
     "Expert-weight streaming is experimental, model-specific and runtime-specific; published measurements do not establish universal performance or quality.",
     "The default TurboQuant runtime requires the documented EWS patch, including for non-EWS builds. The optional PrismML runtime does not require that patch and has no EIE EWS port. Model weights and third-party components retain their own licenses.",
     "API compatibility is partial; group scheduling is not fleet- or load-qualified and automatic KV adaptation is not operational.",
-    "Platform and hardware tags are intentionally unrecorded; consult the individual platform receipts before choosing a configuration.",
+    "Hardware tags refer to specific documented machines, not every platform/hardware combination: Windows Intel CPU, NVIDIA RTX 4090 Laptop CUDA and AMD Radeon 8060S HIP; macOS Intel CPU and Apple Silicon Metal. Apple Silicon operation is maintainer-reported with incomplete raw evidence; the other linked receipts describe bounded maintainer-executed tests.",
     "The default HTTP listener binds to 0.0.0.0 (all IPv4 interfaces), with no authentication by default and no TLS. Restrict network access and configure authentication and transport protection before network exposure.",
-    "Updated source enforces a non-empty auth_token, but older published bundles do not enforce it; setting the token alone does not secure those binaries. Rebuild from the updated source to obtain token enforcement."
+    "Updated source enforces a non-empty auth_token, but older published bundles do not enforce it; setting the token alone does not secure those binaries. Rebuild from the updated source to obtain token enforcement.",
+    "Android, Hexagon and Adreno have no IDs in this catalog taxonomy and are recorded in compatibility instead. Historical mobile HTP/OpenCL/CPU measurements and Apple Silicon operation are maintainer-reported, not independently replicated; the separate Z Flip6 CPU receipt does not validate all mobile backends. HTP v68 has reported q6_K repacking and stalled-queue failures, not successful qualification."
   ],
   "license": {
     "spdx": "Apache-2.0",
@@ -47,6 +59,34 @@
     {
       "url": "https://raw.githubusercontent.com/ELYNE-CORP/EIE/b21d3fe067a1c676a24311b29e7a0476e55f9ce3/docs/RUNTIME_AUTH_ROUTING_RECOVERY.md",
       "note": "Optional token enforcement in updated source, lack of TLS, and unchanged older bundles without authentication enforcement."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ELYNE-CORP/EIE/b21d3fe067a1c676a24311b29e7a0476e55f9ce3/docs/benchmarks/windows-cpu-20260914.md",
+      "note": "Windows 11 Intel i7-10850H CPU-only bundle validation."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ELYNE-CORP/EIE/b21d3fe067a1c676a24311b29e7a0476e55f9ce3/docs/benchmarks/macos-intel-20260914.md",
+      "note": "macOS Intel i5-8279U CPU-only bundle validation."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ELYNE-CORP/EIE/b21d3fe067a1c676a24311b29e7a0476e55f9ce3/docs/benchmarks/ews-consumed-20260905.md",
+      "note": "Windows NVIDIA RTX 4090 Laptop CUDA numerical and application coexistence tests."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ELYNE-CORP/EIE/b21d3fe067a1c676a24311b29e7a0476e55f9ce3/docs/benchmarks/x2-amd-20261123.md",
+      "note": "Windows 11 AMD Radeon 8060S HIP EIE chat and embeddings tests; separate PrismML controls are distinguished."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ELYNE-CORP/EIE/b21d3fe067a1c676a24311b29e7a0476e55f9ce3/docs/benchmarks/macos-apple-silicon-20260913.md",
+      "note": "Maintainer-reported physical Apple Silicon MacBook Pro Metal operation, with explicit raw-evidence limitations."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ELYNE-CORP/EIE/b21d3fe067a1c676a24311b29e7a0476e55f9ce3/mobile/README.md",
+      "note": "Android device/backend field measurements, including Hexagon HTP v79/v75, Adreno 750, CPU i8mm/dotprod, and the separate failed HTP v68 scope."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ELYNE-CORP/EIE/b21d3fe067a1c676a24311b29e7a0476e55f9ce3/docs/benchmarks/android-neon-zflip6-20260914.md",
+      "note": "Native Android CPU bundle validation on the physical Galaxy Z Flip6 with raw evidence and pinned model/build identities."
     }
   ],
   "last_reviewed": "2026-12-09"
