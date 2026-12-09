@@ -159,10 +159,11 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
     - HTTP chat and embedding endpoints implement a subset of the OpenAI API format.
   - **Limitations:**
     - Expert-weight streaming is experimental, model-specific and runtime-specific; published measurements do not establish universal performance or quality.
-    - Builds require the documented runtime fork and patches. Model weights and third-party components have their own licenses and must be obtained separately.
+    - The default TurboQuant runtime requires the documented EWS patch, including for non-EWS builds. The optional PrismML runtime does not require that patch and has no EIE EWS port. Model weights and third-party components retain their own licenses.
     - API compatibility is partial; group scheduling is not fleet- or load-qualified and automatic KV adaptation is not operational.
     - Platform and hardware tags are intentionally unrecorded; consult the individual platform receipts before choosing a configuration.
-    - The HTTP service and optional logging must be configured for the deployment; this listing does not establish a telemetry audit or security certification.
+    - The default HTTP listener binds to 0.0.0.0 (all IPv4 interfaces), with no authentication by default and no TLS. Restrict network access and configure authentication and transport protection before network exposure.
+    - Updated source enforces a non-empty auth\_token, but older published bundles do not enforce it; setting the token alone does not secure those binaries. Rebuild from the updated source to obtain token enforcement.
 
 - **Kapitsa**, reviewed 2026-11-08; last commit 2026-12-07; [record](data/projects/kapitsa.json)
   - **Compatibility:**

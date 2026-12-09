@@ -17,10 +17,11 @@
   ],
   "limitations": [
     "Expert-weight streaming is experimental, model-specific and runtime-specific; published measurements do not establish universal performance or quality.",
-    "Builds require the documented runtime fork and patches. Model weights and third-party components have their own licenses and must be obtained separately.",
+    "The default TurboQuant runtime requires the documented EWS patch, including for non-EWS builds. The optional PrismML runtime does not require that patch and has no EIE EWS port. Model weights and third-party components retain their own licenses.",
     "API compatibility is partial; group scheduling is not fleet- or load-qualified and automatic KV adaptation is not operational.",
     "Platform and hardware tags are intentionally unrecorded; consult the individual platform receipts before choosing a configuration.",
-    "The HTTP service and optional logging must be configured for the deployment; this listing does not establish a telemetry audit or security certification."
+    "The default HTTP listener binds to 0.0.0.0 (all IPv4 interfaces), with no authentication by default and no TLS. Restrict network access and configure authentication and transport protection before network exposure.",
+    "Updated source enforces a non-empty auth_token, but older published bundles do not enforce it; setting the token alone does not secure those binaries. Rebuild from the updated source to obtain token enforcement."
   ],
   "license": {
     "spdx": "Apache-2.0",
@@ -38,6 +39,14 @@
     {
       "url": "https://raw.githubusercontent.com/ELYNE-CORP/EIE/b21d3fe067a1c676a24311b29e7a0476e55f9ce3/docs/CLAIMS_AUDIT.md",
       "note": "Claim-by-claim scope and qualification of implementation and measurements."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ELYNE-CORP/EIE/b21d3fe067a1c676a24311b29e7a0476e55f9ce3/core/config.h",
+      "note": "Default HTTP bind address and authentication configuration."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ELYNE-CORP/EIE/b21d3fe067a1c676a24311b29e7a0476e55f9ce3/docs/RUNTIME_AUTH_ROUTING_RECOVERY.md",
+      "note": "Optional token enforcement in updated source, lack of TLS, and unchanged older bundles without authentication enforcement."
     }
   ],
   "last_reviewed": "2026-12-09"
