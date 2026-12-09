@@ -1,0 +1,4 @@
+{
+  "section": "Added",
+  "entry": "[EIE](https://github.com/ELYNE-CORP/EIE), a local GGUF inference server with chat, embeddings and experimental expert-weight streaming."
+}
