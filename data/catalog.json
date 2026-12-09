@@ -415,6 +415,65 @@
       "health_flags": []
     },
     {
+      "id": "eie",
+      "name": "EIE \u2014 Elyne Inference Engine",
+      "repository": "https://github.com/ELYNE-CORP/EIE",
+      "description": "C++ GGUF inference server for local chat, embeddings and optional multi-model execution, with experimental MoE expert-weight streaming.",
+      "category": "inference",
+      "use_cases": [
+        "serve-models",
+        "chat-with-models"
+      ],
+      "platforms": [],
+      "hardware": [],
+      "local_mode": "local",
+      "compatibility": [
+        "GGUF models through documented llama.cpp runtime forks.",
+        "HTTP chat and embedding endpoints implement a subset of the OpenAI API format."
+      ],
+      "limitations": [
+        "Expert-weight streaming is experimental, model-specific and runtime-specific; published measurements do not establish universal performance or quality.",
+        "Builds require the documented runtime fork and patches. Model weights and third-party components have their own licenses and must be obtained separately.",
+        "API compatibility is partial; group scheduling is not fleet- or load-qualified and automatic KV adaptation is not operational.",
+        "Platform and hardware tags are intentionally unrecorded; consult the individual platform receipts before choosing a configuration.",
+        "The HTTP service and optional logging must be configured for the deployment; this listing does not establish a telemetry audit or security certification."
+      ],
+      "license": {
+        "spdx": "Apache-2.0",
+        "url": "https://raw.githubusercontent.com/ELYNE-CORP/EIE/b21d3fe067a1c676a24311b29e7a0476e55f9ce3/LICENSE"
+      },
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/ELYNE-CORP/EIE/b21d3fe067a1c676a24311b29e7a0476e55f9ce3/README.md",
+          "note": "Local inference purpose, build instructions, HTTP API subset, experimental features and measured configuration limits."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/ELYNE-CORP/EIE/b21d3fe067a1c676a24311b29e7a0476e55f9ce3/NOTICE",
+          "note": "First-party attribution and third-party runtime provenance."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/ELYNE-CORP/EIE/b21d3fe067a1c676a24311b29e7a0476e55f9ce3/docs/CLAIMS_AUDIT.md",
+          "note": "Claim-by-claim scope and qualification of implementation and measurements."
+        }
+      ],
+      "last_reviewed": "2026-12-09",
+      "record_path": "data/projects/eie.json",
+      "labels": {
+        "category": "Inference and serving",
+        "local_mode": "Local workload",
+        "use_cases": [
+          "Run a model on my hardware",
+          "Chat with a local model"
+        ],
+        "platforms": [],
+        "hardware": []
+      },
+      "health": null,
+      "health_flags": [
+        "unchecked"
+      ]
+    },
+    {
       "id": "kapitsa",
       "name": "Kapitsa",
       "repository": "https://github.com/nace-ai/kapitsa",

@@ -42,6 +42,7 @@ abandonment. See [maintenance](docs/maintenance.md).
 - **Run a model on my hardware:**
   [AudioSmith](#project-audiosmith),
   [DwarfStar / ds4](#project-dwarfstar),
+  [EIE — Elyne Inference Engine](#project-eie),
   [Kapitsa](#project-kapitsa),
   [Live Translator](#project-live-translator),
   [mlx-serve](#project-mlx-serve),
@@ -91,6 +92,7 @@ abandonment. See [maintenance](docs/maintenance.md).
   [whichquant](#project-whichquant)
 - **Chat with a local model:**
   [DwarfStar / ds4](#project-dwarfstar),
+  [EIE — Elyne Inference Engine](#project-eie),
   [Kapitsa](#project-kapitsa),
   [Knovum](#project-knovum),
   [mlx-serve](#project-mlx-serve),
@@ -129,6 +131,7 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
 | Project | Summary | Mode | Platforms | Hardware | License | Activity |
 | --- | --- | --- | --- | --- | --- | --- |
 | <a id="project-dwarfstar"></a>[DwarfStar / ds4](https://github.com/antirez/ds4) | Run a focused native inference engine and coding agent for selected large models on consumer hardware. | Local | macOS, Linux | Apple Silicon, NVIDIA GPU, AMD GPU, DGX Spark / GB10 | [MIT](https://raw.githubusercontent.com/antirez/ds4/fc80bd695da76ee14bcb86820bf900a5cdfda806/LICENSE) | 2026-11-03; [JSON](data/projects/dwarfstar.json) |
+| <a id="project-eie"></a>[EIE — Elyne Inference Engine](https://github.com/ELYNE-CORP/EIE) | C++ GGUF inference server for local chat, embeddings and optional multi-model execution, with experimental MoE expert-weight streaming. | Local | Not recorded | Not recorded | [Apache-2.0](https://raw.githubusercontent.com/ELYNE-CORP/EIE/b21d3fe067a1c676a24311b29e7a0476e55f9ce3/LICENSE) | **Not checked yet**; [JSON](data/projects/eie.json) |
 | <a id="project-kapitsa"></a>[Kapitsa](https://github.com/nace-ai/kapitsa) | Serve Qwen, Nemotron, Flint and Clover models on Apple Silicon with a native C++ engine on Metal kernels and the Neural Engine, without an MLX or llama.cpp runtime. | Local | macOS | Apple Silicon | [Apache-2.0](https://raw.githubusercontent.com/nace-ai/kapitsa/95a0a552fab5c359dd91b716e9936918d436d713/LICENSE) | 2026-11-28; [JSON](data/projects/kapitsa.json) |
 | <a id="project-mlx-serve"></a>[mlx-serve](https://github.com/ddalcu/mlx-serve) | Serve MLX and GGUF models on Apple Silicon through a native server with a companion model-management and chat app. | Local | macOS | Apple Silicon | [MIT](https://raw.githubusercontent.com/ddalcu/mlx-serve/1b00c65a3cdf4a60a6e64709e150b75d4ecd8b02/LICENSE) | 2026-11-30; [JSON](data/projects/mlx-serve.json) |
 | <a id="project-omlx"></a>[oMLX](https://github.com/jundot/omlx) | Serve local MLX models with continuous batching, tiered memory/SSD caching, and menu-bar management. | Local | macOS | Apple Silicon | [Apache-2.0](https://raw.githubusercontent.com/jundot/omlx/013bc3f3a48fa9a4b7dffbfeb6cdc7c1face1c5d/LICENSE) | 2026-11-30; [JSON](data/projects/omlx.json) |
@@ -148,6 +151,17 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
   - **Limitations:**
     - Beta-quality software with fast-changing model support; uses project-produced GGUF files, not arbitrary GGUF models.
     - Metal primarily targets Macs with 96 GB or more; smaller machines and larger models may need SSD streaming.
+
+- **EIE — Elyne Inference Engine**, reviewed 2026-12-09; repository not checked yet; [record](data/projects/eie.json)
+  - **Compatibility:**
+    - GGUF models through documented llama.cpp runtime forks.
+    - HTTP chat and embedding endpoints implement a subset of the OpenAI API format.
+  - **Limitations:**
+    - Expert-weight streaming is experimental, model-specific and runtime-specific; published measurements do not establish universal performance or quality.
+    - Builds require the documented runtime fork and patches. Model weights and third-party components have their own licenses and must be obtained separately.
+    - API compatibility is partial; group scheduling is not fleet- or load-qualified and automatic KV adaptation is not operational.
+    - Platform and hardware tags are intentionally unrecorded; consult the individual platform receipts before choosing a configuration.
+    - The HTTP service and optional logging must be configured for the deployment; this listing does not establish a telemetry audit or security certification.
 
 - **Kapitsa**, reviewed 2026-11-08; last commit 2026-11-28; [record](data/projects/kapitsa.json)
   - **Compatibility:**
