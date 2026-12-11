@@ -76,7 +76,6 @@ abandonment. See [maintenance](docs/maintenance.md).
 - **Test tool-calling quality:**
   [tool-eval-bench](#project-tool-eval-bench)
 - **Compare inference speed:**
-  [AX Engine SGLang](#project-ax-engine-sglang),
   [llama-benchy](#project-llama-benchy),
   [tool-eval-bench](#project-tool-eval-bench)
 - **Deploy or manage a cluster:**
@@ -149,11 +148,18 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
 <summary>Compatibility, limitations, and review notes</summary>
 
 - **AX Engine SGLang**, reviewed 2026-12-11; repository not checked yet; [record](data/projects/ax-engine-sglang.json)
-  - **Compatibility:** Uses the SGLang 1.0.0 runtime and its OpenAI-compatible HTTP API for regular AX routes.
+  - **Compatibility:**
+    - Pins sglang==1.0.0 for standard launches and uses its OpenAI-compatible HTTP API. When enabled, the tree worker is generated at startup from the installed SGLang package.
+    - Documented routes include Qwen3.5-9B with DFlash v1, Qwen3.8-27B with DFlash2, Qwen4-35B-A3B with DFlash2, and Qwen3.8-Flash-Next with SGLang MTP and an AX QSA pending-ring fix. Tree verification applies only to eligible greedy requests.
+    - The opt-in Qwen4-35B-A3B native MTP3 profile requires the separate Qwen4-capable SGLang build 0.5.24.dev1+gcd1dc28.
   - **Limitations:**
     - Requires Linux, Python 3.11 or 3.12, and an NVIDIA Hopper, Blackwell, or Jetson Thor GPU with a CUDA 13-compatible driver.
     - Speculative routes depend on the model, drafter, GPU, and launch configuration. Target and draft weights are obtained separately under their own licenses.
-    - The Jetson Thor throughput and exact-token results are workload-specific. At eight clients, replay and tree matched their respective stock draft-width outputs on 18 of 20 and 2 of 20 requests.
+    - Native FP4 GEMMs and the Blackwell-specific NVFP4 verification and GDN recurrent kernels stay off on Hopper (SM90). Hopper NVFP4 serving uses a W4A16 path.
+    - AX\_QUALITY\_PROFILE=verified refuses SGLang 1.0.0 because the existing exact-output verification covers SGLang 0.5.23 only.
+    - On Jetson Thor, the 32-node tree matched stock DFlash2 block 16 on 2 of 20 requests at each of 1, 2, 4 and 8 concurrent clients. Block-8 replay matched stock DFlash2 block 8 on 18 of 20 requests at eight clients.
+    - Adaptive tree sizing (AX\_BTREE\_NODES\_BY\_BATCH=adaptive), static chain width by batch size (AX\_CHAIN\_WIDTH\_BY\_BATCH), and adaptive chain width (AX\_POLICY\_MODE=adaptive) are experimental opt-ins.
+    - The package NOTICE attributes code to DForkTree v0.1.0 and SGLang under Apache-2.0 and to Flash Linear Attention under MIT.
 
 - **DwarfStar / ds4**, reviewed 2026-10-10; last commit 2026-12-07; [record](data/projects/dwarfstar.json)
   - **Compatibility:**
