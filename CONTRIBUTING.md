@@ -21,10 +21,14 @@ Every new submission must meet seven acceptance criteria:
    `local` must run model inference, multimodal processing, or local AI cluster
    and systems workloads in their own code rather than serving non-AI HTTP apps
    or defaulting to scripted mock replies. Entries in `local-client`, `skills`,
-   and `mcp` must implement or document direct configuration for local model
-   servers, local weights, or local AI hardware in their own repository. Generic
-   software prompt packs, cloud-vendor CLI wrappers, external-CLI task wrappers,
-   and cloud-only service connectors do not qualify.
+   and `mcp` must implement and document a working, dedicated workflow against
+   local model servers, local weights, or local AI hardware in their own
+   repository, including reproducible local setup such as key-free endpoints
+   and browser CORS configuration where required. Cloud-first chat frontends
+   with only a token `localhost` or Ollama preset, apps that default to
+   scripted mock or demo replies, generic software prompt packs, cloud-vendor
+   CLI wrappers, external-CLI task wrappers, and cloud-only service connectors
+   do not qualify.
 3. **Runnable distribution without mandatory cloud sign-in.** Projects must
    provide human-reproducible setup steps and ship a tagged release, published
    package, or source build on a stable toolchain. Version `0.0.0` stubs,
@@ -41,7 +45,11 @@ Every new submission must meet seven acceptance criteria:
    entry must declare a non-deprecated OSI-approved SPDX license identifier or
    `AND`/`OR`/`WITH` expression; `license.spdx` cannot be `null`,
    subdirectory-only, or a non-OSI source-available license such as FSL, BUSL,
-   or SSPL.
+   or SSPL. Optional third-party weights with non-commercial terms must be
+   disclosed in `limitations` and kept opt-in; projects whose sole required
+   default model is restricted to non-commercial research use only, or that
+   re-host restricted third-party weights without clear redistribution rights,
+   do not meet clean weight provenance.
 6. **Companion-repo consolidation, tested tags, and shared taxonomy IDs.**
    Single-author or single-board micro-utilities and host scripts belong in one
    consolidated entry unless each repository ships independent releases, CI, and
@@ -60,6 +68,32 @@ Every new submission must meet seven acceptance criteria:
 Projects must also state visible preview caveats, model restrictions, telemetry,
 permissions, and any other limits in a nonempty `limitations` array. Listings
 are not endorsements, security audits, or runtime certifications.
+
+### What a good submission looks like
+
+Strong submissions make review straightforward:
+
+- **Focused local value:** The tool exists to run, serve, evaluate, monitor, or
+  extend local AI workflows, and its own README walks a user through running
+  against local weights or a local server end to end.
+- **Concrete, commit-pinned evidence:** Every compatibility, model, and
+  hardware claim maps directly to a cited `raw.githubusercontent.com` file at a
+  specific 40-hex commit.
+- **Honest limitations:** Memory requirements, narrow model or GPU support,
+  non-loopback listeners, telemetry and opt-outs, auto-update checks, preview
+  status, and third-party notices or weight licenses are stated up front.
+  Untested `platforms` and `hardware` arrays are left empty rather than
+  guessed.
+- **Clean PR diff:** Only the new or updated project record, a single
+  `changelog.d/<slug>.json` fragment, and regenerated `README.md` and
+  `data/catalog.json` outputs, with affiliation disclosed.
+
+For concrete examples of well-structured records, see
+[`data/projects/ax-engine-sglang.json`](data/projects/ax-engine-sglang.json)
+(`local` inference),
+[`data/projects/knovum.json`](data/projects/knovum.json) (`local` application),
+and [`data/projects/cocoindex-code.json`](data/projects/cocoindex-code.json)
+(`local-client` MCP server).
 
 ## Add or update an entry
 

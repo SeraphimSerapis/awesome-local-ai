@@ -3,8 +3,9 @@
 Tools for running, using, evaluating, and maintaining AI on your own hardware.
 Browse by task, or ask your agent to find tools that fit your machine and workflow.
 
-Local includes personal computers and self-hosted clusters. A project can support
-cloud providers too, but every listing must have a documented local use case.
+Local includes personal computers and self-hosted clusters. Hosted providers may
+be optional, but every listing must be built around local AI execution or a
+documented, working local-runtime workflow.
 
 ## Start here
 
@@ -12,6 +13,7 @@ cloud providers too, but every listing must have a documented local use case.
 - [Browse by category](#browse-by-category)
 - [Weekly catalog changelog](CHANGELOG.md)
 - [Understand review and activity dates](docs/maintenance.md)
+- [What qualifies for this list](#submission-bar)
 - [Submit or update a project](CONTRIBUTING.md)
 - [Let an agent help you choose](AGENTS.md)
 - [Machine-readable catalog index (JSON)](data/catalog.json)
@@ -534,6 +536,39 @@ These categories do not have entries yet. [Suggest a project](CONTRIBUTING.md).
 - <a id="skills"></a>**Agent skills and extensions**
 
 <!-- catalog:end -->
+
+## Submission bar
+
+Self-submissions are welcome, with no star-count thresholds, accounts, or fees,
+but every pull request is reviewed against seven criteria in
+[CONTRIBUTING.md](CONTRIBUTING.md).
+
+What a strong submission looks like:
+
+- **Real open-source project:** Working source code under a top-level
+  OSI-approved license, with at least 14 days of public commit history across
+  multiple days and human-reproducible setup or release artifacts.
+- **Genuine local AI workflow:** Runs local inference or local AI workloads in
+  its own code (`local`), or implements and documents a working workflow
+  against local model servers, local weights, or local AI hardware
+  (`local-client`, `skills`, `mcp`) without mandatory cloud sign-in.
+- **Evidence-backed record:** Commit-pinned `raw.githubusercontent.com` URLs
+  for every core claim, `platforms` and `hardware` tags limited to physically
+  tested targets, and explicit `limitations` covering memory, model scope,
+  telemetry, update checks, network exposure, and third-party weight licenses.
+
+Common reasons a submission is closed:
+
+- Cloud-first chat apps, SaaS wrappers, or prompt packs where local support is
+  only a token `localhost` or Ollama preset without working key-free local
+  endpoints, local setup or browser CORS documentation, or non-mock defaults.
+- Closed-source binaries, issue-only stubs, `0.0.0` placeholders, same-day or
+  single-weekend code drops, or setups that delegate installation to a coding
+  agent.
+- Missing top-level OSI license, non-OSI source-available licenses (FSL, BUSL,
+  SSPL), or unclean weight provenance, such as requiring a non-commercial
+  research-only model as the sole default or re-hosting restricted third-party
+  weights without clear redistribution rights.
 
 ## How this list works
 
