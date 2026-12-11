@@ -1,0 +1,4 @@
+{
+  "section": "Added",
+  "entry": "[CocoIndex Code](https://github.com/cocoindex-io/cocoindex-code), semantic code search for coding agents with local SentenceTransformers or Ollama embeddings, served as a CLI, skill and stdio MCP server."
+}
