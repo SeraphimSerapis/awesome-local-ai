@@ -1,0 +1,50 @@
+{
+  "id": "vaquero",
+  "name": "Vaquero",
+  "repository": "https://github.com/BitWise-0x/Vaquero",
+  "description": "Mac app that learns a face from a few photos, then finds every photo and video of that person and rounds them up into a folder, with on-device ONNX Runtime and Core ML.",
+  "category": "applications",
+  "use_cases": [
+    "serve-models"
+  ],
+  "platforms": [
+    "macos"
+  ],
+  "hardware": [
+    "apple-silicon"
+  ],
+  "local_mode": "local",
+  "compatibility": [
+    "Runs InsightFace buffalo_l (SCRFD detection, ArcFace recognition) through ONNX Runtime with the Core ML execution provider, falling back to CPU.",
+    "Ships as a signed and notarized DMG on GitHub releases and as a Homebrew cask in the BitWise-0x tap."
+  ],
+  "limitations": [
+    "Needs Apple Silicon and macOS 14 or newer.",
+    "The first launch downloads the face model (about 290 MB) from Vaquero's model release or InsightFace's; InsightFace's pretrained models are licensed for non-commercial research use only.",
+    "Checks GitHub for updates at launch unless turned off in Settings; photos and faces never leave the Mac.",
+    "Needs a one-time macOS folder access approval for external drives, network shares, Desktop, Documents and Downloads, plus optional notification permission."
+  ],
+  "license": {
+    "spdx": "MIT",
+    "url": "https://raw.githubusercontent.com/BitWise-0x/Vaquero/246da378caee90dc61e0fe7f6658885eb3fc4a7e/LICENSE"
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/BitWise-0x/Vaquero/246da378caee90dc61e0fe7f6658885eb3fc4a7e/README.md",
+      "note": "What the app does, on-device processing, Apple Silicon and macOS 14 requirement, model download size."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/BitWise-0x/Vaquero/246da378caee90dc61e0fe7f6658885eb3fc4a7e/docs/install.md",
+      "note": "Permissions, network use (model download and update check), update verification, uninstall."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/BitWise-0x/Vaquero/246da378caee90dc61e0fe7f6658885eb3fc4a7e/THIRD_PARTY_NOTICES.md",
+      "note": "buffalo_l provenance and the InsightFace non-commercial model license."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/BitWise-0x/Vaquero/246da378caee90dc61e0fe7f6658885eb3fc4a7e/vaquero/engine.py",
+      "note": "ONNX Runtime inference with the Core ML and CPU execution providers."
+    }
+  ],
+  "last_reviewed": "2026-12-11"
+}

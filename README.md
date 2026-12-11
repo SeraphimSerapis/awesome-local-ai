@@ -56,6 +56,7 @@ abandonment. See [maintenance](docs/maintenance.md).
   [Strata](#project-strata),
   [TandemEngine (TandemLLM)](#project-tandemllm),
   [TensorFold](#project-tensorfold),
+  [Vaquero](#project-vaquero),
   [vLLM Windows Build](#project-vllm-windows-build),
   [VoxtMini](#project-voxtmini)
 - **Connect a coding agent to a local model:**
@@ -372,6 +373,7 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
 | <a id="project-off-grid-ai"></a>[Off Grid AI](https://github.com/off-grid-ai/OGAD) | Desktop app for local chat with text and vision models, image generation, speech-to-text and text-to-speech, plus a local OpenAI-compatible API. | Local | macOS, Windows, Linux | Apple Silicon, CPU | [AGPL-3.0-only](https://raw.githubusercontent.com/off-grid-ai/OGAD/312b8f45ef6afdd2bff3f7be130b4d0a23124bc8/LICENSE) | 2026-12-07; [JSON](data/projects/off-grid-ai.json) |
 | <a id="project-plainsay"></a>[Plainsay](https://github.com/conrader/plainsay) | Native macOS menu bar dictation app for Apple Silicon that transcribes speech on device with WhisperKit or FluidAudio Parakeet and inserts text at the cursor. | Local | macOS | Apple Silicon | [MIT](https://raw.githubusercontent.com/conrader/plainsay/c1fad8da6491c3953ca0eb75f5b3f6c9af814bc6/LICENSE) | **Not checked yet**; [JSON](data/projects/plainsay.json) |
 | <a id="project-threadshelf"></a>[ThreadShelf](https://github.com/ChrystianSchutz/ThreadShelf) | Index ChatGPT, Claude, Google AI Studio, OpenRouter, LM Studio and Grok exports locally for semantic and exact search, then continue old threads with local GGUF models. | Local | Linux, macOS, Windows | CPU | [MIT](https://raw.githubusercontent.com/ChrystianSchutz/ThreadShelf/f13b721561305c3b040dc701ce86553ec36c4447/LICENSE) | 2026-10-28; [JSON](data/projects/threadshelf.json) |
+| <a id="project-vaquero"></a>[Vaquero](https://github.com/BitWise-0x/Vaquero) | Mac app that learns a face from a few photos, then finds every photo and video of that person and rounds them up into a folder, with on-device ONNX Runtime and Core ML. | Local | macOS | Apple Silicon | [MIT](https://raw.githubusercontent.com/BitWise-0x/Vaquero/246da378caee90dc61e0fe7f6658885eb3fc4a7e/LICENSE) | **Not checked yet**; [JSON](data/projects/vaquero.json) |
 | <a id="project-voxtmini"></a>[VoxtMini](https://github.com/hehehai/VoxtMini) | macOS voice input: press a shortcut in any app, speak, and local Qwen3-ASR models on MLX (Whisper experimental) type, translate or rewrite the text at your cursor. | Local | macOS | Apple Silicon | [Apache-2.0](https://raw.githubusercontent.com/hehehai/VoxtMini/50cb2cc85169aea88032185db2917e91e3d04bdd/LICENSE) | 2026-11-30; [JSON](data/projects/voxtmini.json) |
 
 <details>
@@ -456,6 +458,16 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
     - Optional OpenRouter generation is off-device: it sends the selected conversation history and prompt to OpenRouter and the routed provider.
     - Google AI Studio, OpenRouter, LM Studio and Grok exports use undocumented formats that can change without notice.
     - Requires Node.js 20.19 or newer; installed through npm (npx threadshelf).
+
+- **Vaquero**, reviewed 2026-12-11; repository not checked yet; [record](data/projects/vaquero.json)
+  - **Compatibility:**
+    - Runs InsightFace buffalo\_l (SCRFD detection, ArcFace recognition) through ONNX Runtime with the Core ML execution provider, falling back to CPU.
+    - Ships as a signed and notarized DMG on GitHub releases and as a Homebrew cask in the BitWise-0x tap.
+  - **Limitations:**
+    - Needs Apple Silicon and macOS 14 or newer.
+    - The first launch downloads the face model (about 290 MB) from Vaquero's model release or InsightFace's; InsightFace's pretrained models are licensed for non-commercial research use only.
+    - Checks GitHub for updates at launch unless turned off in Settings; photos and faces never leave the Mac.
+    - Needs a one-time macOS folder access approval for external drives, network shares, Desktop, Documents and Downloads, plus optional notification permission.
 
 - **VoxtMini**, reviewed 2026-11-25; last commit 2026-11-30; [record](data/projects/voxtmini.json)
   - **Compatibility:**
