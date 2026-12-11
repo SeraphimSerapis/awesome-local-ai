@@ -106,6 +106,7 @@ abandonment. See [maintenance](docs/maintenance.md).
 - **Add skills, extensions, or MCP tools:**
   [AudioSmith](#project-audiosmith),
   [ClickHouse Loom](#project-clickhouse-loom),
+  [CocoIndex Code (ccc)](#project-cocoindex-code),
   [DeepSeek Harness](#project-deepseek-harness),
   [Knovum](#project-knovum),
   [Oh My Pi](#project-oh-my-pi),
@@ -477,6 +478,7 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
 | Project | Summary | Mode | Platforms | Hardware | License | Activity |
 | --- | --- | --- | --- | --- | --- | --- |
 | <a id="project-clickhouse-loom"></a>[ClickHouse Loom](https://github.com/ClickHouse/loom) | Self-hosted MCP server for shared agent memory, cited document retrieval and code intelligence, with local embedding and LLM options. | Client | Not recorded | Not recorded | [Apache-2.0](https://raw.githubusercontent.com/ClickHouse/loom/06544c04c9466a8d9f9c7c40f27fa30063f55792/LICENSE) | 2026-12-07; [JSON](data/projects/clickhouse-loom.json) |
+| <a id="project-cocoindex-code"></a>[CocoIndex Code (ccc)](https://github.com/cocoindex-io/cocoindex-code) | Semantic code search for coding agents that embeds Tree-sitter code chunks into sqlite-vec with a local or Ollama model, served as a CLI, skill and stdio MCP server. | Client | Not recorded | Not recorded | [Apache-2.0](https://raw.githubusercontent.com/cocoindex-io/cocoindex-code/e1c6636a046cb7cd1ff697ea72eb336043a4a4a6/LICENSE) | **Not checked yet**; [JSON](data/projects/cocoindex-code.json) |
 
 <details>
 <summary>Compatibility, limitations, and review notes</summary>
@@ -492,6 +494,18 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
     - The released Docker image carries a local bge-small CPU embedder and defaults to a fake-echo-1 placeholder LLM unless the interactive installer detects Ollama or LOOM\_LOCAL\_MODELS=ollama is set. A source checkout defaults to fake embedding and LLM providers.
     - Local LLM jobs require a separately installed Ollama or llama.cpp server with a large context window (upstream recommends OLLAMA\_CONTEXT\_LENGTH=32768 for extraction). The local preset disables the capture verifier, conflict resolver and entity extraction to protect small local models.
     - Local providers do not guarantee offline operation or private client behavior. Hosted provider overrides, independently configured coding clients and optional ClickStack OTLP or Langfuse trace exports can send processed data elsewhere.
+
+- **CocoIndex Code (ccc)**, reviewed 2026-12-11; repository not checked yet; [record](data/projects/cocoindex-code.json)
+  - **Compatibility:**
+    - MCP over stdio (ccc mcp) with one search tool, with documented setup for Claude Code, Codex, OpenCode, Kilo Code and Oh My Pi; also an agent skill and a Claude Code plugin.
+    - In-process local embeddings through SentenceTransformers with the \[full\] extra, defaulting to Snowflake/snowflake-arctic-embed-xs, with a cpu, cuda or mps device setting.
+    - Local embedding servers through LiteLLM, documented for Ollama and llama.cpp, plus OpenAI-compatible endpoints such as vLLM, LM Studio and LocalAI.
+  - **Limitations:**
+    - Released as v0.2.44 on PyPI (evidence pinned to the v0.2.44 commit e1c6636a). This entry has not qualified any OS or hardware target; platform and hardware tags are omitted because no physical target tests are recorded for it.
+    - Local SentenceTransformers embeddings need the \[full\] extra (about 1 GB of torch and transformers). The slim package and the default :latest Docker image support only LiteLLM providers; with a hosted provider, code chunks leave the machine.
+    - The first index downloads the chosen SentenceTransformers model from Hugging Face. Upstream notes that most local embedding models have a 512-token context window, and that the :full Docker image runs CPU-only on macOS.
+    - A background daemon keeps the embedding model in memory and exits after 180 idle minutes by default; a connected MCP session keeps it running unless daemon.keep\_alive\_with\_mcp is set to false.
+    - Sends anonymous usage telemetry through CocoIndex, which upstream says excludes code, paths and queries; opt out with COCOINDEX\_DISABLE\_USAGE\_TRACKING=1.
 
 </details>
 

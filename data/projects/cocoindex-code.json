@@ -1,0 +1,56 @@
+{
+  "id": "cocoindex-code",
+  "name": "CocoIndex Code (ccc)",
+  "repository": "https://github.com/cocoindex-io/cocoindex-code",
+  "description": "Semantic code search for coding agents that embeds Tree-sitter code chunks into sqlite-vec with a local or Ollama model, served as a CLI, skill and stdio MCP server.",
+  "category": "mcp",
+  "use_cases": [
+    "extend-agents"
+  ],
+  "platforms": [],
+  "hardware": [],
+  "local_mode": "local-client",
+  "compatibility": [
+    "MCP over stdio (ccc mcp) with one search tool, with documented setup for Claude Code, Codex, OpenCode, Kilo Code and Oh My Pi; also an agent skill and a Claude Code plugin.",
+    "In-process local embeddings through SentenceTransformers with the [full] extra, defaulting to Snowflake/snowflake-arctic-embed-xs, with a cpu, cuda or mps device setting.",
+    "Local embedding servers through LiteLLM, documented for Ollama and llama.cpp, plus OpenAI-compatible endpoints such as vLLM, LM Studio and LocalAI."
+  ],
+  "limitations": [
+    "Released as v0.2.44 on PyPI (evidence pinned to the v0.2.44 commit e1c6636a). This entry has not qualified any OS or hardware target; platform and hardware tags are omitted because no physical target tests are recorded for it.",
+    "Local SentenceTransformers embeddings need the [full] extra (about 1 GB of torch and transformers). The slim package and the default :latest Docker image support only LiteLLM providers; with a hosted provider, code chunks leave the machine.",
+    "The first index downloads the chosen SentenceTransformers model from Hugging Face. Upstream notes that most local embedding models have a 512-token context window, and that the :full Docker image runs CPU-only on macOS.",
+    "A background daemon keeps the embedding model in memory and exits after 180 idle minutes by default; a connected MCP session keeps it running unless daemon.keep_alive_with_mcp is set to false.",
+    "Sends anonymous usage telemetry through CocoIndex, which upstream says excludes code, paths and queries; opt out with COCOINDEX_DISABLE_USAGE_TRACKING=1."
+  ],
+  "license": {
+    "spdx": "Apache-2.0",
+    "url": "https://raw.githubusercontent.com/cocoindex-io/cocoindex-code/e1c6636a046cb7cd1ff697ea72eb336043a4a4a6/LICENSE"
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/cocoindex-io/cocoindex-code/e1c6636a046cb7cd1ff697ea72eb336043a4a4a6/README.md",
+      "note": "Install styles and the [full] extra, features, MCP server setup per agent and the search tool, Docker image variants, daemon idle timeout, telemetry and opt-out."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/cocoindex-io/cocoindex-code/e1c6636a046cb7cd1ff697ea72eb336043a4a4a6/EMBEDDINGS.md",
+      "note": "Local SentenceTransformers models, Ollama and llama.cpp through LiteLLM, the 512-token context note, and the data-leaves-machine trade-off of hosted providers."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/cocoindex-io/cocoindex-code/e1c6636a046cb7cd1ff697ea72eb336043a4a4a6/pyproject.toml",
+      "note": "PyPI package, the ccc console script, and the full extra that adds cocoindex[sentence-transformers]."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/cocoindex-io/cocoindex-code/e1c6636a046cb7cd1ff697ea72eb336043a4a4a6/src/cocoindex_code/cli.py",
+      "note": "ccc init offers SentenceTransformers (local, built-in Hugging Face models) or LiteLLM, and picks the local default model when stdin is not a TTY and the extra is installed."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/cocoindex-io/cocoindex-code/e1c6636a046cb7cd1ff697ea72eb336043a4a4a6/server.json",
+      "note": "Official MCP Registry entry with the stdio transport and the full extra in the uvx runtime arguments."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/cocoindex-io/cocoindex-code/e1c6636a046cb7cd1ff697ea72eb336043a4a4a6/skills/ccc/SKILL.md",
+      "note": "Agent skill for indexing and searching with the ccc CLI."
+    }
+  ],
+  "last_reviewed": "2026-12-11"
+}
