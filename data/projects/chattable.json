@@ -1,0 +1,34 @@
+{
+  "id": "chattable",
+  "name": "ChatTable",
+  "repository": "https://github.com/Garyxie-ing/chattable",
+  "description": "Seat multiple AI models, including local Ollama models, at one roundtable for moderated group discussion with minutes and votes.",
+  "category": "applications",
+  "use_cases": [
+    "chat-with-models"
+  ],
+  "platforms": [],
+  "hardware": [],
+  "local_mode": "local-client",
+  "compatibility": [
+    "Ollama via http://localhost:11434/v1 with no API key; any OpenAI-compatible endpoint can also be configured per seat."
+  ],
+  "limitations": [
+    "Local inference needs a separately running Ollama server with a pulled model; cloud seats need the user's own API keys, and the hosted demo cannot reach a visitor's localhost Ollama."
+  ],
+  "license": {
+    "spdx": "MIT",
+    "url": "https://raw.githubusercontent.com/Garyxie-ing/chattable/79b8a6dfb1ae7c5fa573caf45655a6c1d121b96d/LICENSE"
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/Garyxie-ing/chattable/79b8a6dfb1ae7c5fa573caf45655a6c1d121b96d/README-en.md",
+      "note": "Documents the multi-AI roundtable, per-seat provider choice including local Ollama models, and setup."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Garyxie-ing/chattable/79b8a6dfb1ae7c5fa573caf45655a6c1d121b96d/src/data/providers.ts",
+      "note": "Implements the Ollama provider preset pointing at http://localhost:11434/v1 with no key required."
+    }
+  ],
+  "last_reviewed": "2026-12-11"
+}
