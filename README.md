@@ -41,6 +41,7 @@ abandonment. See [maintenance](docs/maintenance.md).
 
 - **Run a model on my hardware:**
   [AudioSmith](#project-audiosmith),
+  [AX Engine SGLang](#project-ax-engine-sglang),
   [DwarfStar / ds4](#project-dwarfstar),
   [EIE — Elyne Inference Engine](#project-eie),
   [Kapitsa](#project-kapitsa),
@@ -132,6 +133,7 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
 
 | Project | Summary | Mode | Platforms | Hardware | License | Activity |
 | --- | --- | --- | --- | --- | --- | --- |
+| <a id="project-ax-engine-sglang"></a>[AX Engine SGLang](https://github.com/defai-digital/ax-engine-sglang) | Add model-specific speculative decoding and recurrent-state replay to a local SGLang server on compatible NVIDIA GPUs. | Local | Linux | NVIDIA GPU | [Apache-2.0](https://raw.githubusercontent.com/defai-digital/ax-engine-sglang/16bc3411c3932c6b273f9ec220913659056cd0cd/LICENSE) | **Not checked yet**; [JSON](data/projects/ax-engine-sglang.json) |
 | <a id="project-dwarfstar"></a>[DwarfStar / ds4](https://github.com/antirez/ds4) | Run a focused native inference engine and coding agent for selected large models on consumer hardware. | Local | macOS, Linux | Apple Silicon, NVIDIA GPU, AMD GPU, DGX Spark / GB10 | [MIT](https://raw.githubusercontent.com/antirez/ds4/fc80bd695da76ee14bcb86820bf900a5cdfda806/LICENSE) | 2026-12-07; [JSON](data/projects/dwarfstar.json) |
 | <a id="project-eie"></a>[EIE — Elyne Inference Engine](https://github.com/ELYNE-CORP/EIE) | C++ GGUF inference server for local chat, embeddings and optional multi-model execution, with experimental MoE expert-weight streaming. | Local | Windows, macOS | CPU, NVIDIA GPU, AMD GPU, Apple Silicon | [Apache-2.0](https://raw.githubusercontent.com/ELYNE-CORP/EIE/b21d3fe067a1c676a24311b29e7a0476e55f9ce3/LICENSE) | **Not checked yet**; [JSON](data/projects/eie.json) |
 | <a id="project-kapitsa"></a>[Kapitsa](https://github.com/nace-ai/kapitsa) | Serve Qwen, Nemotron, Flint and Clover models on Apple Silicon with a native C++ engine on Metal kernels and the Neural Engine, without an MLX or llama.cpp runtime. | Local | macOS | Apple Silicon | [Apache-2.0](https://raw.githubusercontent.com/nace-ai/kapitsa/95a0a552fab5c359dd91b716e9936918d436d713/LICENSE) | 2026-12-07; [JSON](data/projects/kapitsa.json) |
@@ -145,6 +147,20 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
 
 <details>
 <summary>Compatibility, limitations, and review notes</summary>
+
+- **AX Engine SGLang**, reviewed 2026-12-11; repository not checked yet; [record](data/projects/ax-engine-sglang.json)
+  - **Compatibility:**
+    - Pins sglang==1.0.0 for standard launches and uses its OpenAI-compatible HTTP API. When enabled, the tree worker is generated at startup from the installed SGLang package.
+    - Documented routes include Qwen3.5-9B with DFlash v1, Qwen3.8-27B with DFlash2, Qwen4-35B-A3B with DFlash2, and Qwen3.8-Flash-Next with SGLang MTP and an AX QSA pending-ring fix. Tree verification applies only to eligible greedy requests.
+    - The opt-in Qwen4-35B-A3B native MTP3 profile requires the separate Qwen4-capable SGLang build 0.5.24.dev1+gcd1dc28.
+  - **Limitations:**
+    - Requires Linux, Python 3.11 or 3.12, and an NVIDIA Hopper, Blackwell, or Jetson Thor GPU with a CUDA 13-compatible driver.
+    - Speculative routes depend on the model, drafter, GPU, and launch configuration. Target and draft weights are obtained separately under their own licenses.
+    - Native FP4 GEMMs and the Blackwell-specific NVFP4 verification and GDN recurrent kernels stay off on Hopper (SM90). Hopper NVFP4 serving uses a W4A16 path.
+    - AX\_QUALITY\_PROFILE=verified refuses SGLang 1.0.0 because the existing exact-output verification covers SGLang 0.5.23 only.
+    - On Jetson Thor, the 32-node tree matched stock DFlash2 block 16 on 2 of 20 requests at each of 1, 2, 4 and 8 concurrent clients. Block-8 replay matched stock DFlash2 block 8 on 18 of 20 requests at eight clients.
+    - Adaptive tree sizing (AX\_BTREE\_NODES\_BY\_BATCH=adaptive), static chain width by batch size (AX\_CHAIN\_WIDTH\_BY\_BATCH), and adaptive chain width (AX\_POLICY\_MODE=adaptive) are experimental opt-ins.
+    - The package NOTICE attributes code to DForkTree v0.1.0 and SGLang under Apache-2.0 and to Flash Linear Attention under MIT.
 
 - **DwarfStar / ds4**, reviewed 2026-10-10; last commit 2026-12-07; [record](data/projects/dwarfstar.json)
   - **Compatibility:**
