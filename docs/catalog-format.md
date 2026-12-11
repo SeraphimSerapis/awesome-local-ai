@@ -61,10 +61,12 @@ taxonomy rule via `python3 scripts/catalog.py check --base-ref <40-hex-sha>`.
   scripted mock replies. Downloads, setup, updates, or telemetry may still use
   the network; record meaningful exceptions.
 - `local-client`: a client, agent, benchmark tool, MCP server, or skill
-  implements or documents direct integration with local model servers, local
-  weights, or local AI hardware in its own repository. Generic software prompt
-  packs, cloud-vendor CLI wrappers, and external-CLI task wrappers do not
-  qualify. Hosted providers may be optional.
+  implements and documents a working, dedicated workflow with local model
+  servers, local weights, or local AI hardware in its own repository, including
+  reproducible local setup where required. Cloud-first chat frontends with only
+  a token `localhost` or Ollama preset, apps that default to scripted mock or
+  demo replies, generic software prompt packs, cloud-vendor CLI wrappers, and
+  external-CLI task wrappers do not qualify. Hosted providers may be optional.
 
 These modes describe the listed workflow, not a guarantee of offline operation.
 
@@ -95,8 +97,12 @@ compatibility.
 
 Every entry must carry a top-level OSI-approved `LICENSE`, `LICENCE`, or
 `COPYING` file covering all first-party code directories, with clean dataset and
-weight provenance. `license.spdx` must validate against the vendored
-non-deprecated OSI-approved SPDX license and exception lists in
+weight provenance. Optional third-party weights with non-commercial terms must
+be disclosed in `limitations` and kept opt-in; projects whose sole required
+default model is restricted to non-commercial research use only, or that
+re-host restricted third-party weights without clear redistribution rights, do
+not meet clean weight provenance. `license.spdx` must validate against the
+vendored non-deprecated OSI-approved SPDX license and exception lists in
 [`scripts/spdx_osi.py`](../scripts/spdx_osi.py). Entries cannot use
 `license.spdx: null`, subdirectory-only license claims, placeholder strings such
 as `Unknown`, `Proprietary`, or `NOASSERTION`, or non-OSI source-available
