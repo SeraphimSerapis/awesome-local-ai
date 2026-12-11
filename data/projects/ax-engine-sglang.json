@@ -1,0 +1,34 @@
+{
+  "id": "ax-engine-sglang",
+  "name": "AX Engine SGLang",
+  "repository": "https://github.com/defai-digital/ax-engine-sglang",
+  "description": "Add model-specific speculative decoding and recurrent-state replay to a local SGLang server on compatible NVIDIA GPUs.",
+  "category": "inference",
+  "use_cases": ["serve-models", "benchmark-serving"],
+  "platforms": ["linux"],
+  "hardware": ["nvidia-gpu"],
+  "local_mode": "local",
+  "compatibility": [
+    "Uses the SGLang 1.0.0 runtime and its OpenAI-compatible HTTP API for regular AX routes."
+  ],
+  "limitations": [
+    "Requires Linux, Python 3.11 or 3.12, and an NVIDIA Hopper, Blackwell, or Jetson Thor GPU with a CUDA 13-compatible driver.",
+    "Speculative routes depend on the model, drafter, GPU, and launch configuration. Target and draft weights are obtained separately under their own licenses.",
+    "The Jetson Thor throughput and exact-token results are workload-specific. At eight clients, replay and tree matched their respective stock draft-width outputs on 18 of 20 and 2 of 20 requests."
+  ],
+  "license": {
+    "spdx": "Apache-2.0",
+    "url": "https://raw.githubusercontent.com/defai-digital/ax-engine-sglang/16bc3411c3932c6b273f9ec220913659056cd0cd/LICENSE"
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/defai-digital/ax-engine-sglang/16bc3411c3932c6b273f9ec220913659056cd0cd/README.md",
+      "note": "Documents the local launcher, runtime requirements, supported hardware, and API boundary with SGLang."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/defai-digital/ax-engine-sglang/16bc3411c3932c6b273f9ec220913659056cd0cd/results/sglang_v1_stock_vs_ax_thor_2026-12-10/REPORT.md",
+      "note": "Documents the Jetson Thor workloads, performance measurements, and token agreement checks."
+    }
+  ],
+  "last_reviewed": "2026-12-11"
+}

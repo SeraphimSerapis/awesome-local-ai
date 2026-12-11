@@ -41,6 +41,7 @@ abandonment. See [maintenance](docs/maintenance.md).
 
 - **Run a model on my hardware:**
   [AudioSmith](#project-audiosmith),
+  [AX Engine SGLang](#project-ax-engine-sglang),
   [DwarfStar / ds4](#project-dwarfstar),
   [EIE — Elyne Inference Engine](#project-eie),
   [Kapitsa](#project-kapitsa),
@@ -75,6 +76,7 @@ abandonment. See [maintenance](docs/maintenance.md).
 - **Test tool-calling quality:**
   [tool-eval-bench](#project-tool-eval-bench)
 - **Compare inference speed:**
+  [AX Engine SGLang](#project-ax-engine-sglang),
   [llama-benchy](#project-llama-benchy),
   [tool-eval-bench](#project-tool-eval-bench)
 - **Deploy or manage a cluster:**
@@ -131,6 +133,7 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
 
 | Project | Summary | Mode | Platforms | Hardware | License | Activity |
 | --- | --- | --- | --- | --- | --- | --- |
+| <a id="project-ax-engine-sglang"></a>[AX Engine SGLang](https://github.com/defai-digital/ax-engine-sglang) | Add model-specific speculative decoding and recurrent-state replay to a local SGLang server on compatible NVIDIA GPUs. | Local | Linux | NVIDIA GPU | [Apache-2.0](https://raw.githubusercontent.com/defai-digital/ax-engine-sglang/16bc3411c3932c6b273f9ec220913659056cd0cd/LICENSE) | **Not checked yet**; [JSON](data/projects/ax-engine-sglang.json) |
 | <a id="project-dwarfstar"></a>[DwarfStar / ds4](https://github.com/antirez/ds4) | Run a focused native inference engine and coding agent for selected large models on consumer hardware. | Local | macOS, Linux | Apple Silicon, NVIDIA GPU, AMD GPU, DGX Spark / GB10 | [MIT](https://raw.githubusercontent.com/antirez/ds4/fc80bd695da76ee14bcb86820bf900a5cdfda806/LICENSE) | 2026-12-07; [JSON](data/projects/dwarfstar.json) |
 | <a id="project-eie"></a>[EIE — Elyne Inference Engine](https://github.com/ELYNE-CORP/EIE) | C++ GGUF inference server for local chat, embeddings and optional multi-model execution, with experimental MoE expert-weight streaming. | Local | Windows, macOS | CPU, NVIDIA GPU, AMD GPU, Apple Silicon | [Apache-2.0](https://raw.githubusercontent.com/ELYNE-CORP/EIE/b21d3fe067a1c676a24311b29e7a0476e55f9ce3/LICENSE) | **Not checked yet**; [JSON](data/projects/eie.json) |
 | <a id="project-kapitsa"></a>[Kapitsa](https://github.com/nace-ai/kapitsa) | Serve Qwen, Nemotron, Flint and Clover models on Apple Silicon with a native C++ engine on Metal kernels and the Neural Engine, without an MLX or llama.cpp runtime. | Local | macOS | Apple Silicon | [Apache-2.0](https://raw.githubusercontent.com/nace-ai/kapitsa/95a0a552fab5c359dd91b716e9936918d436d713/LICENSE) | 2026-12-07; [JSON](data/projects/kapitsa.json) |
@@ -144,6 +147,13 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
 
 <details>
 <summary>Compatibility, limitations, and review notes</summary>
+
+- **AX Engine SGLang**, reviewed 2026-12-11; repository not checked yet; [record](data/projects/ax-engine-sglang.json)
+  - **Compatibility:** Uses the SGLang 1.0.0 runtime and its OpenAI-compatible HTTP API for regular AX routes.
+  - **Limitations:**
+    - Requires Linux, Python 3.11 or 3.12, and an NVIDIA Hopper, Blackwell, or Jetson Thor GPU with a CUDA 13-compatible driver.
+    - Speculative routes depend on the model, drafter, GPU, and launch configuration. Target and draft weights are obtained separately under their own licenses.
+    - The Jetson Thor throughput and exact-token results are workload-specific. At eight clients, replay and tree matched their respective stock draft-width outputs on 18 of 20 and 2 of 20 requests.
 
 - **DwarfStar / ds4**, reviewed 2026-10-10; last commit 2026-12-07; [record](data/projects/dwarfstar.json)
   - **Compatibility:**

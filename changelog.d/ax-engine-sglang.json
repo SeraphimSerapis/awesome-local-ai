@@ -1,0 +1,4 @@
+{
+  "section": "Added",
+  "entry": "[AX Engine SGLang](https://github.com/defai-digital/ax-engine-sglang), adds speculative decoding and recurrent-state replay to a local SGLang server on supported NVIDIA GPUs."
+}
