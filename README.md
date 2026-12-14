@@ -44,6 +44,7 @@ abandonment. See [maintenance](docs/maintenance.md).
 - **Run a model on my hardware:**
   [AudioSmith](#project-audiosmith),
   [AX Engine SGLang](#project-ax-engine-sglang),
+  [DecisionGator](#project-decisiongator),
   [DwarfStar / ds4](#project-dwarfstar),
   [EIE — Elyne Inference Engine](#project-eie),
   [Kapitsa](#project-kapitsa),
@@ -136,6 +137,7 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
 | Project | Summary | Mode | Platforms | Hardware | License | Activity |
 | --- | --- | --- | --- | --- | --- | --- |
 | <a id="project-ax-engine-sglang"></a>[AX Engine SGLang](https://github.com/defai-digital/ax-engine-sglang) | Add model-specific speculative decoding and recurrent-state replay to a local SGLang server on compatible NVIDIA GPUs. | Local | Linux | NVIDIA GPU | [Apache-2.0](https://raw.githubusercontent.com/defai-digital/ax-engine-sglang/16bc3411c3932c6b273f9ec220913659056cd0cd/LICENSE) | **Not checked yet**; [JSON](data/projects/ax-engine-sglang.json) |
+| <a id="project-decisiongator"></a>[DecisionGator](https://github.com/CarlFreeAiEngineer/DecisionGator) | Offline library with a small built-in model that answers yes/no questions about English text, or picks one option from a list, with a probability. | Local | Linux, macOS, Windows | Apple Silicon, CPU | [Apache-2.0](https://raw.githubusercontent.com/CarlFreeAiEngineer/DecisionGator/a4f83ab673f4883937db03e054ae7b8ee9f34a29/LICENSE) | **Not checked yet**; [JSON](data/projects/decisiongator.json) |
 | <a id="project-dwarfstar"></a>[DwarfStar / ds4](https://github.com/antirez/ds4) | Run a focused native inference engine and coding agent for selected large models on consumer hardware. | Local | macOS, Linux | Apple Silicon, NVIDIA GPU, AMD GPU, DGX Spark / GB10 | [MIT](https://raw.githubusercontent.com/antirez/ds4/fc80bd695da76ee14bcb86820bf900a5cdfda806/LICENSE) | 2026-12-07; [JSON](data/projects/dwarfstar.json) |
 | <a id="project-eie"></a>[EIE — Elyne Inference Engine](https://github.com/ELYNE-CORP/EIE) | C++ GGUF inference server for local chat, embeddings and optional multi-model execution, with experimental MoE expert-weight streaming. | Local | Windows, macOS | CPU, NVIDIA GPU, AMD GPU, Apple Silicon | [Apache-2.0](https://raw.githubusercontent.com/ELYNE-CORP/EIE/b21d3fe067a1c676a24311b29e7a0476e55f9ce3/LICENSE) | **Not checked yet**; [JSON](data/projects/eie.json) |
 | <a id="project-kapitsa"></a>[Kapitsa](https://github.com/nace-ai/kapitsa) | Serve Qwen, Nemotron, Flint and Clover models on Apple Silicon with a native C++ engine on Metal kernels and the Neural Engine, without an MLX or llama.cpp runtime. | Local | macOS | Apple Silicon | [Apache-2.0](https://raw.githubusercontent.com/nace-ai/kapitsa/95a0a552fab5c359dd91b716e9936918d436d713/LICENSE) | 2026-12-07; [JSON](data/projects/kapitsa.json) |
@@ -163,6 +165,17 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
     - On Jetson Thor, the 32-node tree matched stock DFlash2 block 16 on 2 of 20 requests at each of 1, 2, 4 and 8 concurrent clients. Block-8 replay matched stock DFlash2 block 8 on 18 of 20 requests at eight clients.
     - Adaptive tree sizing (AX\_BTREE\_NODES\_BY\_BATCH=adaptive), static chain width by batch size (AX\_CHAIN\_WIDTH\_BY\_BATCH), and adaptive chain width (AX\_POLICY\_MODE=adaptive) are experimental opt-ins.
     - The package NOTICE attributes code to DForkTree v0.1.0 and SGLang under Apache-2.0 and to Flash Linear Attention under MIT.
+
+- **DecisionGator**, reviewed 2026-12-14; repository not checked yet; [record](data/projects/decisiongator.json)
+  - **Compatibility:**
+    - Exposes is\_yes(text, question) and choose(text, question, options) with interfaces for Python, Java, TypeScript/JavaScript, C#, C, Rust and Go, plus a WebAssembly build for desktop browsers.
+    - Runs a DeBERTa-v3-large model (435M parameters, mixed 4-bit and 8-bit weights, about 578 MB) on the CPU inside the application process, with no network, API key or telemetry.
+  - **Limitations:**
+    - English text only. Reported accuracy is 90.6% (435 of 480) on held-out synthetic, machine-written yes/no tests; there is no human-reviewed benchmark.
+    - Tested targets are Apple silicon macOS (experimental build), Windows 11 x64 and one Linux x64 glibc machine. Desktop browsers are tested in Chromium, Firefox and WebKit. Other systems are untested.
+    - No tagged GitHub release and not yet on PyPI or npm. Prebuilt bundles are fetched from DecisionGator.com with a script in the repository, or built from source with Rust.
+    - The model is about 578 MB and a running process holds about 1.5 GB. Quantized arithmetic can give a different answer on a borderline case on different processors.
+    - The 0.4.0 weights derive from an MIT-licensed DeBERTa-v3-large checkpoint; dependency and training-data notices are in the repository's notices folder.
 
 - **DwarfStar / ds4**, reviewed 2026-10-10; last commit 2026-12-07; [record](data/projects/dwarfstar.json)
   - **Compatibility:**
