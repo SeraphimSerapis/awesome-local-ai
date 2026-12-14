@@ -1,0 +1,50 @@
+{
+  "id": "decisiongator",
+  "name": "DecisionGator",
+  "repository": "https://github.com/CarlFreeAiEngineer/DecisionGator",
+  "description": "Offline library with a small built-in model that answers yes/no questions about English text, or picks one option from a list, with a probability.",
+  "category": "inference",
+  "use_cases": [
+    "serve-models"
+  ],
+  "platforms": [
+    "linux",
+    "macos",
+    "windows"
+  ],
+  "hardware": [
+    "apple-silicon",
+    "cpu"
+  ],
+  "local_mode": "local",
+  "compatibility": [
+    "Exposes is_yes(text, question) and choose(text, question, options) with interfaces for Python, Java, TypeScript/JavaScript, C#, C, Rust and Go, plus a WebAssembly build for desktop browsers.",
+    "Runs a DeBERTa-v3-large model (435M parameters, mixed 4-bit and 8-bit weights, about 578 MB) on the CPU inside the application process, with no network, API key or telemetry."
+  ],
+  "limitations": [
+    "English text only. Reported accuracy is 90.6% (435 of 480) on held-out synthetic, machine-written yes/no tests; there is no human-reviewed benchmark.",
+    "Tested targets are Apple silicon macOS (experimental build), Windows 11 x64 and one Linux x64 glibc machine. Desktop browsers are tested in Chromium, Firefox and WebKit. Other systems are untested.",
+    "No tagged GitHub release and not yet on PyPI or npm. Prebuilt bundles are fetched from DecisionGator.com with a script in the repository, or built from source with Rust.",
+    "The model is about 578 MB and a running process holds about 1.5 GB. Quantized arithmetic can give a different answer on a borderline case on different processors.",
+    "The 0.4.0 weights derive from an MIT-licensed DeBERTa-v3-large checkpoint; dependency and training-data notices are in the repository's notices folder."
+  ],
+  "license": {
+    "spdx": "Apache-2.0",
+    "url": "https://raw.githubusercontent.com/CarlFreeAiEngineer/DecisionGator/a4f83ab673f4883937db03e054ae7b8ee9f34a29/LICENSE"
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/CarlFreeAiEngineer/DecisionGator/a4f83ab673f4883937db03e054ae7b8ee9f34a29/README.md",
+      "note": "Functions, languages, platforms, offline operation without telemetry, model size and base model, setup steps."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/CarlFreeAiEngineer/DecisionGator/a4f83ab673f4883937db03e054ae7b8ee9f34a29/reports/accuracy-v4.1.md",
+      "note": "Accuracy measurement of 435 of 480 on held-out synthetic yes/no tests."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/CarlFreeAiEngineer/DecisionGator/a4f83ab673f4883937db03e054ae7b8ee9f34a29/released/README.md",
+      "note": "Per-platform bundles, what was tested on each platform, and the untested scope."
+    }
+  ],
+  "last_reviewed": "2026-12-14"
+}
