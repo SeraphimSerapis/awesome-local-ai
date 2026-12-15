@@ -1,0 +1,41 @@
+{
+  "id": "uniquechat",
+  "name": "UniqueChat",
+  "repository": "https://github.com/uniqueopensource/uniquechat",
+  "description": "Local Python chat app for downloaded Hugging Face models, with a browser interface for text and image attachments.",
+  "category": "applications",
+  "use_cases": [
+    "chat-with-models"
+  ],
+  "platforms": [],
+  "hardware": [],
+  "local_mode": "local",
+  "compatibility": [
+    "Uses Python 3.10–3.13 and runs inference on the CPU or an available CUDA GPU. The local browser UI connects over loopback.",
+    "Supports Transformers causal chat models with built-in chat templates and safetensors weights; image chat targets Idefics3 and SmolVLM."
+  ],
+  "limitations": [
+    "Initial installation and model downloads need internet unless supplied locally. Offline mode requires cached model files.",
+    "Chat history and attachments are saved by the local browser. Custom model code, GGUF and image-generation models are not supported.",
+    "The two suggested starter models are Apache-2.0; user-selected weights are subject to their own model licenses."
+  ],
+  "license": {
+    "spdx": "MIT",
+    "url": "https://raw.githubusercontent.com/uniqueopensource/uniquechat/0c18405a4aca22f161e445264ee1ba82cb68f29d/LICENSE"
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/uniqueopensource/uniquechat/0c18405a4aca22f161e445264ee1ba82cb68f29d/README.md",
+      "note": "Installation, model and browser workflow, offline behavior, and compatibility."
+    },
+    {
+      "url": "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct",
+      "note": "License and scope of the starter text model."
+    },
+    {
+      "url": "https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct",
+      "note": "License and scope of the starter vision model."
+    }
+  ],
+  "last_reviewed": "2026-12-15"
+}
