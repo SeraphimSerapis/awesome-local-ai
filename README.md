@@ -105,7 +105,8 @@ abandonment. See [maintenance](docs/maintenance.md).
   [RAI](#project-rai),
   [Splash](#project-splash),
   [Strata](#project-strata),
-  [ThreadShelf](#project-threadshelf)
+  [ThreadShelf](#project-threadshelf),
+  [UniqueChat](#project-uniquechat)
 - **Add skills, extensions, or MCP tools:**
   [AudioSmith](#project-audiosmith),
   [ClickHouse Loom](#project-clickhouse-loom),
@@ -391,6 +392,7 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
 | <a id="project-off-grid-ai"></a>[Off Grid AI](https://github.com/off-grid-ai/OGAD) | Desktop app for local chat with text and vision models, image generation, speech-to-text and text-to-speech, plus a local OpenAI-compatible API. | Local | macOS, Windows, Linux | Apple Silicon, CPU | [AGPL-3.0-only](https://raw.githubusercontent.com/off-grid-ai/OGAD/312b8f45ef6afdd2bff3f7be130b4d0a23124bc8/LICENSE) | 2026-12-13; [JSON](data/projects/off-grid-ai.json) |
 | <a id="project-plainsay"></a>[Plainsay](https://github.com/conrader/plainsay) | Native macOS menu bar dictation app for Apple Silicon that transcribes speech on device with WhisperKit or FluidAudio Parakeet and inserts text at the cursor. | Local | macOS | Apple Silicon | [MIT](https://raw.githubusercontent.com/conrader/plainsay/c1fad8da6491c3953ca0eb75f5b3f6c9af814bc6/LICENSE) | 2026-12-13; [JSON](data/projects/plainsay.json) |
 | <a id="project-threadshelf"></a>[ThreadShelf](https://github.com/ChrystianSchutz/ThreadShelf) | Index ChatGPT, Claude, Google AI Studio, OpenRouter, LM Studio and Grok exports locally for semantic and exact search, then continue old threads with local GGUF models. | Local | Linux, macOS, Windows | CPU | [MIT](https://raw.githubusercontent.com/ChrystianSchutz/ThreadShelf/f13b721561305c3b040dc701ce86553ec36c4447/LICENSE) | 2026-12-10; [JSON](data/projects/threadshelf.json) |
+| <a id="project-uniquechat"></a>[UniqueChat](https://github.com/uniqueopensource/uniquechat) | Local Python chat app for downloaded Hugging Face models, with a browser interface for text and image attachments. | Local | Not recorded | Not recorded | [MIT](https://raw.githubusercontent.com/uniqueopensource/uniquechat/7127c3faca62b9a80b64dc22d4d4ae6d839fb844/LICENSE) | **Not checked yet**; [JSON](data/projects/uniquechat.json) |
 | <a id="project-voxtmini"></a>[VoxtMini](https://github.com/hehehai/VoxtMini) | macOS voice input: press a shortcut in any app, speak, and local Qwen3-ASR models on MLX (Whisper experimental) type, translate or rewrite the text at your cursor. | Local | macOS | Apple Silicon | [Apache-2.0](https://raw.githubusercontent.com/hehehai/VoxtMini/50cb2cc85169aea88032185db2917e91e3d04bdd/LICENSE) | 2026-12-14; [JSON](data/projects/voxtmini.json) |
 
 <details>
@@ -475,6 +477,18 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
     - Optional OpenRouter generation is off-device: it sends the selected conversation history and prompt to OpenRouter and the routed provider.
     - Google AI Studio, OpenRouter, LM Studio and Grok exports use undocumented formats that can change without notice.
     - Requires Node.js 20.19 or newer; installed through npm (npx threadshelf).
+
+- **UniqueChat**, reviewed 2026-12-15; repository not checked yet; [record](data/projects/uniquechat.json)
+  - **Compatibility:**
+    - Uses Python 3.10–3.13 and runs inference on the CPU or an available CUDA GPU. The local browser UI connects over loopback.
+    - Supports Transformers causal chat models with built-in chat templates and safetensors weights; image chat targets Idefics3 and SmolVLM.
+  - **Limitations:**
+    - First installation and model downloads generally need internet. The optional model catalog sends search terms to Hugging Face; offline mode reads the local model cache. The app does not send chat prompts or attachments to hosted inference, and the local app has no separate telemetry or automatic update checker.
+    - Inference uses CPU or CUDA only; there is no Apple Silicon MPS path. Greedy decoding generates at most 192 new tokens per reply, or fewer if the model context is nearly full.
+    - Up to three attachments per user message: TXT, Markdown, CSV and JSON at up to 32 KiB each; PNG, JPEG and WebP at up to 8 MiB and 16 megapixels each (supported vision models only).
+    - The local HTTP server binds to fixed port 7860, limits each request body to 36 MiB, including encoded attachments, and accepts at most 101 message entries (including user and assistant entries).
+    - History and attachments are stored by the local browser. Custom model code, GGUF and image-generation models are not supported.
+    - The starter weights are Apache-2.0; downloaded models retain their own license and notice terms.
 
 - **VoxtMini**, reviewed 2026-11-25; default-branch commit 2026-12-14, push 2026-12-15; [record](data/projects/voxtmini.json)
   - **Compatibility:**
