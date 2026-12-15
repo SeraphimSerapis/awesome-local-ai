@@ -116,15 +116,15 @@
         ]
       },
       "health": {
-        "checked_at": "2026-12-07",
+        "checked_at": "2026-12-15",
         "status": "reachable",
         "detail": null,
-        "last_successful_check": "2026-12-07",
+        "last_successful_check": "2026-12-15",
         "canonical_repository": "https://github.com/hehehai/AudioSmith",
         "archived": false,
         "disabled": false,
-        "last_push": "2026-11-28T08:13:59Z",
-        "last_default_branch_commit": "2026-11-27T02:51:53Z"
+        "last_push": "2026-12-15T03:45:08Z",
+        "last_default_branch_commit": "2026-12-15T03:19:15Z"
       },
       "health_flags": []
     },
@@ -199,10 +199,18 @@
           "NVIDIA GPU"
         ]
       },
-      "health": null,
-      "health_flags": [
-        "unchecked"
-      ]
+      "health": {
+        "checked_at": "2026-12-15",
+        "status": "reachable",
+        "detail": null,
+        "last_successful_check": "2026-12-15",
+        "canonical_repository": "https://github.com/defai-digital/ax-engine-sglang",
+        "archived": false,
+        "disabled": false,
+        "last_push": "2026-12-10T11:01:37Z",
+        "last_default_branch_commit": "2026-12-10T11:01:35Z"
+      },
+      "health_flags": []
     },
     {
       "id": "clickhouse-loom",
@@ -278,15 +286,15 @@
         "hardware": []
       },
       "health": {
-        "checked_at": "2026-12-07",
+        "checked_at": "2026-12-15",
         "status": "reachable",
         "detail": null,
-        "last_successful_check": "2026-12-07",
+        "last_successful_check": "2026-12-15",
         "canonical_repository": "https://github.com/ClickHouse/loom",
         "archived": false,
         "disabled": false,
-        "last_push": "2026-12-07T20:56:39Z",
-        "last_default_branch_commit": "2026-12-07T20:35:16Z"
+        "last_push": "2026-12-15T03:57:59Z",
+        "last_default_branch_commit": "2026-12-15T03:53:49Z"
       },
       "health_flags": []
     },
@@ -355,10 +363,18 @@
         "platforms": [],
         "hardware": []
       },
-      "health": null,
-      "health_flags": [
-        "unchecked"
-      ]
+      "health": {
+        "checked_at": "2026-12-15",
+        "status": "reachable",
+        "detail": null,
+        "last_successful_check": "2026-12-15",
+        "canonical_repository": "https://github.com/cocoindex-io/cocoindex-code",
+        "archived": false,
+        "disabled": false,
+        "last_push": "2026-12-10T23:24:04Z",
+        "last_default_branch_commit": "2026-12-10T23:13:10Z"
+      },
+      "health_flags": []
     },
     {
       "id": "contemplative-agent",
@@ -411,15 +427,15 @@
         ]
       },
       "health": {
-        "checked_at": "2026-12-07",
+        "checked_at": "2026-12-15",
         "status": "reachable",
         "detail": null,
-        "last_successful_check": "2026-12-07",
+        "last_successful_check": "2026-12-15",
         "canonical_repository": "https://github.com/shimo4228/contemplative-agent",
         "archived": false,
         "disabled": false,
-        "last_push": "2026-12-02T08:11:38Z",
-        "last_default_branch_commit": "2026-11-28T02:41:03Z"
+        "last_push": "2026-12-12T06:43:30Z",
+        "last_default_branch_commit": "2026-12-12T06:01:02Z"
       },
       "health_flags": []
     },
@@ -470,15 +486,15 @@
         "hardware": []
       },
       "health": {
-        "checked_at": "2026-12-07",
+        "checked_at": "2026-12-15",
         "status": "reachable",
         "detail": null,
-        "last_successful_check": "2026-12-07",
+        "last_successful_check": "2026-12-15",
         "canonical_repository": "https://github.com/deepseek-ai/deepseek-harness",
         "archived": false,
         "disabled": false,
-        "last_push": "2026-12-05T14:05:59Z",
-        "last_default_branch_commit": "2026-12-05T12:54:56Z"
+        "last_push": "2026-12-14T08:37:38Z",
+        "last_default_branch_commit": "2026-12-14T07:48:01Z"
       },
       "health_flags": []
     },
@@ -548,15 +564,15 @@
         ]
       },
       "health": {
-        "checked_at": "2026-12-07",
+        "checked_at": "2026-12-15",
         "status": "reachable",
         "detail": null,
-        "last_successful_check": "2026-12-07",
+        "last_successful_check": "2026-12-15",
         "canonical_repository": "https://github.com/antirez/ds4",
         "archived": false,
         "disabled": false,
-        "last_push": "2026-12-07T17:21:31Z",
-        "last_default_branch_commit": "2026-12-07T17:04:28Z"
+        "last_push": "2026-12-14T20:52:24Z",
+        "last_default_branch_commit": "2026-12-14T20:52:23Z"
       },
       "health_flags": []
     },
@@ -671,10 +687,18 @@
           "Apple Silicon"
         ]
       },
-      "health": null,
-      "health_flags": [
-        "unchecked"
-      ]
+      "health": {
+        "checked_at": "2026-12-15",
+        "status": "reachable",
+        "detail": null,
+        "last_successful_check": "2026-12-15",
+        "canonical_repository": "https://github.com/ELYNE-CORP/EIE",
+        "archived": false,
+        "disabled": false,
+        "last_push": "2026-12-11T00:44:18Z",
+        "last_default_branch_commit": "2026-12-09T10:59:35Z"
+      },
+      "health_flags": []
     },
     {
       "id": "kapitsa",
@@ -741,15 +765,15 @@
         ]
       },
       "health": {
-        "checked_at": "2026-12-07",
+        "checked_at": "2026-12-15",
         "status": "reachable",
         "detail": null,
-        "last_successful_check": "2026-12-07",
+        "last_successful_check": "2026-12-15",
         "canonical_repository": "https://github.com/nace-ai/kapitsa",
         "archived": false,
         "disabled": false,
-        "last_push": "2026-12-07T06:30:06Z",
-        "last_default_branch_commit": "2026-12-07T06:29:40Z"
+        "last_push": "2026-12-14T12:46:59Z",
+        "last_default_branch_commit": "2026-12-14T12:46:56Z"
       },
       "health_flags": []
     },
@@ -827,15 +851,15 @@
         ]
       },
       "health": {
-        "checked_at": "2026-12-07",
+        "checked_at": "2026-12-15",
         "status": "reachable",
         "detail": null,
-        "last_successful_check": "2026-12-07",
+        "last_successful_check": "2026-12-15",
         "canonical_repository": "https://github.com/madebyzan/knovum",
         "archived": false,
         "disabled": false,
-        "last_push": "2026-12-07T17:06:09Z",
-        "last_default_branch_commit": "2026-12-07T16:16:33Z"
+        "last_push": "2026-12-15T01:10:37Z",
+        "last_default_branch_commit": "2026-12-15T01:07:59Z"
       },
       "health_flags": []
     },
@@ -896,10 +920,10 @@
         ]
       },
       "health": {
-        "checked_at": "2026-12-07",
+        "checked_at": "2026-12-15",
         "status": "reachable",
         "detail": null,
-        "last_successful_check": "2026-12-07",
+        "last_successful_check": "2026-12-15",
         "canonical_repository": "https://github.com/umutcetinkaya/live-translator",
         "archived": false,
         "disabled": false,
@@ -948,10 +972,10 @@
         "hardware": []
       },
       "health": {
-        "checked_at": "2026-12-07",
+        "checked_at": "2026-12-15",
         "status": "reachable",
         "detail": null,
-        "last_successful_check": "2026-12-07",
+        "last_successful_check": "2026-12-15",
         "canonical_repository": "https://github.com/eugr/llama-benchy",
         "archived": false,
         "disabled": false,
@@ -1012,15 +1036,15 @@
         ]
       },
       "health": {
-        "checked_at": "2026-12-07",
+        "checked_at": "2026-12-15",
         "status": "reachable",
         "detail": null,
-        "last_successful_check": "2026-12-07",
+        "last_successful_check": "2026-12-15",
         "canonical_repository": "https://github.com/ddalcu/mlx-serve",
         "archived": false,
         "disabled": false,
-        "last_push": "2026-12-07T18:17:13Z",
-        "last_default_branch_commit": "2026-12-07T18:17:12Z"
+        "last_push": "2026-12-15T02:40:41Z",
+        "last_default_branch_commit": "2026-12-15T00:43:07Z"
       },
       "health_flags": []
     },
@@ -1093,15 +1117,15 @@
         ]
       },
       "health": {
-        "checked_at": "2026-12-07",
+        "checked_at": "2026-12-15",
         "status": "reachable",
         "detail": null,
-        "last_successful_check": "2026-12-07",
+        "last_successful_check": "2026-12-15",
         "canonical_repository": "https://github.com/off-grid-ai/OGAD",
         "archived": false,
         "disabled": false,
-        "last_push": "2026-12-07T11:34:08Z",
-        "last_default_branch_commit": "2026-12-07T11:25:59Z"
+        "last_push": "2026-12-15T03:19:07Z",
+        "last_default_branch_commit": "2026-12-13T15:57:04Z"
       },
       "health_flags": []
     },
@@ -1155,15 +1179,15 @@
         "hardware": []
       },
       "health": {
-        "checked_at": "2026-12-07",
+        "checked_at": "2026-12-15",
         "status": "reachable",
         "detail": null,
-        "last_successful_check": "2026-12-07",
+        "last_successful_check": "2026-12-15",
         "canonical_repository": "https://github.com/can1357/oh-my-pi",
         "archived": false,
         "disabled": false,
-        "last_push": "2026-12-07T19:05:22Z",
-        "last_default_branch_commit": "2026-12-07T17:54:26Z"
+        "last_push": "2026-12-15T03:38:05Z",
+        "last_default_branch_commit": "2026-12-15T03:38:03Z"
       },
       "health_flags": []
     },
@@ -1220,15 +1244,15 @@
         ]
       },
       "health": {
-        "checked_at": "2026-12-07",
+        "checked_at": "2026-12-15",
         "status": "reachable",
         "detail": null,
-        "last_successful_check": "2026-12-07",
+        "last_successful_check": "2026-12-15",
         "canonical_repository": "https://github.com/jundot/omlx",
         "archived": false,
         "disabled": false,
-        "last_push": "2026-12-07T02:30:46Z",
-        "last_default_branch_commit": "2026-12-07T02:30:45Z"
+        "last_push": "2026-12-15T03:58:31Z",
+        "last_default_branch_commit": "2026-12-15T03:44:29Z"
       },
       "health_flags": []
     },
@@ -1286,15 +1310,15 @@
         "hardware": []
       },
       "health": {
-        "checked_at": "2026-12-07",
+        "checked_at": "2026-12-15",
         "status": "reachable",
         "detail": null,
-        "last_successful_check": "2026-12-07",
+        "last_successful_check": "2026-12-15",
         "canonical_repository": "https://github.com/earendil-works/pi",
         "archived": false,
         "disabled": false,
-        "last_push": "2026-12-07T20:56:36Z",
-        "last_default_branch_commit": "2026-12-07T19:58:13Z"
+        "last_push": "2026-12-15T03:55:17Z",
+        "last_default_branch_commit": "2026-12-15T03:55:14Z"
       },
       "health_flags": []
     },
@@ -1351,10 +1375,18 @@
           "Apple Silicon"
         ]
       },
-      "health": null,
-      "health_flags": [
-        "unchecked"
-      ]
+      "health": {
+        "checked_at": "2026-12-15",
+        "status": "reachable",
+        "detail": null,
+        "last_successful_check": "2026-12-15",
+        "canonical_repository": "https://github.com/conrader/plainsay",
+        "archived": false,
+        "disabled": false,
+        "last_push": "2026-12-13T03:46:06Z",
+        "last_default_branch_commit": "2026-12-13T03:46:04Z"
+      },
+      "health_flags": []
     },
     {
       "id": "rai",
@@ -1440,10 +1472,10 @@
         ]
       },
       "health": {
-        "checked_at": "2026-12-07",
+        "checked_at": "2026-12-15",
         "status": "reachable",
         "detail": null,
-        "last_successful_check": "2026-12-07",
+        "last_successful_check": "2026-12-15",
         "canonical_repository": "https://github.com/Classevelabs/rai",
         "archived": false,
         "disabled": false,
@@ -1501,10 +1533,10 @@
         ]
       },
       "health": {
-        "checked_at": "2026-12-07",
+        "checked_at": "2026-12-15",
         "status": "reachable",
         "detail": null,
-        "last_successful_check": "2026-12-07",
+        "last_successful_check": "2026-12-15",
         "canonical_repository": "https://github.com/joeynyc/spark-doctor",
         "archived": false,
         "disabled": false,
@@ -1563,15 +1595,15 @@
         ]
       },
       "health": {
-        "checked_at": "2026-12-07",
+        "checked_at": "2026-12-15",
         "status": "reachable",
         "detail": null,
-        "last_successful_check": "2026-12-07",
+        "last_successful_check": "2026-12-15",
         "canonical_repository": "https://github.com/eugr/spark-vllm-docker",
         "archived": false,
         "disabled": false,
-        "last_push": "2026-12-07T10:50:24Z",
-        "last_default_branch_commit": "2026-12-07T10:50:08Z"
+        "last_push": "2026-12-13T10:41:53Z",
+        "last_default_branch_commit": "2026-12-13T10:41:36Z"
       },
       "health_flags": []
     },
@@ -1626,15 +1658,15 @@
         ]
       },
       "health": {
-        "checked_at": "2026-12-07",
+        "checked_at": "2026-12-15",
         "status": "reachable",
         "detail": null,
-        "last_successful_check": "2026-12-07",
+        "last_successful_check": "2026-12-15",
         "canonical_repository": "https://github.com/MiaAI-Lab/sparkDash",
         "archived": false,
         "disabled": false,
-        "last_push": "2026-12-06T18:51:00Z",
-        "last_default_branch_commit": "2026-12-06T18:49:52Z"
+        "last_push": "2026-12-11T16:43:59Z",
+        "last_default_branch_commit": "2026-12-11T16:42:47Z"
       },
       "health_flags": []
     },
@@ -1697,15 +1729,15 @@
         ]
       },
       "health": {
-        "checked_at": "2026-12-07",
+        "checked_at": "2026-12-15",
         "status": "reachable",
         "detail": null,
-        "last_successful_check": "2026-12-07",
+        "last_successful_check": "2026-12-15",
         "canonical_repository": "https://github.com/spark-arena/sparkrun",
         "archived": false,
         "disabled": false,
-        "last_push": "2026-12-06T16:50:50Z",
-        "last_default_branch_commit": "2026-10-26T02:38:14Z"
+        "last_push": "2026-12-14T16:41:37Z",
+        "last_default_branch_commit": "2026-12-13T18:08:08Z"
       },
       "health_flags": []
     },
@@ -1762,15 +1794,15 @@
         ]
       },
       "health": {
-        "checked_at": "2026-12-07",
+        "checked_at": "2026-12-15",
         "status": "reachable",
         "detail": null,
-        "last_successful_check": "2026-12-07",
+        "last_successful_check": "2026-12-15",
         "canonical_repository": "https://github.com/incoai/splash",
         "archived": false,
         "disabled": false,
-        "last_push": "2026-12-07T14:17:01Z",
-        "last_default_branch_commit": "2026-12-07T14:08:55Z"
+        "last_push": "2026-12-14T23:51:52Z",
+        "last_default_branch_commit": "2026-12-14T23:06:41Z"
       },
       "health_flags": []
     },
@@ -1831,15 +1863,15 @@
         ]
       },
       "health": {
-        "checked_at": "2026-12-07",
+        "checked_at": "2026-12-15",
         "status": "reachable",
         "detail": null,
-        "last_successful_check": "2026-12-07",
+        "last_successful_check": "2026-12-15",
         "canonical_repository": "https://github.com/Niko1221/Strata",
         "archived": false,
         "disabled": false,
-        "last_push": "2026-12-07T19:23:12Z",
-        "last_default_branch_commit": "2026-12-07T16:39:21Z"
+        "last_push": "2026-12-14T21:24:52Z",
+        "last_default_branch_commit": "2026-12-14T21:05:48Z"
       },
       "health_flags": []
     },
@@ -1895,15 +1927,15 @@
         ]
       },
       "health": {
-        "checked_at": "2026-12-07",
+        "checked_at": "2026-12-15",
         "status": "reachable",
         "detail": null,
-        "last_successful_check": "2026-12-07",
+        "last_successful_check": "2026-12-15",
         "canonical_repository": "https://github.com/TandemLLM/TandemEngine",
         "archived": false,
         "disabled": false,
-        "last_push": "2026-12-05T23:09:21Z",
-        "last_default_branch_commit": "2026-12-05T23:08:45Z"
+        "last_push": "2026-12-14T08:35:05Z",
+        "last_default_branch_commit": "2026-12-14T08:27:51Z"
       },
       "health_flags": []
     },
@@ -1964,15 +1996,15 @@
         ]
       },
       "health": {
-        "checked_at": "2026-12-07",
+        "checked_at": "2026-12-15",
         "status": "reachable",
         "detail": null,
-        "last_successful_check": "2026-12-07",
+        "last_successful_check": "2026-12-15",
         "canonical_repository": "https://github.com/ashhart/TensorFold",
         "archived": false,
         "disabled": false,
-        "last_push": "2026-12-07T20:56:00Z",
-        "last_default_branch_commit": "2026-12-07T20:49:45Z"
+        "last_push": "2026-12-15T03:57:22Z",
+        "last_default_branch_commit": "2026-12-15T03:57:05Z"
       },
       "health_flags": []
     },
@@ -2036,15 +2068,15 @@
         ]
       },
       "health": {
-        "checked_at": "2026-12-07",
+        "checked_at": "2026-12-15",
         "status": "reachable",
         "detail": null,
-        "last_successful_check": "2026-12-07",
+        "last_successful_check": "2026-12-15",
         "canonical_repository": "https://github.com/ChrystianSchutz/ThreadShelf",
         "archived": false,
         "disabled": false,
-        "last_push": "2026-12-01T19:32:12Z",
-        "last_default_branch_commit": "2026-10-28T20:57:26Z"
+        "last_push": "2026-12-10T10:06:11Z",
+        "last_default_branch_commit": "2026-12-10T10:06:10Z"
       },
       "health_flags": []
     },
@@ -2092,15 +2124,15 @@
         "hardware": []
       },
       "health": {
-        "checked_at": "2026-12-07",
+        "checked_at": "2026-12-15",
         "status": "reachable",
         "detail": null,
-        "last_successful_check": "2026-12-07",
+        "last_successful_check": "2026-12-15",
         "canonical_repository": "https://github.com/SeraphimSerapis/tool-eval-bench",
         "archived": false,
         "disabled": false,
-        "last_push": "2026-12-07T07:14:01Z",
-        "last_default_branch_commit": "2026-12-07T07:13:59Z"
+        "last_push": "2026-12-14T15:17:12Z",
+        "last_default_branch_commit": "2026-12-14T15:17:11Z"
       },
       "health_flags": []
     },
@@ -2163,10 +2195,10 @@
         ]
       },
       "health": {
-        "checked_at": "2026-12-07",
+        "checked_at": "2026-12-15",
         "status": "reachable",
         "detail": null,
-        "last_successful_check": "2026-12-07",
+        "last_successful_check": "2026-12-15",
         "canonical_repository": "https://github.com/aivrar/vllm-windows-build",
         "archived": false,
         "disabled": false,
@@ -2236,15 +2268,15 @@
         ]
       },
       "health": {
-        "checked_at": "2026-12-07",
+        "checked_at": "2026-12-15",
         "status": "reachable",
         "detail": null,
-        "last_successful_check": "2026-12-07",
+        "last_successful_check": "2026-12-15",
         "canonical_repository": "https://github.com/hehehai/VoxtMini",
         "archived": false,
         "disabled": false,
-        "last_push": "2026-11-30T04:25:54Z",
-        "last_default_branch_commit": "2026-11-30T04:23:18Z"
+        "last_push": "2026-12-15T03:19:04Z",
+        "last_default_branch_commit": "2026-12-14T09:24:45Z"
       },
       "health_flags": []
     },
@@ -2310,10 +2342,10 @@
         "hardware": []
       },
       "health": {
-        "checked_at": "2026-12-07",
+        "checked_at": "2026-12-15",
         "status": "reachable",
         "detail": null,
-        "last_successful_check": "2026-12-07",
+        "last_successful_check": "2026-12-15",
         "canonical_repository": "https://github.com/ngo-binh0108/whichquant",
         "archived": false,
         "disabled": false,
