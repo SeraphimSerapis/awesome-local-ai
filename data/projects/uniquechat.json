@@ -15,18 +15,33 @@
     "Supports Transformers causal chat models with built-in chat templates and safetensors weights; image chat targets Idefics3 and SmolVLM."
   ],
   "limitations": [
-    "Initial installation and model downloads need internet unless supplied locally. Offline mode requires cached model files.",
-    "Chat history and attachments are saved by the local browser. Custom model code, GGUF and image-generation models are not supported.",
-    "The two suggested starter models are Apache-2.0; user-selected weights are subject to their own model licenses."
+    "First installation and model downloads generally need internet. The optional model catalog sends search terms to Hugging Face; offline mode reads the local model cache. The app does not send chat prompts or attachments to hosted inference, and the local app has no separate telemetry or automatic update checker.",
+    "Inference uses CPU or CUDA only; there is no Apple Silicon MPS path. Greedy decoding generates at most 192 new tokens per reply, or fewer if the model context is nearly full.",
+    "Up to three attachments per user message: TXT, Markdown, CSV and JSON at up to 32 KiB each; PNG, JPEG and WebP at up to 8 MiB and 16 megapixels each (supported vision models only).",
+    "The local HTTP server binds to fixed port 7860, limits each request body to 36 MiB, including encoded attachments, and accepts at most 101 message entries (including user and assistant entries).",
+    "History and attachments are stored by the local browser. Custom model code, GGUF and image-generation models are not supported.",
+    "The starter weights are Apache-2.0; downloaded models retain their own license and notice terms."
   ],
   "license": {
     "spdx": "MIT",
-    "url": "https://raw.githubusercontent.com/uniqueopensource/uniquechat/0c18405a4aca22f161e445264ee1ba82cb68f29d/LICENSE"
+    "url": "https://raw.githubusercontent.com/uniqueopensource/uniquechat/7127c3faca62b9a80b64dc22d4d4ae6d839fb844/LICENSE"
   },
   "sources": [
     {
-      "url": "https://raw.githubusercontent.com/uniqueopensource/uniquechat/0c18405a4aca22f161e445264ee1ba82cb68f29d/README.md",
+      "url": "https://raw.githubusercontent.com/uniqueopensource/uniquechat/7127c3faca62b9a80b64dc22d4d4ae6d839fb844/README.md",
       "note": "Installation, model and browser workflow, offline behavior, and compatibility."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/uniqueopensource/uniquechat/7127c3faca62b9a80b64dc22d4d4ae6d839fb844/src/uniquechat/engine.py",
+      "note": "Local CPU/CUDA inference, supported file formats and attachment limits, context budget, greedy decoding and maximum generated tokens."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/uniqueopensource/uniquechat/7127c3faca62b9a80b64dc22d4d4ae6d839fb844/src/uniquechat/server.py",
+      "note": "Loopback server and fixed port, 36 MiB request-body cap, 101 conversation entries, and up to three attachments per user message."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/uniqueopensource/uniquechat/7127c3faca62b9a80b64dc22d4d4ae6d839fb844/src/uniquechat/catalog.py",
+      "note": "Optional online model lookup sends the search query to Hugging Face; cached models are discovered locally."
     },
     {
       "url": "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct",
