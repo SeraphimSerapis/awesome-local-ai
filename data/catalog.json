@@ -985,6 +985,63 @@
       "health_flags": []
     },
     {
+      "id": "locals",
+      "name": "Locals",
+      "repository": "https://github.com/Generated-Computers/Locals",
+      "description": "Serve MLX models to many local agents at once, with a decoding method that writes fixed parts of tool calls without running the model.",
+      "category": "inference",
+      "use_cases": [
+        "serve-models",
+        "use-local-agents",
+        "run-local-agents"
+      ],
+      "platforms": [
+        "macos"
+      ],
+      "hardware": [
+        "apple-silicon"
+      ],
+      "local_mode": "local",
+      "compatibility": [
+        "OpenAI-, Anthropic-, and Ollama-compatible APIs.",
+        "MLX model serving."
+      ],
+      "limitations": [
+        "Requires Apple Silicon and macOS 14 or newer; 16 GB of memory is recommended."
+      ],
+      "license": {
+        "spdx": "Apache-2.0",
+        "url": "https://raw.githubusercontent.com/Generated-Computers/Locals/0c86f15981320c5f20b00f34f446293b56523bdf/LICENSE"
+      },
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/Generated-Computers/Locals/0c86f15981320c5f20b00f34f446293b56523bdf/README.md",
+          "note": "Description, APIs, setup, requirements, and model memory needs."
+        }
+      ],
+      "last_reviewed": "2026-12-17",
+      "record_path": "data/projects/locals.json",
+      "labels": {
+        "category": "Inference and serving",
+        "local_mode": "Local workload",
+        "use_cases": [
+          "Run a model on my hardware",
+          "Connect a coding agent to a local model",
+          "Run autonomous agents with local models"
+        ],
+        "platforms": [
+          "macOS"
+        ],
+        "hardware": [
+          "Apple Silicon"
+        ]
+      },
+      "health": null,
+      "health_flags": [
+        "unchecked"
+      ]
+    },
+    {
       "id": "mlx-serve",
       "name": "mlx-serve",
       "repository": "https://github.com/ddalcu/mlx-serve",
