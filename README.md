@@ -48,6 +48,7 @@ abandonment. See [maintenance](docs/maintenance.md).
   [EIE — Elyne Inference Engine](#project-eie),
   [Kapitsa](#project-kapitsa),
   [Live Translator](#project-live-translator),
+  [Locals](#project-locals),
   [mlx-serve](#project-mlx-serve),
   [Off Grid AI](#project-off-grid-ai),
   [oMLX](#project-omlx),
@@ -65,6 +66,7 @@ abandonment. See [maintenance](docs/maintenance.md).
   [DeepSeek Harness](#project-deepseek-harness),
   [DwarfStar / ds4](#project-dwarfstar),
   [Kapitsa](#project-kapitsa),
+  [Locals](#project-locals),
   [mlx-serve](#project-mlx-serve),
   [Oh My Pi](#project-oh-my-pi),
   [oMLX](#project-omlx),
@@ -74,7 +76,8 @@ abandonment. See [maintenance](docs/maintenance.md).
   [TandemEngine (TandemLLM)](#project-tandemllm),
   [TensorFold](#project-tensorfold)
 - **Run autonomous agents with local models:**
-  [Contemplative Agent](#project-contemplative-agent)
+  [Contemplative Agent](#project-contemplative-agent),
+  [Locals](#project-locals)
 - **Test tool-calling quality:**
   [tool-eval-bench](#project-tool-eval-bench)
 - **Compare inference speed:**
@@ -140,6 +143,7 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
 | <a id="project-dwarfstar"></a>[DwarfStar / ds4](https://github.com/antirez/ds4) | Run a focused native inference engine and coding agent for selected large models on consumer hardware. | Local | macOS, Linux | Apple Silicon, NVIDIA GPU, AMD GPU, DGX Spark / GB10 | [MIT](https://raw.githubusercontent.com/antirez/ds4/fc80bd695da76ee14bcb86820bf900a5cdfda806/LICENSE) | 2026-12-14; [JSON](data/projects/dwarfstar.json) |
 | <a id="project-eie"></a>[EIE — Elyne Inference Engine](https://github.com/ELYNE-CORP/EIE) | C++ GGUF inference server for local chat, embeddings and optional multi-model execution, with experimental MoE expert-weight streaming. | Local | Windows, macOS | CPU, NVIDIA GPU, AMD GPU, Apple Silicon | [Apache-2.0](https://raw.githubusercontent.com/ELYNE-CORP/EIE/b21d3fe067a1c676a24311b29e7a0476e55f9ce3/LICENSE) | 2026-12-09; [JSON](data/projects/eie.json) |
 | <a id="project-kapitsa"></a>[Kapitsa](https://github.com/nace-ai/kapitsa) | Serve Qwen, Nemotron, Flint and Clover models on Apple Silicon with a native C++ engine on Metal kernels and the Neural Engine, without an MLX or llama.cpp runtime. | Local | macOS | Apple Silicon | [Apache-2.0](https://raw.githubusercontent.com/nace-ai/kapitsa/95a0a552fab5c359dd91b716e9936918d436d713/LICENSE) | 2026-12-14; [JSON](data/projects/kapitsa.json) |
+| <a id="project-locals"></a>[Locals](https://github.com/Generated-Computers/Locals) | Serve MLX models to many local agents at once, with a decoding method that writes fixed parts of tool calls without running the model. | Local | macOS | Apple Silicon | [Apache-2.0](https://raw.githubusercontent.com/Generated-Computers/Locals/0c86f15981320c5f20b00f34f446293b56523bdf/LICENSE) | **Not checked yet**; [JSON](data/projects/locals.json) |
 | <a id="project-mlx-serve"></a>[mlx-serve](https://github.com/ddalcu/mlx-serve) | Serve MLX and GGUF models on Apple Silicon through a native server with a companion model-management and chat app. | Local | macOS | Apple Silicon | [MIT](https://raw.githubusercontent.com/ddalcu/mlx-serve/1b00c65a3cdf4a60a6e64709e150b75d4ecd8b02/LICENSE) | 2026-12-15; [JSON](data/projects/mlx-serve.json) |
 | <a id="project-omlx"></a>[oMLX](https://github.com/jundot/omlx) | Serve local MLX models with continuous batching, tiered memory/SSD caching, and menu-bar management. | Local | macOS | Apple Silicon | [Apache-2.0](https://raw.githubusercontent.com/jundot/omlx/013bc3f3a48fa9a4b7dffbfeb6cdc7c1face1c5d/LICENSE) | 2026-12-15; [JSON](data/projects/omlx.json) |
 | <a id="project-rai"></a>[RAI](https://github.com/Classevelabs/rai) | Run 4-bit language models on the CPU with a Rust engine, a local chat page and HTTP API, and one-step installers for Windows, macOS and Linux. | Local | Linux, macOS, Windows | CPU, Apple Silicon | [Apache-2.0](https://raw.githubusercontent.com/Classevelabs/rai/02b0b95c5e2225e6ea72d5fb3289ce368cb9b7d1/LICENSE) | 2026-11-17; [JSON](data/projects/rai.json) |
@@ -199,6 +203,12 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
     - Memory: the README points 16-24 GB Macs at the 9b model (or 4b); the 35B-A3B's 4-bit build is 22.1 GB and needs a 32 GB Mac, while its 2-bit builds fit 16-24 GB Macs.
     - Runs the models in its catalog and imported Qwen or Flint GGUFs; Flint, Clover, the text-only Nemotrons and the 35B's 16gb build read text only.
     - Checks GitHub once a day for a new release and can update itself; KAPITSA\_NO\_AUTO\_UPDATE=1 or kapitsa update --auto off turns this off.
+
+- **Locals**, reviewed 2026-12-17; repository not checked yet; [record](data/projects/locals.json)
+  - **Compatibility:**
+    - OpenAI-, Anthropic-, and Ollama-compatible APIs.
+    - MLX model serving.
+  - **Limitations:** Requires Apple Silicon and macOS 14 or newer; 16 GB of memory is recommended.
 
 - **mlx-serve**, reviewed 2026-10-10; last commit 2026-12-15; [record](data/projects/mlx-serve.json)
   - **Compatibility:** OpenAI- and Anthropic-compatible HTTP APIs; companion app with agent mode and MCP tools.
