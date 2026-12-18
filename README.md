@@ -74,7 +74,8 @@ abandonment. See [maintenance](docs/maintenance.md).
   [TandemEngine (TandemLLM)](#project-tandemllm),
   [TensorFold](#project-tensorfold)
 - **Run autonomous agents with local models:**
-  [Contemplative Agent](#project-contemplative-agent)
+  [Contemplative Agent](#project-contemplative-agent),
+  [Praxi-Bot](#project-praxi-bot)
 - **Test tool-calling quality:**
   [tool-eval-bench](#project-tool-eval-bench)
 - **Compare inference speed:**
@@ -391,6 +392,7 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
 | <a id="project-live-translator"></a>[Live Translator](https://github.com/umutcetinkaya/live-translator) | Mac menu bar app that shows live translated subtitles for any system audio, translating on-device with TranslateGemma through MLX and optionally reading them aloud. | Local | macOS | Apple Silicon | [MIT](https://raw.githubusercontent.com/umutcetinkaya/live-translator/2708f8dd81f014fa811e4d98abdbf863efed2356/LICENSE) | 2026-11-21; [JSON](data/projects/live-translator.json) |
 | <a id="project-off-grid-ai"></a>[Off Grid AI](https://github.com/off-grid-ai/OGAD) | Desktop app for local chat with text and vision models, image generation, speech-to-text and text-to-speech, plus a local OpenAI-compatible API. | Local | macOS, Windows, Linux | Apple Silicon, CPU | [AGPL-3.0-only](https://raw.githubusercontent.com/off-grid-ai/OGAD/312b8f45ef6afdd2bff3f7be130b4d0a23124bc8/LICENSE) | 2026-12-13; [JSON](data/projects/off-grid-ai.json) |
 | <a id="project-plainsay"></a>[Plainsay](https://github.com/conrader/plainsay) | Native macOS menu bar dictation app for Apple Silicon that transcribes speech on device with WhisperKit or FluidAudio Parakeet and inserts text at the cursor. | Local | macOS | Apple Silicon | [MIT](https://raw.githubusercontent.com/conrader/plainsay/c1fad8da6491c3953ca0eb75f5b3f6c9af814bc6/LICENSE) | 2026-12-13; [JSON](data/projects/plainsay.json) |
+| <a id="project-praxi-bot"></a>[Praxi-Bot](https://github.com/emreocell/Praxi-Bot) | Local-first desktop AI agent platform built with Rust and Tauri that runs agents on your machine with local models or cloud APIs, asking approval before changes. | Client | Not recorded | Not recorded | [Apache-2.0](https://raw.githubusercontent.com/emreocell/Praxi-Bot/cda346342321f1e862e0d97d82e2ed1296ab36ff/LICENSE) | **Not checked yet**; [JSON](data/projects/praxi-bot.json) |
 | <a id="project-threadshelf"></a>[ThreadShelf](https://github.com/ChrystianSchutz/ThreadShelf) | Index ChatGPT, Claude, Google AI Studio, OpenRouter, LM Studio and Grok exports locally for semantic and exact search, then continue old threads with local GGUF models. | Local | Linux, macOS, Windows | CPU | [MIT](https://raw.githubusercontent.com/ChrystianSchutz/ThreadShelf/f13b721561305c3b040dc701ce86553ec36c4447/LICENSE) | 2026-12-10; [JSON](data/projects/threadshelf.json) |
 | <a id="project-uniquechat"></a>[UniqueChat](https://github.com/uniqueopensource/uniquechat) | Local Python chat app for downloaded Hugging Face models, with a browser interface for text and image attachments. | Local | Not recorded | Not recorded | [MIT](https://raw.githubusercontent.com/uniqueopensource/uniquechat/7127c3faca62b9a80b64dc22d4d4ae6d839fb844/LICENSE) | **Not checked yet**; [JSON](data/projects/uniquechat.json) |
 | <a id="project-voxtmini"></a>[VoxtMini](https://github.com/hehehai/VoxtMini) | macOS voice input: press a shortcut in any app, speak, and local Qwen3-ASR models on MLX (Whisper experimental) type, translate or rewrite the text at your cursor. | Local | macOS | Apple Silicon | [Apache-2.0](https://raw.githubusercontent.com/hehehai/VoxtMini/50cb2cc85169aea88032185db2917e91e3d04bdd/LICENSE) | 2026-12-14; [JSON](data/projects/voxtmini.json) |
@@ -465,6 +467,20 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
     - Requires macOS Microphone and Accessibility permissions for audio capture and cursor text insertion.
     - Optional Cloud mode requires an account and subscription; Local mode is free and offline.
     - Automatic checks for signed updates are enabled by default and can be disabled in Settings.
+
+- **Praxi-Bot**, reviewed 2026-12-18; repository not checked yet; [record](data/projects/praxi-bot.json)
+  - **Compatibility:**
+    - Local models through Ollama and LM Studio, which run on your own hardware.
+    - Cloud model APIs: Google Gemini, Anthropic, OpenRouter, DeepSeek and any OpenAI-compatible server.
+    - Tools cover files, shell, browser, desktop, scripts, web, email, MCP servers, calendar, Home Assistant and Composio apps; every call goes through the permission engine.
+  - **Limitations:**
+    - Alpha software with no stable API.
+    - The desktop app and its installer are Windows only; the CLI and daemon also build on Linux and macOS.
+    - Desktop control works on Windows and on Linux under X11 or Xvfb; the macOS backend is a stub and Wayland sessions are refused.
+    - The Windows installer is not code-signed yet, so Windows SmartScreen may show a warning on first launch.
+    - The shell tool is as dangerous as a terminal; the never-list of catastrophic commands is a safety net rather than a sandbox.
+    - Local models need a separately installed Ollama or LM Studio.
+    - No telemetry by design; the daemon listens on 127.0.0.1 only.
 
 - **ThreadShelf**, reviewed 2026-11-08; last commit 2026-12-10; [record](data/projects/threadshelf.json)
   - **Compatibility:**
