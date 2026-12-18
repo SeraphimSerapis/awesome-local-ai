@@ -1,0 +1,38 @@
+{
+  "id": "praxi-bot",
+  "name": "Praxi-Bot",
+  "repository": "https://github.com/emreocell/Praxi-Bot",
+  "description": "Local-first desktop AI agent platform built with Rust and Tauri that runs agents on your machine with local models or cloud APIs, asking approval before changes.",
+  "category": "applications",
+  "use_cases": [
+    "run-local-agents"
+  ],
+  "platforms": [],
+  "hardware": [],
+  "local_mode": "local-client",
+  "compatibility": [
+    "Local models through Ollama and LM Studio, which run on your own hardware.",
+    "Cloud model APIs: Google Gemini, Anthropic, OpenRouter, DeepSeek and any OpenAI-compatible server.",
+    "Tools cover files, shell, browser, desktop, scripts, web, email, MCP servers, calendar, Home Assistant and Composio apps; every call goes through the permission engine."
+  ],
+  "limitations": [
+    "Alpha software with no stable API.",
+    "The desktop app and its installer are Windows only; the CLI and daemon also build on Linux and macOS.",
+    "Desktop control works on Windows and on Linux under X11 or Xvfb; the macOS backend is a stub and Wayland sessions are refused.",
+    "The Windows installer is not code-signed yet, so Windows SmartScreen may show a warning on first launch.",
+    "The shell tool is as dangerous as a terminal; the never-list of catastrophic commands is a safety net rather than a sandbox.",
+    "Local models need a separately installed Ollama or LM Studio.",
+    "No telemetry by design; the daemon listens on 127.0.0.1 only."
+  ],
+  "license": {
+    "spdx": "Apache-2.0",
+    "url": "https://raw.githubusercontent.com/emreocell/Praxi-Bot/cda346342321f1e862e0d97d82e2ed1296ab36ff/LICENSE"
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/emreocell/Praxi-Bot/cda346342321f1e862e0d97d82e2ed1296ab36ff/README.md",
+      "note": "Local-first design and loopback-only daemon, supported local models (Ollama, LM Studio) and cloud providers, tool list and permission engine, alpha status, platform limits, unsigned installer, shell safety caveat, and no telemetry."
+    }
+  ],
+  "last_reviewed": "2026-12-18"
+}
