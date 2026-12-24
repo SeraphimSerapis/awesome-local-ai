@@ -1235,8 +1235,16 @@ def strip_catalog_block(content):
 
 
 def export_markdown_dir(root, markdown_dir, base_ref=None):
+    require(
+        isinstance(markdown_dir, (str, Path)) and bool(str(markdown_dir).strip()),
+        "markdown-dir must not be empty",
+    )
     repo_root = root.resolve()
     target_root = Path(markdown_dir).resolve()
+    require(
+        not target_root.is_relative_to(repo_root),
+        "markdown-dir must be outside the repository root",
+    )
     target_root.mkdir(parents=True, exist_ok=True)
     if base_ref is not None:
         ref, _ = _diff_ref_for_base(root, base_ref)
@@ -1597,7 +1605,7 @@ def markdown_files(root):
     return sorted(
         str(path.relative_to(root))
         for path in root.rglob("*.md")
-        if path.is_file() and EXCLUDED_MD_DIRS.isdisjoint(path.parts)
+        if path.is_file() and EXCLUDED_MD_DIRS.isdisjoint(path.relative_to(root).parts)
     )
 
 

@@ -653,7 +653,10 @@ def _audit_live_repo(
                             earliest_dt = min(earliest_dt, min(last_dates))
                             distinct_days.update(dt.date() for dt in last_dates)
             span_days = (latest_dt.date() - earliest_dt.date()).days
-            summary["last_default_branch_commit"] = latest_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+            summary["last_default_branch_commit"] = (
+                f"{latest_dt.year:04d}-{latest_dt.month:02d}-{latest_dt.day:02d}"
+                f"T{latest_dt.hour:02d}:{latest_dt.minute:02d}:{latest_dt.second:02d}Z"
+            )
             summary["commit_span_days"] = span_days
             summary["distinct_commit_days"] = len(distinct_days)
             if span_days < 14:

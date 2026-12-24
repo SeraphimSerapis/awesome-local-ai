@@ -327,6 +327,7 @@ class MergeContentTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls._template_dir = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls._template_dir.cleanup)
         cls._template_root = Path(cls._template_dir.name)
         (cls._template_root / "data/projects").mkdir(parents=True)
         shutil.copy(catalog.ROOT / "data/taxonomy.json", cls._template_root / "data/taxonomy.json")
@@ -366,10 +367,6 @@ class MergeContentTests(unittest.TestCase):
                 "commit", "-qm", "base", root=cls._template_root,
             )
             cls.base = merge_health.command(*git_args, "rev-parse", "HEAD", root=cls._template_root).strip()
-
-    @classmethod
-    def tearDownClass(cls):
-        cls._template_dir.cleanup()
 
     def setUp(self):
         env_patch = patch.dict(os.environ, clean_git_env(), clear=True)

@@ -1117,10 +1117,20 @@ class CatalogTests(unittest.TestCase):
                 [".github/pull_request_template.md", "CONTRIBUTING.md", "README.md"],
             )
 
-            # Reject path traversal outside repository root.
+            # Reject path traversal outside repository root and target dirs empty or inside repo root.
             with patch("catalog.changed_paths", return_value={"../escape.md"}):
                 with self.assertRaisesRegex(catalog.CatalogError, "unsafe Markdown path"):
                     catalog.export_markdown_dir(self.root, out_base / "out-bad", base)
+            for bad_dir, expected in [
+                ("", "must not be empty"),
+                ("   ", "must not be empty"),
+                (self.root, "must be outside the repository root"),
+                (self.root / "nested", "must be outside the repository root"),
+            ]:
+                with self.subTest(bad_dir=bad_dir):
+                    with self.assertRaisesRegex(catalog.CatalogError, expected):
+                        catalog.export_markdown_dir(self.root, bad_dir, base)
+            self.assertIn("Changed catalog row.", readme_path.read_text(encoding="utf-8"))
 
     def test_changelog_compilation_merges_sorts_and_deletes_fragments(self):
         changelog_path = self.root / "CHANGELOG.md"
