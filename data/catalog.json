@@ -15,8 +15,6 @@
     "categories": {
       "inference": "Inference and serving",
       "deployment": "Deployment and bootstrapping",
-      "clustering": "Clustering and interconnects",
-      "systems": "Systems",
       "harnesses": "Agent harnesses",
       "evaluation": "Evaluation and benchmarking",
       "monitoring": "Monitoring and diagnostics",
@@ -32,9 +30,7 @@
       "benchmark-serving": "Compare inference speed",
       "manage-clusters": "Deploy or manage a cluster",
       "bootstrap-local-ai": "Set up local AI",
-      "monitor-systems": "Monitor my setup",
-      "diagnose-systems": "Troubleshoot my setup",
-      "validate-inference-configs": "Validate or simulate inference configurations",
+      "monitor-systems": "Monitor or troubleshoot my setup",
       "chat-with-models": "Chat with a local model",
       "extend-agents": "Add skills, extensions, or MCP tools"
     },
@@ -447,7 +443,7 @@
       "id": "deepseek-harness",
       "name": "DeepSeek Harness",
       "repository": "https://github.com/deepseek-ai/deepseek-harness",
-      "description": "Run a plugin-based agent harness with a web UI and configurable model-provider adapters.",
+      "description": "Run a plugin-based agent harness with a web UI and configurable model-provider adapters; developer preview with default-on telemetry (env-only opt-out).",
       "category": "harnesses",
       "use_cases": [
         "use-local-agents",
@@ -1039,7 +1035,7 @@
         "Release binaries also target Linux x64/arm64 (RTX 20 to 50, GH200, Jetson Thor, DGX Spark) and Windows x64 with NVIDIA CUDA 13; a separate iOS 26 app is linked upstream."
       ],
       "limitations": [
-        "macOS app and Apple Silicon builds require macOS 26.2 or newer; Linux and Windows builds require NVIDIA driver 580+ (Linux), CUDA 13, and cuDNN 9, and omit macOS-only LAN features on Windows. Confirm the selected model and modality against upstream docs.",
+        "macOS app and Apple Silicon builds require macOS 26.2 or newer; upstream Linux, Windows, NVIDIA CUDA 13, and DGX Spark builds (requiring NVIDIA driver 580+ on Linux, CUDA 13, and cuDNN 9, and omitting macOS-only LAN features on Windows) remain unverified here, so linux, windows, nvidia-gpu, and dgx-spark tags are omitted. Confirm the selected model and modality against upstream docs.",
         "The HTTP server binds 0.0.0.0:11234 (all network interfaces) by default; pass --host 127.0.0.1 for loopback-only binding or --api-key for non-localhost authentication. Optional LAN Sharing exposes inference over Bonjour; the macOS app self-updates from GitHub releases (upstream states no analytics or telemetry).",
         "Companion macOS app agent mode includes built-in shell, file, browse, and web-search tools (with per-tool approval and an optional Linux VM sandbox), scheduled tasks, and an optional Telegram bridge.",
         "MIT covers mlx-serve's own code; GitHub detects NOASSERTION due to an appended third-party notice referencing Apache-2.0 (LICENSE-APACHE-2.0), BSD-3-Clause, and MIT attributions in NOTICE. Optional runtime-downloaded third-party weights carry their own licenses, including non-commercial or restricted terms (for example YuE2 CC BY-NC 4.0, DINOv3, Stability AI Community License, BigScience Open RAIL-M, and vendor community licenses)."
@@ -1597,7 +1593,7 @@
       "description": "Collect DGX Spark diagnostics and explain likely system, runtime, network, and recipe problems from local evidence.",
       "category": "monitoring",
       "use_cases": [
-        "diagnose-systems"
+        "monitor-systems"
       ],
       "platforms": [
         "linux"
@@ -1629,7 +1625,7 @@
         "category": "Monitoring and diagnostics",
         "local_mode": "Local workload",
         "use_cases": [
-          "Troubleshoot my setup"
+          "Monitor or troubleshoot my setup"
         ],
         "platforms": [
           "Linux"
@@ -1778,7 +1774,7 @@
         "category": "Monitoring and diagnostics",
         "local_mode": "Local workload",
         "use_cases": [
-          "Monitor my setup"
+          "Monitor or troubleshoot my setup"
         ],
         "platforms": [
           "Linux"
@@ -1974,11 +1970,12 @@
       "local_mode": "local",
       "compatibility": [
         "OpenAI Chat Completions, stateless OpenAI Responses, Anthropic Messages, a setup MCP server, and MCP client tools.",
-        "Desktop app and terminal CLI with documented guides for Claude Code, Codex CLI, OpenCode, oh-my-pi, pi.dev, Hermes Agent, and OpenClaw."
+        "Desktop app and terminal CLI with documented guides for Claude Code, Codex CLI, OpenCode, oh-my-pi, pi.dev, Hermes Agent, and OpenClaw.",
+        "Upstream install guides also cover Apple Silicon Macs (macOS 15+, DMG app and CLI), DGX Spark ARM64 Linux (CLI only), and Linux Intel Arc (CLI only)."
       ],
       "limitations": [
         "Memory, VRAM, and SSD needs vary by model, from 4 to 6 GB VRAM hybrid starts for smaller packs to 64 to 136 GB RAM for larger ones.",
-        "Prebuilt x86-64 engines require AVX2, FMA, and F16C; macOS 15, Intel Arc, DGX Spark (CLI only), and AMD have platform-specific limits.",
+        "Prebuilt x86-64 engines require AVX2, FMA, and F16C; upstream-documented macOS 15+ Apple Silicon (no Intel Mac package), DGX Spark (CLI only), and Linux Intel Arc (CLI only) targets remain unverified here, so macos, apple-silicon, and dgx-spark tags are omitted, and macOS 15, Intel Arc, DGX Spark, and AMD have platform-specific limits.",
         "No account or telemetry; sharing beyond loopback or via Cloudflare tunnel requires an API key, and bare server.py only warns if exposed without one.",
         "The launch monitor checks the signed GitHub update feed daily (STRATA_UPDATE_CHECK=0 disables) and strata launch auto-updates shape engines unless STRATA_NO_AUTO_UPDATE=1.",
         "Model downloads come from Hugging Face or ModelScope with SHA-256 checks; Windows installer is unsigned, and third-party model weights keep their own licenses."
@@ -2135,7 +2132,7 @@
       ],
       "limitations": [
         "Model, checkpoint format, and hardware qualification vary by release; Linux NVIDIA archives require glibc 2.28+ and driver R580+ (CUDA 13.0).",
-        "AMD ROCm/HIP and Windows builds are source-only using Zig 0.17.0; experimental DeepSeek Metal and Living Weights remain opt-in.",
+        "AMD ROCm/HIP and Windows builds are upstream-documented source-only targets (Zig 0.17.0) and remain unverified here, so amd-gpu and windows tags are omitted; experimental DeepSeek Metal and Living Weights remain opt-in.",
         "Persistent tensorfold start and Living Weights require a nonempty API key (TENSORFOLD_API_KEY or key file); manual serve allows unauthenticated loopback access.",
         "Experimental Living Weights modifies checkpoint files; teach a copy and keep the original, and note Cortheon web research is off by default.",
         "Apache-2.0 applies from 0.6.0 onward (MIT for pre-0.6.0 code); optional downloaded weights carry separate licenses, including non-commercial terms for Fish Audio Drama 3."
@@ -2581,8 +2578,7 @@
       "description": "Check every GGUF quant in a Hugging Face repo against your GPU and RAM before downloading it, by reading only the file headers, and get the llama.cpp flags for each one.",
       "category": "deployment",
       "use_cases": [
-        "bootstrap-local-ai",
-        "validate-inference-configs"
+        "bootstrap-local-ai"
       ],
       "platforms": [
         "linux",
@@ -2625,8 +2621,7 @@
         "category": "Deployment and bootstrapping",
         "local_mode": "Local client or agent",
         "use_cases": [
-          "Set up local AI",
-          "Validate or simulate inference configurations"
+          "Set up local AI"
         ],
         "platforms": [
           "Linux",

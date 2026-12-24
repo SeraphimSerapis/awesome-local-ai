@@ -5,6 +5,13 @@ Monday in UTC. Contributors add a fragment in `changelog.d/` with their catalog
 PR, and maintainers compile fragments into weekly sections with
 `python3 scripts/catalog.py changelog`.
 
+## Week of 2026-12-21
+
+### Updated
+
+- Refreshed commit-pinned evidence, review dates, and upstream documentation notes for 15 entries (contemplative-agent, deepseek-harness, dwarfstar, llama-benchy, mlx-serve, oh-my-pi, omlx, pi, spark-doctor, spark-vllm-docker, sparkdash, splash, strata, tensorfold, and tool-eval-bench).
+- Surfaced developer-preview and default-on telemetry caveats in [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness), marked upstream-documented unverified platform targets on [Strata](https://github.com/Niko1221/Strata), [TensorFold](https://github.com/ashhart/TensorFold), and [mlx-serve](https://github.com/ddalcu/mlx-serve), and pruned retired taxonomy IDs (`clustering`, `systems`, `diagnose-systems`, `validate-inference-configs`) while merging diagnostics into `monitor-systems`.
+
 ## Week of 2026-12-14
 
 ### Added

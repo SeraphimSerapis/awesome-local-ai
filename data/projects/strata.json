@@ -20,11 +20,12 @@
   "local_mode": "local",
   "compatibility": [
     "OpenAI Chat Completions, stateless OpenAI Responses, Anthropic Messages, a setup MCP server, and MCP client tools.",
-    "Desktop app and terminal CLI with documented guides for Claude Code, Codex CLI, OpenCode, oh-my-pi, pi.dev, Hermes Agent, and OpenClaw."
+    "Desktop app and terminal CLI with documented guides for Claude Code, Codex CLI, OpenCode, oh-my-pi, pi.dev, Hermes Agent, and OpenClaw.",
+    "Upstream install guides also cover Apple Silicon Macs (macOS 15+, DMG app and CLI), DGX Spark ARM64 Linux (CLI only), and Linux Intel Arc (CLI only)."
   ],
   "limitations": [
     "Memory, VRAM, and SSD needs vary by model, from 4 to 6 GB VRAM hybrid starts for smaller packs to 64 to 136 GB RAM for larger ones.",
-    "Prebuilt x86-64 engines require AVX2, FMA, and F16C; macOS 15, Intel Arc, DGX Spark (CLI only), and AMD have platform-specific limits.",
+    "Prebuilt x86-64 engines require AVX2, FMA, and F16C; upstream-documented macOS 15+ Apple Silicon (no Intel Mac package), DGX Spark (CLI only), and Linux Intel Arc (CLI only) targets remain unverified here, so macos, apple-silicon, and dgx-spark tags are omitted, and macOS 15, Intel Arc, DGX Spark, and AMD have platform-specific limits.",
     "No account or telemetry; sharing beyond loopback or via Cloudflare tunnel requires an API key, and bare server.py only warns if exposed without one.",
     "The launch monitor checks the signed GitHub update feed daily (STRATA_UPDATE_CHECK=0 disables) and strata launch auto-updates shape engines unless STRATA_NO_AUTO_UPDATE=1.",
     "Model downloads come from Hugging Face or ModelScope with SHA-256 checks; Windows installer is unsigned, and third-party model weights keep their own licenses."

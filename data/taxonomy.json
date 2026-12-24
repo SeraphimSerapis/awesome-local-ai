@@ -2,8 +2,6 @@
   "categories": {
     "inference": "Inference and serving",
     "deployment": "Deployment and bootstrapping",
-    "clustering": "Clustering and interconnects",
-    "systems": "Systems",
     "harnesses": "Agent harnesses",
     "evaluation": "Evaluation and benchmarking",
     "monitoring": "Monitoring and diagnostics",
@@ -19,9 +17,7 @@
     "benchmark-serving": "Compare inference speed",
     "manage-clusters": "Deploy or manage a cluster",
     "bootstrap-local-ai": "Set up local AI",
-    "monitor-systems": "Monitor my setup",
-    "diagnose-systems": "Troubleshoot my setup",
-    "validate-inference-configs": "Validate or simulate inference configurations",
+    "monitor-systems": "Monitor or troubleshoot my setup",
     "chat-with-models": "Chat with a local model",
     "extend-agents": "Add skills, extensions, or MCP tools"
   },

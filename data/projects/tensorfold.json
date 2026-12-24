@@ -24,7 +24,7 @@
   ],
   "limitations": [
     "Model, checkpoint format, and hardware qualification vary by release; Linux NVIDIA archives require glibc 2.28+ and driver R580+ (CUDA 13.0).",
-    "AMD ROCm/HIP and Windows builds are source-only using Zig 0.17.0; experimental DeepSeek Metal and Living Weights remain opt-in.",
+    "AMD ROCm/HIP and Windows builds are upstream-documented source-only targets (Zig 0.17.0) and remain unverified here, so amd-gpu and windows tags are omitted; experimental DeepSeek Metal and Living Weights remain opt-in.",
     "Persistent tensorfold start and Living Weights require a nonempty API key (TENSORFOLD_API_KEY or key file); manual serve allows unauthenticated loopback access.",
     "Experimental Living Weights modifies checkpoint files; teach a copy and keep the original, and note Cortheon web research is off by default.",
     "Apache-2.0 applies from 0.6.0 onward (MIT for pre-0.6.0 code); optional downloaded weights carry separate licenses, including non-commercial terms for Fish Audio Drama 3."
