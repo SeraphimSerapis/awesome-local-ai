@@ -11,10 +11,11 @@
   "hardware": [],
   "local_mode": "local-client",
   "compatibility": [
-    "OpenAI-compatible /v1/chat/completions endpoints."
+    "OpenAI-compatible /v1/chat/completions endpoints (key-free by default with --api-key EMPTY)."
   ],
   "limitations": [
-    "Measures serving performance, not tool-calling correctness or complete coding-agent quality."
+    "Measures serving performance on /v1/chat/completions only, not tool-calling correctness or complete coding-agent quality; requires Python 3.10+.",
+    "By default downloads source prompt text from Project Gutenberg (override with --book-url) and a Hugging Face tokenizer (override with --tokenizer), and runs a coherence check after warmup (--skip-coherence); --post-run-cmd executes an opt-in shell command after each test run."
   ],
   "license": {
     "spdx": "MIT",
@@ -23,8 +24,12 @@
   "sources": [
     {
       "url": "https://raw.githubusercontent.com/eugr/llama-benchy/e9be344578cec17745066b220798b80a0d2686d3/README.md",
-      "note": "Upstream description, setup, and documented requirements."
+      "note": "Upstream description, /v1/chat/completions limitation, --api-key EMPTY default, Project Gutenberg and tokenizer fetches, coherence check, and opt-in --post-run-cmd."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/eugr/llama-benchy/e9be344578cec17745066b220798b80a0d2686d3/pyproject.toml",
+      "note": "Documents Python 3.10+ requirement and package metadata."
     }
   ],
-  "last_reviewed": "2026-10-10"
+  "last_reviewed": "2026-12-24"
 }

@@ -2,7 +2,7 @@
   "id": "tool-eval-bench",
   "name": "tool-eval-bench",
   "repository": "https://github.com/SeraphimSerapis/tool-eval-bench",
-  "description": "Evaluate tool-calling quality and benchmark self-hosted model endpoints with deterministic scenarios and conversation traces.",
+  "description": "Evaluate tool-calling quality, KL drift, and throughput on self-hosted model endpoints with 109 deterministic scenarios and traces.",
   "category": "evaluation",
   "use_cases": [
     "evaluate-tool-calling",
@@ -12,22 +12,40 @@
   "hardware": [],
   "local_mode": "local-client",
   "compatibility": [
-    "OpenAI-compatible Chat Completions endpoints; additional hosted-provider adapters.",
-    "Python 3.11 or newer; optional Docker deployment."
+    "13 self-hosted OpenAI-compatible engines (including vLLM, SGLang, llama.cpp, Strata, TensorFold, Splash) plus OpenAI, native Gemini, and Anthropic APIs.",
+    "Python 3.11 or newer; optional perf, web, card, and hf extras, plus Docker deployment and llama.cpp /v1/systemone decision models."
   ],
   "limitations": [
-    "Tests assistant conversations with mock tools, not full agent systems or multi-agent handoffs.",
-    "Difficulty tiers are author estimates; localization coverage is German-focused."
+    "Tests single-assistant conversations with deterministic mock tools, not open-ended multi-agent systems or delegation.",
+    "Difficulty tiers are author estimates rather than empirically calibrated weights.",
+    "Locale packs (de, es, zh, ja) cover 26 scenarios, were model-drafted needing native review, and have a Japanese negation look-back limit.",
+    "Optional hosted providers require API keys; bundled Typed Decisions test data is Apache-2.0 and separate from the MIT code license."
   ],
   "license": {
     "spdx": "MIT",
-    "url": "https://raw.githubusercontent.com/SeraphimSerapis/tool-eval-bench/b60e2f00f6c44352a3680356e7c7948f777c5280/LICENSE"
+    "url": "https://raw.githubusercontent.com/SeraphimSerapis/tool-eval-bench/d4f7f0ebc25faee39453eb16fbd60be6dc7ebac2/LICENSE"
   },
   "sources": [
     {
-      "url": "https://raw.githubusercontent.com/SeraphimSerapis/tool-eval-bench/b60e2f00f6c44352a3680356e7c7948f777c5280/README.md",
-      "note": "Upstream description, setup, and documented requirements."
+      "url": "https://raw.githubusercontent.com/SeraphimSerapis/tool-eval-bench/d4f7f0ebc25faee39453eb16fbd60be6dc7ebac2/README.md",
+      "note": "Upstream description, 109-scenario suite, CLI/web UI, backends, and Python 3.11+ requirements."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/SeraphimSerapis/tool-eval-bench/d4f7f0ebc25faee39453eb16fbd60be6dc7ebac2/docs/backends.md",
+      "note": "Supported self-hosted and hosted/native backend list and detection rules."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/SeraphimSerapis/tool-eval-bench/d4f7f0ebc25faee39453eb16fbd60be6dc7ebac2/docs/locales.md",
+      "note": "Locale packs (de, es, zh, ja), 26-scenario coverage, model-drafted status, and Japanese negation limit."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/SeraphimSerapis/tool-eval-bench/d4f7f0ebc25faee39453eb16fbd60be6dc7ebac2/docs/methodology.md",
+      "note": "Scoring model and author-estimate difficulty tier caveat."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/SeraphimSerapis/tool-eval-bench/d4f7f0ebc25faee39453eb16fbd60be6dc7ebac2/src/tool_eval_bench/plugins/decision/vendor/typed_decisions/NOTICE",
+      "note": "Apache-2.0 provenance notice for bundled Typed Decisions test split."
     }
   ],
-  "last_reviewed": "2026-10-10"
+  "last_reviewed": "2026-12-24"
 }

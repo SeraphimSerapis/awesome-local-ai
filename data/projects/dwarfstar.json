@@ -21,26 +21,31 @@
   ],
   "local_mode": "local",
   "compatibility": [
-    "Metal, CUDA, and ROCm backends; native coding agent and HTTP server.",
-    "OpenAI-style Chat Completions, Responses, and Completions; Anthropic-style Messages."
+    "Metal, CUDA, and ROCm backends (including DGX Spark, multi-GPU CUDA, and Strix Halo); native coding agent and HTTP server.",
+    "OpenAI-style Chat Completions, Responses, and Completions; Anthropic-style Messages; vision input on supported models and backends (V4.1 Flash vision is Metal-only)."
   ],
   "limitations": [
-    "Beta-quality software with fast-changing model support; uses project-produced GGUF files, not arbitrary GGUF models.",
-    "Metal primarily targets Macs with 96 GB or more; smaller machines and larger models may need SSD streaming."
+    "Beta-quality, fast-changing software with no tagged releases or GitHub releases (source build via Makefile on standard C/Metal/CUDA/ROCm toolchains); uses project-produced GGUF files, not arbitrary GGUF models, and model support is opportunistic.",
+    "Metal targets Macs with 64 GB (Qwen3.8 Flash Next) and 96 GB or more (DeepSeek and GLM); smaller machines and very large models need SSD streaming, and Engram/n-gram tables stay on fast local SSD. DeepSeek V4.1 Flash vision requires Metal, and V4.1 pipeline execution is not implemented.",
+    "ds4-server binds 127.0.0.1:8000 by default with no built-in authentication or TLS; --host 0.0.0.0 and --cors are opt-in and do not add access control. Native agent chat logs (~/.ds4/chatlogs/), disk KV caches, and traces can hold private content on disk."
   ],
   "license": {
     "spdx": "MIT",
-    "url": "https://raw.githubusercontent.com/antirez/ds4/fc80bd695da76ee14bcb86820bf900a5cdfda806/LICENSE"
+    "url": "https://raw.githubusercontent.com/antirez/ds4/dd23541a2df726dae82fbba1cbb4fb233a6e5f02/LICENSE"
   },
   "sources": [
     {
-      "url": "https://raw.githubusercontent.com/antirez/ds4/fc80bd695da76ee14bcb86820bf900a5cdfda806/README.md",
-      "note": "Upstream description, setup, and documented requirements."
+      "url": "https://raw.githubusercontent.com/antirez/ds4/dd23541a2df726dae82fbba1cbb4fb233a6e5f02/README.md",
+      "note": "Upstream description, supported models (including Mistral 5 and Qwen4-35B-A3B), 64 GB/96 GB+ Metal guidance, beta status, agent chat logs, and source build commands."
     },
     {
-      "url": "https://raw.githubusercontent.com/antirez/ds4/fc80bd695da76ee14bcb86820bf900a5cdfda806/docs/SERVER.md",
-      "note": "Documents serving endpoints, streaming, tool calls, and session limits."
+      "url": "https://raw.githubusercontent.com/antirez/ds4/dd23541a2df726dae82fbba1cbb4fb233a6e5f02/docs/SERVER.md",
+      "note": "Documents serving endpoints, default bind address, --cors, no built-in auth, modalities metadata, batched session fallbacks, image limits, and disk KV cache privacy."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/antirez/ds4/dd23541a2df726dae82fbba1cbb4fb233a6e5f02/docs/MODELS.md",
+      "note": "Documents project-specific GGUF targets, SSD-resident Engram/n-gram tables, vision backends, and optional HF_TOKEN downloads."
     }
   ],
-  "last_reviewed": "2026-10-10"
+  "last_reviewed": "2026-12-24"
 }

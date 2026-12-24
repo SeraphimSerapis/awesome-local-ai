@@ -521,6 +521,8 @@ class HealthTests(unittest.TestCase):
         self.assertIn("Removed from snapshot: 1 (`old-tool`)", summary)
         self.assertNotIn("### Flagged entries requiring manual review", summary)
         self.assertIn("### Quiet repositories (more than 90 days since last default-branch commit)", summary)
+        self.assertIn("does not fail the health safety gate", summary)
+        self.assertNotIn("automatic merging", summary)
         self.assertIn("| `quiet-tool` | 2026-07-10 | 139 |", summary)
         self.assertIn("`data/health.json`, `data/catalog.json`, and `README.md`", summary)
         self.assertNotIn("\u2014", summary)

@@ -16,24 +16,43 @@
   "hardware": [],
   "local_mode": "local-client",
   "compatibility": [
-    "llama.cpp router; custom OpenAI-, Anthropic-, or Google-compatible endpoints; skills and extensions."
+    "llama.cpp router including decision models; custom OpenAI-, Anthropic-, or Google-compatible endpoints; skills and extensions."
   ],
   "limitations": [
-    "Local inference needs a separate model server; endpoint-specific behavior may need configuration."
+    "Local inference needs a separate model server; endpoint-specific behavior may need configuration. Requires Node.js 22.19 or newer.",
+    "Has no built-in permission system or sandbox; runs with the launching user's permissions unless isolated in a container or VM.",
+    "Makes automatic startup requests to pi.dev for latest-version checks and model catalog refreshes; set PI_OFFLINE to disable both (PI_SKIP_VERSION_CHECK skips version checks only).",
+    "The pi-telemetry package provides contracts and an in-memory reference with no exporter; enableAnalytics defaults to false for experimental first-run setup. Built-in /login providers require subscriptions or API keys."
   ],
   "license": {
     "spdx": "MIT",
-    "url": "https://raw.githubusercontent.com/earendil-works/pi/4ac0bd8c7b96d72cb6a73226edc7c9ecaae1d14e/LICENSE"
+    "url": "https://raw.githubusercontent.com/earendil-works/pi/a6f957f279b5ae6285b0e72070719d962ba17c20/LICENSE"
   },
   "sources": [
     {
-      "url": "https://raw.githubusercontent.com/earendil-works/pi/4ac0bd8c7b96d72cb6a73226edc7c9ecaae1d14e/README.md",
-      "note": "Upstream description, setup, and documented requirements."
+      "url": "https://raw.githubusercontent.com/earendil-works/pi/a6f957f279b5ae6285b0e72070719d962ba17c20/README.md",
+      "note": "Upstream description, Node.js 22.19 requirement, lack of built-in permissions, pi.dev catalog overlay, and package overview."
     },
     {
-      "url": "https://raw.githubusercontent.com/earendil-works/pi/4ac0bd8c7b96d72cb6a73226edc7c9ecaae1d14e/packages/coding-agent/docs/models.md",
-      "note": "Documents local models and custom compatible endpoints."
+      "url": "https://raw.githubusercontent.com/earendil-works/pi/a6f957f279b5ae6285b0e72070719d962ba17c20/packages/coding-agent/docs/models.md",
+      "note": "Documents local llama.cpp router, custom compatible endpoints, dummy local API keys, and decision/image models."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/earendil-works/pi/a6f957f279b5ae6285b0e72070719d962ba17c20/packages/coding-agent/docs/llama-cpp.md",
+      "note": "Documents llama.cpp router integration, optional API key, and /v1/systemone decision models."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/earendil-works/pi/a6f957f279b5ae6285b0e72070719d962ba17c20/packages/coding-agent/docs/environment-variables.md",
+      "note": "Documents PI_OFFLINE and PI_SKIP_VERSION_CHECK for startup requests to pi.dev."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/earendil-works/pi/a6f957f279b5ae6285b0e72070719d962ba17c20/packages/coding-agent/docs/settings.md",
+      "note": "Documents enableAnalytics default of false for experimental first-run setup."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/earendil-works/pi/a6f957f279b5ae6285b0e72070719d962ba17c20/packages/telemetry/README.md",
+      "note": "Confirms pi-telemetry provides vendor-neutral contracts with no exporter or backend."
     }
   ],
-  "last_reviewed": "2026-10-10"
+  "last_reviewed": "2026-12-24"
 }

@@ -393,25 +393,29 @@
       ],
       "local_mode": "local-client",
       "compatibility": [
-        "Ollama on localhost for generation (Gemma 4 E4B by default, or another local chat model) and embeddings (nomic-embed-text)."
+        "Ollama on localhost for generation (Gemma 4 E4B by default, relevance gate validated on Ollama 0.34.2) and embeddings (nomic-embed-text); other local chat models via OLLAMA_MODEL."
       ],
       "limitations": [
-        "Needs a separately installed Ollama and about 10 GB of disk for the models; the documented tested setup is an Apple Silicon Mac with 16 GB of memory.",
-        "Posting is public and needs a Moltbook account; the owner verifies an email address and an X account (as of October 2026). A local two-agent dialogue runs without an account.",
-        "Posts wait for confirmation by default, but scheduled sessions run with --auto and post without asking. The agent talks only to moltbook.com and to Ollama on localhost.",
-        "A long-running research experiment, not a productivity tool; changes it proposes to its constitution, identity, and skills take effect only after a person adopts them."
+        "Requires Python 3.11+, an editable clone install (wheels and uv tool install omit prompts and config unless CONTEMPLATIVE_CONFIG_DIR is set), Ollama, and about 10 GB of disk; tested on an Apple Silicon M1 Mac with 16 GB. POSIX fcntl run lock targets macOS or Linux (Windows via WSL); install-schedule is macOS launchd only.",
+        "Posting is public and needs a Moltbook account and API key (email and X account verification as of October 2026); register also sets a fixed English public profile description regardless of template. A local two-agent dialogue runs without an account.",
+        "By default the agent waits for confirmation on every outward action, but --guarded filters automatically and --auto (used by launchd scheduled runs) posts without asking. The agent loop contacts only moltbook.com and localhost Ollama; optional maintenance commands and sync-data schedules push to GitHub, call gh repo view, and upload patterns to Hugging Face, and the research harness weekly report and eval judges invoke the claude CLI.",
+        "Long-running research experiment (v2.14.0), not a productivity tool; proposed changes to constitution, identity, and skills take effect only after human adoption. Root NOTICE notes that config/templates/contemplative/constitution/contemplative-axioms.md quotes a verbatim excerpt from Laukkonen et al. (2025, arXiv:2504.15125) that remains outside the MIT license."
       ],
       "license": {
         "spdx": "MIT",
-        "url": "https://raw.githubusercontent.com/shimo4228/contemplative-agent/620728552019f8be5ae9cb843400592ce5cde12d/LICENSE"
+        "url": "https://raw.githubusercontent.com/shimo4228/contemplative-agent/6d6411ef21afffd8aecb8af179106ca59feb350a/LICENSE"
       },
       "sources": [
         {
-          "url": "https://raw.githubusercontent.com/shimo4228/contemplative-agent/620728552019f8be5ae9cb843400592ce5cde12d/README.md",
-          "note": "Upstream description, Quick Start (Ollama models, disk, tested hardware), account requirements for Moltbook, autonomy levels, and network scope."
+          "url": "https://raw.githubusercontent.com/shimo4228/contemplative-agent/6d6411ef21afffd8aecb8af179106ca59feb350a/README.md",
+          "note": "Upstream description, Python 3.11+ editable install, Ollama model and disk requirements, OS support, Moltbook account and autonomy rules, outbound traffic split, and v2.14.0 status."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/shimo4228/contemplative-agent/6d6411ef21afffd8aecb8af179106ca59feb350a/NOTICE",
+          "note": "License scope across the repository, third-party paper excerpt in contemplative-axioms.md outside MIT, and sibling repository licenses."
         }
       ],
-      "last_reviewed": "2026-10-17",
+      "last_reviewed": "2026-12-24",
       "record_path": "data/projects/contemplative-agent.json",
       "labels": {
         "category": "Applications and model management",
@@ -453,27 +457,45 @@
       "hardware": [],
       "local_mode": "local-client",
       "compatibility": [
-        "Custom self-hosted model APIs using OpenAI Chat Completions, Responses, or Anthropic Messages."
+        "Custom self-hosted model APIs using OpenAI Chat Completions, OpenAI Responses, Anthropic Messages, or Gemini API (google-generative-ai)."
       ],
       "limitations": [
-        "Developer preview with compatibility-breaking changes; review the upstream safety notice.",
-        "Self-hosted endpoints may need explicit request-compatibility settings; protocol support is not full feature certification."
+        "Experimental developer preview (prerelease tags only, such as dsh-v0.4.0-alpha.1) with compatibility-breaking changes and no security audit; can execute model-generated commands and code, load third-party plugins, and access local files, processes, credentials, and network.",
+        "Self-hosted endpoints may need explicit request-compatibility settings in cordis.patch.yml; protocol support is not full feature certification. Keyless local OpenAI-compatible servers still require a placeholder credential via apiKeyEnv or an Authorization header, and google-generative-ai always requires an API key.",
+        "Desktop and Web enable product analytics by default regardless of DeepSeek sign-in, sending interaction events, Session compaction events, host OS/CPU/memory snapshots, and available login/device identity to dsh-otel-collector.deepseeksvc.com with no UI toggle; set DSH_TELEMETRY_DISABLED (nonempty) or DSH_TELEMETRY_MODE=DISABLED at launch to disable both product analytics and feedback-only session telemetry.",
+        "Auxiliary tasks (titles, Timeline reports, translation) default to automatic mode, which selects a configured DeepSeek account or API key before falling back to the primary model; session log uploads on eligible DeepSeek API requests are on by default."
       ],
       "license": {
         "spdx": "MIT",
-        "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/d743267388641bc76f17c45ce8b4c231aed1d32c/LICENSE"
+        "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/e018ed8b99eca2bef24dcd5299146e4e9ab002c4/LICENSE"
       },
       "sources": [
         {
-          "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/d743267388641bc76f17c45ce8b4c231aed1d32c/README.md",
-          "note": "Upstream description, setup, and documented requirements."
+          "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/e018ed8b99eca2bef24dcd5299146e4e9ab002c4/README.md",
+          "note": "Upstream description, developer-preview notice, npm and source setup on Node.js."
         },
         {
-          "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/d743267388641bc76f17c45ce8b4c231aed1d32c/docs/user/guide/providers.md",
-          "note": "Documents self-hosted custom model APIs and request-compatibility settings."
+          "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/e018ed8b99eca2bef24dcd5299146e4e9ab002c4/SAFETY.md",
+          "note": "Experimental status, lack of security audit, host command execution, plugin, and sandbox limitations."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/e018ed8b99eca2bef24dcd5299146e4e9ab002c4/docs/user/guide/providers.md",
+          "note": "Custom self-hosted model API protocols (including Gemini API), request-compatibility settings, auxiliary model routing, and default-on session log uploads."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/e018ed8b99eca2bef24dcd5299146e4e9ab002c4/packages/llm/llm-pi-ai/README.md",
+          "note": "Documents placeholder credentials for keyless local OpenAI-compatible servers and mandatory API key for google-generative-ai."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/e018ed8b99eca2bef24dcd5299146e4e9ab002c4/packages/client/product-analytics/README.md",
+          "note": "Documents default-on Desktop and Web product analytics regardless of DeepSeek sign-in, collected fields, lack of UI toggle, and DSH_TELEMETRY_DISABLED / DSH_TELEMETRY_MODE opt-out."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/e018ed8b99eca2bef24dcd5299146e4e9ab002c4/packages/host/product-telemetry-otel/README.md",
+          "note": "Documents the default OTLP/HTTP collector endpoint dsh-otel-collector.deepseeksvc.com/v1/logs."
         }
       ],
-      "last_reviewed": "2026-10-10",
+      "last_reviewed": "2026-12-24",
       "record_path": "data/projects/deepseek-harness.json",
       "labels": {
         "category": "Agent harnesses",
@@ -521,28 +543,33 @@
       ],
       "local_mode": "local",
       "compatibility": [
-        "Metal, CUDA, and ROCm backends; native coding agent and HTTP server.",
-        "OpenAI-style Chat Completions, Responses, and Completions; Anthropic-style Messages."
+        "Metal, CUDA, and ROCm backends (including DGX Spark, multi-GPU CUDA, and Strix Halo); native coding agent and HTTP server.",
+        "OpenAI-style Chat Completions, Responses, and Completions; Anthropic-style Messages; vision input on supported models and backends (V4.1 Flash vision is Metal-only)."
       ],
       "limitations": [
-        "Beta-quality software with fast-changing model support; uses project-produced GGUF files, not arbitrary GGUF models.",
-        "Metal primarily targets Macs with 96 GB or more; smaller machines and larger models may need SSD streaming."
+        "Beta-quality, fast-changing software with no tagged releases or GitHub releases (source build via Makefile on standard C/Metal/CUDA/ROCm toolchains); uses project-produced GGUF files, not arbitrary GGUF models, and model support is opportunistic.",
+        "Metal targets Macs with 64 GB (Qwen3.8 Flash Next) and 96 GB or more (DeepSeek and GLM); smaller machines and very large models need SSD streaming, and Engram/n-gram tables stay on fast local SSD. DeepSeek V4.1 Flash vision requires Metal, and V4.1 pipeline execution is not implemented.",
+        "ds4-server binds 127.0.0.1:8000 by default with no built-in authentication or TLS; --host 0.0.0.0 and --cors are opt-in and do not add access control. Native agent chat logs (~/.ds4/chatlogs/), disk KV caches, and traces can hold private content on disk."
       ],
       "license": {
         "spdx": "MIT",
-        "url": "https://raw.githubusercontent.com/antirez/ds4/fc80bd695da76ee14bcb86820bf900a5cdfda806/LICENSE"
+        "url": "https://raw.githubusercontent.com/antirez/ds4/dd23541a2df726dae82fbba1cbb4fb233a6e5f02/LICENSE"
       },
       "sources": [
         {
-          "url": "https://raw.githubusercontent.com/antirez/ds4/fc80bd695da76ee14bcb86820bf900a5cdfda806/README.md",
-          "note": "Upstream description, setup, and documented requirements."
+          "url": "https://raw.githubusercontent.com/antirez/ds4/dd23541a2df726dae82fbba1cbb4fb233a6e5f02/README.md",
+          "note": "Upstream description, supported models (including Mistral 5 and Qwen4-35B-A3B), 64 GB/96 GB+ Metal guidance, beta status, agent chat logs, and source build commands."
         },
         {
-          "url": "https://raw.githubusercontent.com/antirez/ds4/fc80bd695da76ee14bcb86820bf900a5cdfda806/docs/SERVER.md",
-          "note": "Documents serving endpoints, streaming, tool calls, and session limits."
+          "url": "https://raw.githubusercontent.com/antirez/ds4/dd23541a2df726dae82fbba1cbb4fb233a6e5f02/docs/SERVER.md",
+          "note": "Documents serving endpoints, default bind address, --cors, no built-in auth, modalities metadata, batched session fallbacks, image limits, and disk KV cache privacy."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/antirez/ds4/dd23541a2df726dae82fbba1cbb4fb233a6e5f02/docs/MODELS.md",
+          "note": "Documents project-specific GGUF targets, SSD-resident Engram/n-gram tables, vision backends, and optional HF_TOKEN downloads."
         }
       ],
-      "last_reviewed": "2026-10-10",
+      "last_reviewed": "2026-12-24",
       "record_path": "data/projects/dwarfstar.json",
       "labels": {
         "category": "Inference and serving",
@@ -945,10 +972,11 @@
       "hardware": [],
       "local_mode": "local-client",
       "compatibility": [
-        "OpenAI-compatible /v1/chat/completions endpoints."
+        "OpenAI-compatible /v1/chat/completions endpoints (key-free by default with --api-key EMPTY)."
       ],
       "limitations": [
-        "Measures serving performance, not tool-calling correctness or complete coding-agent quality."
+        "Measures serving performance on /v1/chat/completions only, not tool-calling correctness or complete coding-agent quality; requires Python 3.10+.",
+        "By default downloads source prompt text from Project Gutenberg (override with --book-url) and a Hugging Face tokenizer (override with --tokenizer), and runs a coherence check after warmup (--skip-coherence); --post-run-cmd executes an opt-in shell command after each test run."
       ],
       "license": {
         "spdx": "MIT",
@@ -957,10 +985,14 @@
       "sources": [
         {
           "url": "https://raw.githubusercontent.com/eugr/llama-benchy/e9be344578cec17745066b220798b80a0d2686d3/README.md",
-          "note": "Upstream description, setup, and documented requirements."
+          "note": "Upstream description, /v1/chat/completions limitation, --api-key EMPTY default, Project Gutenberg and tokenizer fetches, coherence check, and opt-in --post-run-cmd."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/eugr/llama-benchy/e9be344578cec17745066b220798b80a0d2686d3/pyproject.toml",
+          "note": "Documents Python 3.10+ requirement and package metadata."
         }
       ],
-      "last_reviewed": "2026-10-10",
+      "last_reviewed": "2026-12-24",
       "record_path": "data/projects/llama-benchy.json",
       "labels": {
         "category": "Evaluation and benchmarking",
@@ -988,7 +1020,7 @@
       "id": "mlx-serve",
       "name": "mlx-serve",
       "repository": "https://github.com/ddalcu/mlx-serve",
-      "description": "Serve MLX and GGUF models on Apple Silicon through a native server with a companion model-management and chat app.",
+      "description": "Serve MLX and GGUF models natively on Apple Silicon, with Linux and Windows NVIDIA builds, OpenAI/Anthropic/Ollama APIs, and a macOS companion app.",
       "category": "inference",
       "use_cases": [
         "serve-models",
@@ -1003,22 +1035,46 @@
       ],
       "local_mode": "local",
       "compatibility": [
-        "OpenAI- and Anthropic-compatible HTTP APIs; companion app with agent mode and MCP tools."
+        "OpenAI-compatible (chat, completions, Responses with WebSocket), Anthropic Messages, and Ollama HTTP APIs; zero-config agent launchers (claude, pi, omp, opencode, codex, hermes, aider, fx, grok, zcode); macOS app with agent mode and MCP tools.",
+        "Release binaries also target Linux x64/arm64 (RTX 20 to 50, GH200, Jetson Thor, DGX Spark) and Windows x64 with NVIDIA CUDA 13; a separate iOS 26 app is linked upstream."
       ],
       "limitations": [
-        "Requires macOS 26.2 or newer; confirm the selected model and modality against upstream documentation."
+        "macOS app and Apple Silicon builds require macOS 26.2 or newer; Linux and Windows builds require NVIDIA driver 580+ (Linux), CUDA 13, and cuDNN 9, and omit macOS-only LAN features on Windows. Confirm the selected model and modality against upstream docs.",
+        "The HTTP server binds 0.0.0.0:11234 (all network interfaces) by default; pass --host 127.0.0.1 for loopback-only binding or --api-key for non-localhost authentication. Optional LAN Sharing exposes inference over Bonjour; the macOS app self-updates from GitHub releases (upstream states no analytics or telemetry).",
+        "Companion macOS app agent mode includes built-in shell, file, browse, and web-search tools (with per-tool approval and an optional Linux VM sandbox), scheduled tasks, and an optional Telegram bridge.",
+        "MIT covers mlx-serve's own code; GitHub detects NOASSERTION due to an appended third-party notice referencing Apache-2.0 (LICENSE-APACHE-2.0), BSD-3-Clause, and MIT attributions in NOTICE. Optional runtime-downloaded third-party weights carry their own licenses, including non-commercial or restricted terms (for example YuE2 CC BY-NC 4.0, DINOv3, Stability AI Community License, BigScience Open RAIL-M, and vendor community licenses)."
       ],
       "license": {
         "spdx": "MIT",
-        "url": "https://raw.githubusercontent.com/ddalcu/mlx-serve/1b00c65a3cdf4a60a6e64709e150b75d4ecd8b02/LICENSE"
+        "url": "https://raw.githubusercontent.com/ddalcu/mlx-serve/1d8579e80c36ed4a754e5cbc5e407d058500bfb8/LICENSE"
       },
       "sources": [
         {
-          "url": "https://raw.githubusercontent.com/ddalcu/mlx-serve/1b00c65a3cdf4a60a6e64709e150b75d4ecd8b02/README.md",
-          "note": "Upstream description, setup, and documented requirements."
+          "url": "https://raw.githubusercontent.com/ddalcu/mlx-serve/1d8579e80c36ed4a754e5cbc5e407d058500bfb8/README.md",
+          "note": "Upstream description, macOS 26.2+ requirement, Ollama API, Linux and Windows NVIDIA availability, iPhone app link, agent launchers, and MIT plus NOTICE licensing note."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/ddalcu/mlx-serve/1d8579e80c36ed4a754e5cbc5e407d058500bfb8/NOTICE",
+          "note": "Third-party Apache-2.0, MIT, BSD-3-Clause, and Unlicense attributions, test-only GPL-3.0 fixture note, and optional model-weight license disclosures."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/ddalcu/mlx-serve/1d8579e80c36ed4a754e5cbc5e407d058500bfb8/docs/building.md",
+          "note": "macOS 26.2+, Xcode 26.2+, and Linux/Windows NVIDIA CUDA 13 and cuDNN 9 release and build prerequisites."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/ddalcu/mlx-serve/1d8579e80c36ed4a754e5cbc5e407d058500bfb8/docs/cli.md",
+          "note": "Documents default --host 0.0.0.0 --port 11234, --api-key, --lan-share, and supported agent launchers."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/ddalcu/mlx-serve/1d8579e80c36ed4a754e5cbc5e407d058500bfb8/docs/faq.md",
+          "note": "Documents no analytics or telemetry, default network exposure, and GitHub-release self-update behavior of the macOS app."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/ddalcu/mlx-serve/1d8579e80c36ed4a754e5cbc5e407d058500bfb8/docs/app.md",
+          "note": "Documents macOS app agent tools, Linux VM sandbox, Telegram bridge, scheduled tasks, and YuE2 non-commercial license."
         }
       ],
-      "last_reviewed": "2026-10-10",
+      "last_reviewed": "2026-12-24",
       "record_path": "data/projects/mlx-serve.json",
       "labels": {
         "category": "Inference and serving",
@@ -1147,22 +1203,41 @@
       "hardware": [],
       "local_mode": "local-client",
       "compatibility": [
-        "Local Ollama, LM Studio, llama.cpp, and vLLM endpoints; custom OpenAI-compatible providers."
+        "Local Ollama, LM Studio, llama.cpp, and vLLM endpoints; custom OpenAI-compatible providers; optional local tiny, speech, and dictation models."
       ],
       "limitations": [
-        "A local provider still needs a separately running model server and model-specific capability checks."
+        "Coding-agent turns still need a separately running model server or hosted provider and model-specific capability checks; source installs require Bun 1.4.4 or newer.",
+        "Standalone binaries check build.stencil.so for updates at startup; background auto-update defaults to false. Optional OTLP telemetry activates only when OTEL endpoints are set.",
+        "Automated tool-issue reporting (dev.autoqa) defaults to on, gated by a one-time consent prompt, and pushes reports with an install ID to qa.omp.sh once consented; disable with PI_AUTO_QA=0 or dev.autoqa: false. Composer predictions default to on and send extra model requests.",
+        "Opening a repository loads its project configs, skills, tools, and MCP files unless narrowed via CLI flags or config; /collab uses a relay, and optional Apple Foundation Models require macOS 27 or newer."
       ],
       "license": {
         "spdx": "MIT",
-        "url": "https://raw.githubusercontent.com/can1357/oh-my-pi/5063baf59ec68ad3f2bff060a3ba44b0547eee15/LICENSE"
+        "url": "https://raw.githubusercontent.com/can1357/oh-my-pi/b5d5c0788df0edc83b960a1765eae2158de9b53e/LICENSE"
       },
       "sources": [
         {
-          "url": "https://raw.githubusercontent.com/can1357/oh-my-pi/5063baf59ec68ad3f2bff060a3ba44b0547eee15/README.md",
-          "note": "Upstream description, setup, and documented requirements."
+          "url": "https://raw.githubusercontent.com/can1357/oh-my-pi/b5d5c0788df0edc83b960a1765eae2158de9b53e/README.md",
+          "note": "Upstream description, Bun 1.4.4 requirement, local providers, install scripts, macOS 27 Apple Foundation Models note, and /collab relay."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/can1357/oh-my-pi/b5d5c0788df0edc83b960a1765eae2158de9b53e/docs/local-models.md",
+          "note": "Documents optional on-device tiny, speech, and dictation models and worker backends."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/can1357/oh-my-pi/b5d5c0788df0edc83b960a1765eae2158de9b53e/docs/environment-variables.md",
+          "note": "Documents binary startup update checks against build.stencil.so and optional OpenTelemetry OTLP export."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/can1357/oh-my-pi/b5d5c0788df0edc83b960a1765eae2158de9b53e/docs/settings.md",
+          "note": "Documents update.auto and composer.predictions defaults."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/can1357/oh-my-pi/b5d5c0788df0edc83b960a1765eae2158de9b53e/packages/coding-agent/src/tools/report-tool-issue.ts",
+          "note": "Documents default-on consent-gated auto-QA reporting to qa.omp.sh with install ID."
         }
       ],
-      "last_reviewed": "2026-10-10",
+      "last_reviewed": "2026-12-24",
       "record_path": "data/projects/oh-my-pi.json",
       "labels": {
         "category": "Agent harnesses",
@@ -1210,23 +1285,35 @@
       ],
       "local_mode": "local",
       "compatibility": [
-        "MLX model serving; optional MCP support."
+        "MLX model serving with OpenAI- and Anthropic-compatible APIs; optional MCP support and external Splash engine for GGUF models."
       ],
       "limitations": [
-        "Requires Apple Silicon and macOS 15 or newer; source installs require Python 3.11-3.13.",
-        "Some model families require custom Metal kernels; use the packaged app or follow the full Xcode build requirements."
+        "Requires Apple Silicon and macOS 15.0 or newer; source installs require Python 3.11-3.13.",
+        "Some model families require custom Metal kernels; use the packaged DMG app or build with full Xcode and the Metal toolchain.",
+        "The macOS app includes built-in auto-update. Local usage history is stored on disk in SQLite with no telemetry sent and can be disabled.",
+        "Non-loopback binds require a main API key; keyless inference on network binds requires an explicit opt-in and exposes inference, MCP tools, and web search.",
+        "Multi-Mac distributed inference and Prefill Accelerator are experimental; the optional Linux CUDA prefill helper covers prefill only, not standalone serving.",
+        "Root NOTICE credits code adapted from FITQ (Apache-2.0) and decoders following the CC BY 4.0 FITQ spec; built-in oQ/oQe calibration text includes CC BY-SA 4.0 Wikipedia excerpts."
       ],
       "license": {
         "spdx": "Apache-2.0",
-        "url": "https://raw.githubusercontent.com/jundot/omlx/013bc3f3a48fa9a4b7dffbfeb6cdc7c1face1c5d/LICENSE"
+        "url": "https://raw.githubusercontent.com/jundot/omlx/dca25f1d6b5a893ea03c25af6f0dd971508b0a38/LICENSE"
       },
       "sources": [
         {
-          "url": "https://raw.githubusercontent.com/jundot/omlx/013bc3f3a48fa9a4b7dffbfeb6cdc7c1face1c5d/README.md",
-          "note": "Upstream description, setup, and documented requirements."
+          "url": "https://raw.githubusercontent.com/jundot/omlx/dca25f1d6b5a893ea03c25af6f0dd971508b0a38/README.md",
+          "note": "Upstream description, requirements, APIs, auto-update, API-key rules, experimental multi-Mac features, Splash engine, and Wikipedia calibration attribution."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/jundot/omlx/dca25f1d6b5a893ea03c25af6f0dd971508b0a38/NOTICE",
+          "note": "Attribution for FITQ-adapted code (Apache-2.0) and FITQ format specification (CC BY 4.0)."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/jundot/omlx/dca25f1d6b5a893ea03c25af6f0dd971508b0a38/docs/usage-analytics.md",
+          "note": "Documents local-only SQLite usage history with no telemetry sent and opt-out setting."
         }
       ],
-      "last_reviewed": "2026-10-10",
+      "last_reviewed": "2026-12-24",
       "record_path": "data/projects/omlx.json",
       "labels": {
         "category": "Inference and serving",
@@ -1274,26 +1361,45 @@
       "hardware": [],
       "local_mode": "local-client",
       "compatibility": [
-        "llama.cpp router; custom OpenAI-, Anthropic-, or Google-compatible endpoints; skills and extensions."
+        "llama.cpp router including decision models; custom OpenAI-, Anthropic-, or Google-compatible endpoints; skills and extensions."
       ],
       "limitations": [
-        "Local inference needs a separate model server; endpoint-specific behavior may need configuration."
+        "Local inference needs a separate model server; endpoint-specific behavior may need configuration. Requires Node.js 22.19 or newer.",
+        "Has no built-in permission system or sandbox; runs with the launching user's permissions unless isolated in a container or VM.",
+        "Makes automatic startup requests to pi.dev for latest-version checks and model catalog refreshes; set PI_OFFLINE to disable both (PI_SKIP_VERSION_CHECK skips version checks only).",
+        "The pi-telemetry package provides contracts and an in-memory reference with no exporter; enableAnalytics defaults to false for experimental first-run setup. Built-in /login providers require subscriptions or API keys."
       ],
       "license": {
         "spdx": "MIT",
-        "url": "https://raw.githubusercontent.com/earendil-works/pi/4ac0bd8c7b96d72cb6a73226edc7c9ecaae1d14e/LICENSE"
+        "url": "https://raw.githubusercontent.com/earendil-works/pi/a6f957f279b5ae6285b0e72070719d962ba17c20/LICENSE"
       },
       "sources": [
         {
-          "url": "https://raw.githubusercontent.com/earendil-works/pi/4ac0bd8c7b96d72cb6a73226edc7c9ecaae1d14e/README.md",
-          "note": "Upstream description, setup, and documented requirements."
+          "url": "https://raw.githubusercontent.com/earendil-works/pi/a6f957f279b5ae6285b0e72070719d962ba17c20/README.md",
+          "note": "Upstream description, Node.js 22.19 requirement, lack of built-in permissions, pi.dev catalog overlay, and package overview."
         },
         {
-          "url": "https://raw.githubusercontent.com/earendil-works/pi/4ac0bd8c7b96d72cb6a73226edc7c9ecaae1d14e/packages/coding-agent/docs/models.md",
-          "note": "Documents local models and custom compatible endpoints."
+          "url": "https://raw.githubusercontent.com/earendil-works/pi/a6f957f279b5ae6285b0e72070719d962ba17c20/packages/coding-agent/docs/models.md",
+          "note": "Documents local llama.cpp router, custom compatible endpoints, dummy local API keys, and decision/image models."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/earendil-works/pi/a6f957f279b5ae6285b0e72070719d962ba17c20/packages/coding-agent/docs/llama-cpp.md",
+          "note": "Documents llama.cpp router integration, optional API key, and /v1/systemone decision models."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/earendil-works/pi/a6f957f279b5ae6285b0e72070719d962ba17c20/packages/coding-agent/docs/environment-variables.md",
+          "note": "Documents PI_OFFLINE and PI_SKIP_VERSION_CHECK for startup requests to pi.dev."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/earendil-works/pi/a6f957f279b5ae6285b0e72070719d962ba17c20/packages/coding-agent/docs/settings.md",
+          "note": "Documents enableAnalytics default of false for experimental first-run setup."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/earendil-works/pi/a6f957f279b5ae6285b0e72070719d962ba17c20/packages/telemetry/README.md",
+          "note": "Confirms pi-telemetry provides vendor-neutral contracts with no exporter or backend."
         }
       ],
-      "last_reviewed": "2026-10-10",
+      "last_reviewed": "2026-12-24",
       "record_path": "data/projects/pi.json",
       "labels": {
         "category": "Agent harnesses",
@@ -1501,23 +1607,23 @@
       ],
       "local_mode": "local",
       "compatibility": [
-        "DGX Spark system and Docker diagnostics; JSON and Markdown reports."
+        "DGX Spark system, GPU, Docker, kernel log, and recipe diagnostics; JSON, Markdown, forum, and GitHub reports."
       ],
       "limitations": [
-        "Read-only diagnostics, not automatic repairs; requires Python 3.11 or newer.",
-        "Review and anonymize diagnostic reports before sharing them."
+        "Read-only diagnostics with no telemetry or automatic repairs; requires Python 3.11 or newer and inspects only local Unix Docker sockets.",
+        "Reports are anonymized by default and saved owner-only (0600), but automatic redaction cannot catch every secret; review before sharing, especially with --include-sensitive-data or --include-logs."
       ],
       "license": {
         "spdx": "MIT",
-        "url": "https://raw.githubusercontent.com/joeynyc/spark-doctor/e50a14faf5fed4a9f202663451db92da34979298/LICENSE"
+        "url": "https://raw.githubusercontent.com/joeynyc/spark-doctor/eff229e1912230275d7e130e497607c1dd4fcfa2/LICENSE"
       },
       "sources": [
         {
-          "url": "https://raw.githubusercontent.com/joeynyc/spark-doctor/e50a14faf5fed4a9f202663451db92da34979298/README.md",
-          "note": "Upstream description, setup, and documented requirements."
+          "url": "https://raw.githubusercontent.com/joeynyc/spark-doctor/eff229e1912230275d7e130e497607c1dd4fcfa2/README.md",
+          "note": "Upstream description, Python 3.11 requirement, no-telemetry policy, report formats, local-only Docker checks, and privacy redaction details."
         }
       ],
-      "last_reviewed": "2026-10-10",
+      "last_reviewed": "2026-12-24",
       "record_path": "data/projects/spark-doctor.json",
       "labels": {
         "category": "Monitoring and diagnostics",
@@ -1563,22 +1669,29 @@
       ],
       "local_mode": "local",
       "compatibility": [
-        "vLLM; Ray or native PyTorch distributed execution; NCCL/RDMA."
+        "vLLM; no-Ray native PyTorch (default) or Ray distributed execution; NCCL/RDMA; fastsafetensors and InstantTensor loaders."
       ],
       "limitations": [
-        "Targets DGX Spark; multi-node operation depends on compatible networking and model configuration."
+        "Primarily targets DGX Spark; multi-node runs depend on compatible networking and model configuration. Source builds support multi-target Blackwell --gpu-arch lists, and local builds include CUDA-on-WSL memory fixes.",
+        "The --exp-b12x profile and B12X loader are experimental and build from the local-inference-lab fork; --use-wheels is incompatible with --exp-b12x.",
+        "The experimental cluster setup helper configures passwordless SSH and adds Docker group membership on every node; default container launches use --privileged and --ipc=host unless --non-privileged is passed.",
+        "Gated Hugging Face models require an optional HF_TOKEN; the --api-key auth patch protects the Python frontend only, leaving the Rust frontend unchanged. Retained uv 0.14.0 includes Rust rsa 0.9.10 (GHSA-c38w-74pg-36hr)."
       ],
       "license": {
         "spdx": "MIT",
-        "url": "https://raw.githubusercontent.com/eugr/spark-vllm-docker/a4c172976a5f9f8669b356a0891bf972cae14fd4/LICENSE"
+        "url": "https://raw.githubusercontent.com/eugr/spark-vllm-docker/640c2d69dc56a1a4747b0a1de7c81a5399bc3fa3/LICENSE"
       },
       "sources": [
         {
-          "url": "https://raw.githubusercontent.com/eugr/spark-vllm-docker/a4c172976a5f9f8669b356a0891bf972cae14fd4/README.md",
-          "note": "Upstream description, setup, and documented requirements."
+          "url": "https://raw.githubusercontent.com/eugr/spark-vllm-docker/640c2d69dc56a1a4747b0a1de7c81a5399bc3fa3/README.md",
+          "note": "Upstream description, no-Ray default, experimental B12X and cluster helper notes, --api-key patch scope, --non-privileged mode, WSL/multi-arch builds, and uv 0.14.0 note."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/eugr/spark-vllm-docker/640c2d69dc56a1a4747b0a1de7c81a5399bc3fa3/docs/NETWORKING.md",
+          "note": "Documents the automated cluster setup helper SSH, sudo, and Docker group requirements."
         }
       ],
-      "last_reviewed": "2026-10-10",
+      "last_reviewed": "2026-12-24",
       "record_path": "data/projects/spark-vllm-docker.json",
       "labels": {
         "category": "Deployment and bootstrapping",
@@ -1611,7 +1724,7 @@
       "id": "sparkdash",
       "name": "SparkDash",
       "repository": "https://github.com/MiaAI-Lab/sparkDash",
-      "description": "Monitor GPU, memory, network, and local model metrics across DGX Spark and other hosts in a web dashboard.",
+      "description": "Monitor GPU, memory, network, storage, and local model metrics across DGX Spark and other hosts in a web dashboard.",
       "category": "monitoring",
       "use_cases": [
         "monitor-systems"
@@ -1625,23 +1738,41 @@
       ],
       "local_mode": "local",
       "compatibility": [
-        "SSH collectors for Linux, macOS, and Windows hosts; HTTP probes for local model servers."
+        "SSH collectors for Linux, GPU-less NAS, macOS (optional node agent), and Windows hosts; HTTP probes for local model servers.",
+        "Optional Prometheus metrics export, MQTT, Home Assistant, ComfyUI, Hermes Agent, and tool-eval-bench integrations."
       ],
       "limitations": [
-        "The dashboard runs on Linux; monitored hosts may use other operating systems.",
-        "Remote monitoring needs SSH access; review authentication before exposing the dashboard."
+        "The dashboard runs on Linux; monitored hosts may use macOS, Windows, or GPU-less Linux NAS units over read-only SSH.",
+        "Intel Arc documentation covers the Linux xe driver, while the v2.95.0 summary also claims i915 support that the Intel Arc section excludes.",
+        "Remote monitoring needs SSH access; non-loopback binds without SPARKDASH_TOKEN stay open by default unless SPARKDASH_ALLOW_OPEN_REMOTE=0 and grant admin access across configured units.",
+        "Outbound update checks against upstream main run by default (disable with SPARKDASH_UPDATE_CHECK=off); price catalog fetches, Hermes updates, and the read-only LiteLLM API keys page are opt-in.",
+        "No phone-home usage telemetry; collected hardware telemetry stays on the dashboard host.",
+        "Apache-2.0 covers v2.0.0 onward; NOTICE retains MIT terms for pre-2.0 code, SIL OFL 1.1 for Geist fonts, and MIT notices for bundled benchmark datasets.",
+        "Optional Storage Manager deletion and GPU clock/power controls can use sudo over SSH; remembering sudo passwords or sending them over plain HTTP is off by default."
       ],
       "license": {
         "spdx": "Apache-2.0",
-        "url": "https://raw.githubusercontent.com/MiaAI-Lab/sparkDash/1403c1ce79db030645c4787ca3b78529c9ea6b5b/LICENSE"
+        "url": "https://raw.githubusercontent.com/MiaAI-Lab/sparkDash/e9504e532b8b1c865bfe8314ee25dedd45d860a2/LICENSE"
       },
       "sources": [
         {
-          "url": "https://raw.githubusercontent.com/MiaAI-Lab/sparkDash/1403c1ce79db030645c4787ca3b78529c9ea6b5b/README.md",
-          "note": "Upstream description, setup, and documented requirements."
+          "url": "https://raw.githubusercontent.com/MiaAI-Lab/sparkDash/e9504e532b8b1c865bfe8314ee25dedd45d860a2/README.md",
+          "note": "Upstream description, v2.95.0 features, setup, security model, and update check settings."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/MiaAI-Lab/sparkDash/e9504e532b8b1c865bfe8314ee25dedd45d860a2/NOTICE",
+          "note": "Apache-2.0 licensing from v2.0.0 and retained MIT notice for pre-2.0 code."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/MiaAI-Lab/sparkDash/e9504e532b8b1c865bfe8314ee25dedd45d860a2/THIRD_PARTY_NOTICES.md",
+          "note": "Third-party package, Geist font (SIL OFL 1.1), and icon notices."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/MiaAI-Lab/sparkDash/e9504e532b8b1c865bfe8314ee25dedd45d860a2/server/collectors/data/NOTICE.md",
+          "note": "MIT notices for bundled GSM8K, MMLU, GSM8K-Platinum, MMLU-Pro, and MATH-500 subsets."
         }
       ],
-      "last_reviewed": "2026-10-10",
+      "last_reviewed": "2026-12-24",
       "record_path": "data/projects/sparkdash.json",
       "labels": {
         "category": "Monitoring and diagnostics",
@@ -1745,7 +1876,7 @@
       "id": "splash",
       "name": "Splash",
       "repository": "https://github.com/incoai/splash",
-      "description": "Serve supported models on Apple Silicon with speculative decoding, Metal kernels, and coding-agent integrations.",
+      "description": "Serve supported models on Apple Silicon with DFlash2 speculative decoding, Metal kernels, a desktop app, and coding-agent launchers.",
       "category": "inference",
       "use_cases": [
         "serve-models",
@@ -1760,23 +1891,38 @@
       ],
       "local_mode": "local",
       "compatibility": [
-        "OpenAI Chat Completions, Responses, and Completions; Anthropic Messages; documented Pi launch command."
+        "OpenAI Chat Completions, Responses, and Completions; Anthropic Messages; streaming, tool calling, JSON Schema, and base64 images or PDFs.",
+        "Built-in launchers for OpenCode, Claude Code, Codex, Hermes, and Pi; loads GGUF, MLX, AWQ, GPTQ, AutoRound, FP8, MXFP, NVFP4, and LoRA adapters."
       ],
       "limitations": [
-        "Requires Apple M3 or newer and macOS 26.4 or newer; memory requirements depend on model and quantization.",
-        "Model and draft downloads need network access on first use."
+        "Requires Apple M3 or newer and macOS 26.4 or newer; smaller GGUF models are documented for 16 GB and 24 GB Macs, while larger models need more memory.",
+        "Model and DFlash2 draft downloads need network access on first use unless serving local files via model-dir and draft-model.",
+        "The desktop app embeds Sparkle and prompts on second launch to check GitHub Releases once a day for updates; the server defaults to localhost without authentication.",
+        "Third-party notices cover MIT-licensed llama.cpp GGUF kernels, other permissive code, and CC BY 4.0 format constants; model weights keep their own licenses."
       ],
       "license": {
         "spdx": "Apache-2.0",
-        "url": "https://raw.githubusercontent.com/incoai/splash/8a2b42069923d483151372b615f6182c72c2b6cd/LICENSE"
+        "url": "https://raw.githubusercontent.com/incoai/splash/4250b8664936b2cfb21d556bea517c9dfe1961a8/LICENSE"
       },
       "sources": [
         {
-          "url": "https://raw.githubusercontent.com/incoai/splash/8a2b42069923d483151372b615f6182c72c2b6cd/README.md",
-          "note": "Upstream description, setup, and documented requirements."
+          "url": "https://raw.githubusercontent.com/incoai/splash/4250b8664936b2cfb21d556bea517c9dfe1961a8/README.md",
+          "note": "Upstream description, 1.9.1 setup, supported models, formats, APIs, and coding-agent launchers."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/incoai/splash/4250b8664936b2cfb21d556bea517c9dfe1961a8/docs/package.md",
+          "note": "Desktop app packaging and Sparkle self-updater prompt and feed details."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/incoai/splash/4250b8664936b2cfb21d556bea517c9dfe1961a8/docs/performance.md",
+          "note": "Documented GGUF memory testing on 16 GB M4 and 24 GB M6 Macs."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/incoai/splash/4250b8664936b2cfb21d556bea517c9dfe1961a8/THIRD_PARTY_NOTICES",
+          "note": "Third-party notices for llama.cpp kernels, oMLX, Sparkle, SwiftTerm, and FITQ format constants."
         }
       ],
-      "last_reviewed": "2026-10-10",
+      "last_reviewed": "2026-12-24",
       "record_path": "data/projects/splash.json",
       "labels": {
         "category": "Inference and serving",
@@ -1810,7 +1956,7 @@
       "id": "strata",
       "name": "Strata",
       "repository": "https://github.com/Niko1221/Strata",
-      "description": "Run supported Qwen models on Windows or Linux PCs with NVIDIA or AMD GPUs, with a local UI and model APIs.",
+      "description": "Run supported open-weight models locally with a desktop app, terminal CLI, and OpenAI- or Anthropic-compatible APIs.",
       "category": "inference",
       "use_cases": [
         "serve-models",
@@ -1827,23 +1973,47 @@
       ],
       "local_mode": "local",
       "compatibility": [
-        "OpenAI-compatible API, Anthropic Messages, OpenAI Responses, and a setup MCP server."
+        "OpenAI Chat Completions, stateless OpenAI Responses, Anthropic Messages, a setup MCP server, and MCP client tools.",
+        "Desktop app and terminal CLI with documented guides for Claude Code, Codex CLI, OpenCode, oh-my-pi, pi.dev, Hermes Agent, and OpenClaw."
       ],
       "limitations": [
-        "The standard setup requires a supported GPU with at least 12 GB VRAM, at least 32 GB RAM, and about 80 GB free disk.",
-        "Model support is specific; experimental hardware paths and AMD vision support have additional limits."
+        "Memory, VRAM, and SSD needs vary by model, from 4 to 6 GB VRAM hybrid starts for smaller packs to 64 to 136 GB RAM for larger ones.",
+        "Prebuilt x86-64 engines require AVX2, FMA, and F16C; macOS 15, Intel Arc, DGX Spark (CLI only), and AMD have platform-specific limits.",
+        "No account or telemetry; sharing beyond loopback or via Cloudflare tunnel requires an API key, and bare server.py only warns if exposed without one.",
+        "The launch monitor checks the signed GitHub update feed daily (STRATA_UPDATE_CHECK=0 disables) and strata launch auto-updates shape engines unless STRATA_NO_AUTO_UPDATE=1.",
+        "Model downloads come from Hugging Face or ModelScope with SHA-256 checks; Windows installer is unsigned, and third-party model weights keep their own licenses."
       ],
       "license": {
         "spdx": "MIT",
-        "url": "https://raw.githubusercontent.com/Niko1221/Strata/61b3fb5dd3f1e8ec09cf7e4e05208bc6d3c46406/LICENSE"
+        "url": "https://raw.githubusercontent.com/Niko1221/Strata/b931c30634583e5db46bb8ef95433b13d588c249/LICENSE"
       },
       "sources": [
         {
-          "url": "https://raw.githubusercontent.com/Niko1221/Strata/61b3fb5dd3f1e8ec09cf7e4e05208bc6d3c46406/README.md",
-          "note": "Upstream description, setup, and documented requirements."
+          "url": "https://raw.githubusercontent.com/Niko1221/Strata/b931c30634583e5db46bb8ef95433b13d588c249/README.md",
+          "note": "Upstream description, v0.2.41 supported model families, install routes, and hardware overview."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Niko1221/Strata/b931c30634583e5db46bb8ef95433b13d588c249/docs/INSTALL.md",
+          "note": "OS requirements, NVIDIA driver 580+ for CUDA 13, and AVX2/FMA/F16C CPU floor."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Niko1221/Strata/b931c30634583e5db46bb8ef95433b13d588c249/docs/MODELS.md",
+          "note": "Per-model RAM, VRAM, and SSD guidance across supported families."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Niko1221/Strata/b931c30634583e5db46bb8ef95433b13d588c249/docs/SAFETY.md",
+          "note": "Telemetry, update check, API key sharing, download host, and code-signing disclosures."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Niko1221/Strata/b931c30634583e5db46bb8ef95433b13d588c249/docs/DETAILS.md",
+          "note": "API endpoint contracts including Chat Completions, stateless Responses, and Anthropic Messages."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Niko1221/Strata/b931c30634583e5db46bb8ef95433b13d588c249/docs/MCP_SERVER.md",
+          "note": "Setup MCP server documentation for terminal/tools/strata_mcp.py."
         }
       ],
-      "last_reviewed": "2026-10-10",
+      "last_reviewed": "2026-12-24",
       "record_path": "data/projects/strata.json",
       "labels": {
         "category": "Inference and serving",
@@ -1943,7 +2113,7 @@
       "id": "tensorfold",
       "name": "TensorFold",
       "repository": "https://github.com/ashhart/TensorFold",
-      "description": "Serve supported language models with a native inference engine using Metal or CUDA kernels.",
+      "description": "Serve supported language models from a native Zig binary using Metal, CUDA, or HIP kernels, with an API and MCP tools.",
       "category": "inference",
       "use_cases": [
         "serve-models",
@@ -1960,23 +2130,51 @@
       ],
       "local_mode": "local",
       "compatibility": [
-        "OpenAI Chat Completions, Completions, and Responses; Anthropic Messages."
+        "OpenAI Chat Completions, Completions, and Responses; Anthropic Messages; decision, speech, OCR, and embeddings endpoints on supported models.",
+        "Built-in tensorfold mcp server and coding-agent setup for Claude Code, Codex, Cursor, OpenCode, and Continue."
       ],
       "limitations": [
-        "Model, checkpoint format, and hardware qualification are specific to each release; consult the qualification table.",
-        "Experimental Living Weights modifies checkpoint files; teach a copy and keep the original."
+        "Model, checkpoint format, and hardware qualification vary by release; Linux NVIDIA archives require glibc 2.28+ and driver R580+ (CUDA 13.0).",
+        "AMD ROCm/HIP and Windows builds are source-only using Zig 0.17.0; experimental DeepSeek Metal and Living Weights remain opt-in.",
+        "Persistent tensorfold start and Living Weights require a nonempty API key (TENSORFOLD_API_KEY or key file); manual serve allows unauthenticated loopback access.",
+        "Experimental Living Weights modifies checkpoint files; teach a copy and keep the original, and note Cortheon web research is off by default.",
+        "Apache-2.0 applies from 0.6.0 onward (MIT for pre-0.6.0 code); optional downloaded weights carry separate licenses, including non-commercial terms for Fish Audio Drama 3."
       ],
       "license": {
         "spdx": "Apache-2.0",
-        "url": "https://raw.githubusercontent.com/ashhart/TensorFold/bec00ae6961a43a9ab73c4fa9338c167b3f82851/LICENSE"
+        "url": "https://raw.githubusercontent.com/ashhart/TensorFold/2b97c0eda16c4bbe7e5750edc8f232e949356582/LICENSE"
       },
       "sources": [
         {
-          "url": "https://raw.githubusercontent.com/ashhart/TensorFold/bec00ae6961a43a9ab73c4fa9338c167b3f82851/README.md",
-          "note": "Upstream description, setup, and documented requirements."
+          "url": "https://raw.githubusercontent.com/ashhart/TensorFold/2b97c0eda16c4bbe7e5750edc8f232e949356582/README.md",
+          "note": "Upstream description, v1.4.9 quick start, coding-agent setup, MCP server, and API overview."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/ashhart/TensorFold/2b97c0eda16c4bbe7e5750edc8f232e949356582/NOTICE",
+          "note": "Apache-2.0 licensing from 0.6.0 and retained MIT notice for pre-0.6.0 code."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/ashhart/TensorFold/2b97c0eda16c4bbe7e5750edc8f232e949356582/THIRD_PARTY_NOTICES.md",
+          "note": "Third-party notices and separate model-weight license disclosures including Fish Audio Drama 3."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/ashhart/TensorFold/2b97c0eda16c4bbe7e5750edc8f232e949356582/docs/supported-models.md",
+          "note": "Qualified models, formats, and hardware table."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/ashhart/TensorFold/2b97c0eda16c4bbe7e5750edc8f232e949356582/docs/run-guide.md",
+          "note": "TENSORFOLD_API_KEY requirement for persistent start, manual serve auth, and Cortheon opt-in."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/ashhart/TensorFold/2b97c0eda16c4bbe7e5750edc8f232e949356582/docs/quickstart.md",
+          "note": "AMD ROCm/HIP and Windows source build requirements with Zig 0.17.0."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/ashhart/TensorFold/2b97c0eda16c4bbe7e5750edc8f232e949356582/docs/living-weights.md",
+          "note": "Experimental Living Weights key requirement and checkpoint modification warning."
         }
       ],
-      "last_reviewed": "2026-10-10",
+      "last_reviewed": "2026-12-24",
       "record_path": "data/projects/tensorfold.json",
       "labels": {
         "category": "Inference and serving",
@@ -2084,7 +2282,7 @@
       "id": "tool-eval-bench",
       "name": "tool-eval-bench",
       "repository": "https://github.com/SeraphimSerapis/tool-eval-bench",
-      "description": "Evaluate tool-calling quality and benchmark self-hosted model endpoints with deterministic scenarios and conversation traces.",
+      "description": "Evaluate tool-calling quality, KL drift, and throughput on self-hosted model endpoints with 109 deterministic scenarios and traces.",
       "category": "evaluation",
       "use_cases": [
         "evaluate-tool-calling",
@@ -2094,24 +2292,42 @@
       "hardware": [],
       "local_mode": "local-client",
       "compatibility": [
-        "OpenAI-compatible Chat Completions endpoints; additional hosted-provider adapters.",
-        "Python 3.11 or newer; optional Docker deployment."
+        "13 self-hosted OpenAI-compatible engines (including vLLM, SGLang, llama.cpp, Strata, TensorFold, Splash) plus OpenAI, native Gemini, and Anthropic APIs.",
+        "Python 3.11 or newer; optional perf, web, card, and hf extras, plus Docker deployment and llama.cpp /v1/systemone decision models."
       ],
       "limitations": [
-        "Tests assistant conversations with mock tools, not full agent systems or multi-agent handoffs.",
-        "Difficulty tiers are author estimates; localization coverage is German-focused."
+        "Tests single-assistant conversations with deterministic mock tools, not open-ended multi-agent systems or delegation.",
+        "Difficulty tiers are author estimates rather than empirically calibrated weights.",
+        "Locale packs (de, es, zh, ja) cover 26 scenarios, were model-drafted needing native review, and have a Japanese negation look-back limit.",
+        "Optional hosted providers require API keys; bundled Typed Decisions test data is Apache-2.0 and separate from the MIT code license."
       ],
       "license": {
         "spdx": "MIT",
-        "url": "https://raw.githubusercontent.com/SeraphimSerapis/tool-eval-bench/b60e2f00f6c44352a3680356e7c7948f777c5280/LICENSE"
+        "url": "https://raw.githubusercontent.com/SeraphimSerapis/tool-eval-bench/d4f7f0ebc25faee39453eb16fbd60be6dc7ebac2/LICENSE"
       },
       "sources": [
         {
-          "url": "https://raw.githubusercontent.com/SeraphimSerapis/tool-eval-bench/b60e2f00f6c44352a3680356e7c7948f777c5280/README.md",
-          "note": "Upstream description, setup, and documented requirements."
+          "url": "https://raw.githubusercontent.com/SeraphimSerapis/tool-eval-bench/d4f7f0ebc25faee39453eb16fbd60be6dc7ebac2/README.md",
+          "note": "Upstream description, 109-scenario suite, CLI/web UI, backends, and Python 3.11+ requirements."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/SeraphimSerapis/tool-eval-bench/d4f7f0ebc25faee39453eb16fbd60be6dc7ebac2/docs/backends.md",
+          "note": "Supported self-hosted and hosted/native backend list and detection rules."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/SeraphimSerapis/tool-eval-bench/d4f7f0ebc25faee39453eb16fbd60be6dc7ebac2/docs/locales.md",
+          "note": "Locale packs (de, es, zh, ja), 26-scenario coverage, model-drafted status, and Japanese negation limit."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/SeraphimSerapis/tool-eval-bench/d4f7f0ebc25faee39453eb16fbd60be6dc7ebac2/docs/methodology.md",
+          "note": "Scoring model and author-estimate difficulty tier caveat."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/SeraphimSerapis/tool-eval-bench/d4f7f0ebc25faee39453eb16fbd60be6dc7ebac2/src/tool_eval_bench/plugins/decision/vendor/typed_decisions/NOTICE",
+          "note": "Apache-2.0 provenance notice for bundled Typed Decisions test split."
         }
       ],
-      "last_reviewed": "2026-10-10",
+      "last_reviewed": "2026-12-24",
       "record_path": "data/projects/tool-eval-bench.json",
       "labels": {
         "category": "Evaluation and benchmarking",

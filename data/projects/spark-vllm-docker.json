@@ -16,20 +16,27 @@
   ],
   "local_mode": "local",
   "compatibility": [
-    "vLLM; Ray or native PyTorch distributed execution; NCCL/RDMA."
+    "vLLM; no-Ray native PyTorch (default) or Ray distributed execution; NCCL/RDMA; fastsafetensors and InstantTensor loaders."
   ],
   "limitations": [
-    "Targets DGX Spark; multi-node operation depends on compatible networking and model configuration."
+    "Primarily targets DGX Spark; multi-node runs depend on compatible networking and model configuration. Source builds support multi-target Blackwell --gpu-arch lists, and local builds include CUDA-on-WSL memory fixes.",
+    "The --exp-b12x profile and B12X loader are experimental and build from the local-inference-lab fork; --use-wheels is incompatible with --exp-b12x.",
+    "The experimental cluster setup helper configures passwordless SSH and adds Docker group membership on every node; default container launches use --privileged and --ipc=host unless --non-privileged is passed.",
+    "Gated Hugging Face models require an optional HF_TOKEN; the --api-key auth patch protects the Python frontend only, leaving the Rust frontend unchanged. Retained uv 0.14.0 includes Rust rsa 0.9.10 (GHSA-c38w-74pg-36hr)."
   ],
   "license": {
     "spdx": "MIT",
-    "url": "https://raw.githubusercontent.com/eugr/spark-vllm-docker/a4c172976a5f9f8669b356a0891bf972cae14fd4/LICENSE"
+    "url": "https://raw.githubusercontent.com/eugr/spark-vllm-docker/640c2d69dc56a1a4747b0a1de7c81a5399bc3fa3/LICENSE"
   },
   "sources": [
     {
-      "url": "https://raw.githubusercontent.com/eugr/spark-vllm-docker/a4c172976a5f9f8669b356a0891bf972cae14fd4/README.md",
-      "note": "Upstream description, setup, and documented requirements."
+      "url": "https://raw.githubusercontent.com/eugr/spark-vllm-docker/640c2d69dc56a1a4747b0a1de7c81a5399bc3fa3/README.md",
+      "note": "Upstream description, no-Ray default, experimental B12X and cluster helper notes, --api-key patch scope, --non-privileged mode, WSL/multi-arch builds, and uv 0.14.0 note."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/eugr/spark-vllm-docker/640c2d69dc56a1a4747b0a1de7c81a5399bc3fa3/docs/NETWORKING.md",
+      "note": "Documents the automated cluster setup helper SSH, sudo, and Docker group requirements."
     }
   ],
-  "last_reviewed": "2026-10-10"
+  "last_reviewed": "2026-12-24"
 }

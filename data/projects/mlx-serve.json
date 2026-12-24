@@ -2,7 +2,7 @@
   "id": "mlx-serve",
   "name": "mlx-serve",
   "repository": "https://github.com/ddalcu/mlx-serve",
-  "description": "Serve MLX and GGUF models on Apple Silicon through a native server with a companion model-management and chat app.",
+  "description": "Serve MLX and GGUF models natively on Apple Silicon, with Linux and Windows NVIDIA builds, OpenAI/Anthropic/Ollama APIs, and a macOS companion app.",
   "category": "inference",
   "use_cases": [
     "serve-models",
@@ -17,20 +17,44 @@
   ],
   "local_mode": "local",
   "compatibility": [
-    "OpenAI- and Anthropic-compatible HTTP APIs; companion app with agent mode and MCP tools."
+    "OpenAI-compatible (chat, completions, Responses with WebSocket), Anthropic Messages, and Ollama HTTP APIs; zero-config agent launchers (claude, pi, omp, opencode, codex, hermes, aider, fx, grok, zcode); macOS app with agent mode and MCP tools.",
+    "Release binaries also target Linux x64/arm64 (RTX 20 to 50, GH200, Jetson Thor, DGX Spark) and Windows x64 with NVIDIA CUDA 13; a separate iOS 26 app is linked upstream."
   ],
   "limitations": [
-    "Requires macOS 26.2 or newer; confirm the selected model and modality against upstream documentation."
+    "macOS app and Apple Silicon builds require macOS 26.2 or newer; Linux and Windows builds require NVIDIA driver 580+ (Linux), CUDA 13, and cuDNN 9, and omit macOS-only LAN features on Windows. Confirm the selected model and modality against upstream docs.",
+    "The HTTP server binds 0.0.0.0:11234 (all network interfaces) by default; pass --host 127.0.0.1 for loopback-only binding or --api-key for non-localhost authentication. Optional LAN Sharing exposes inference over Bonjour; the macOS app self-updates from GitHub releases (upstream states no analytics or telemetry).",
+    "Companion macOS app agent mode includes built-in shell, file, browse, and web-search tools (with per-tool approval and an optional Linux VM sandbox), scheduled tasks, and an optional Telegram bridge.",
+    "MIT covers mlx-serve's own code; GitHub detects NOASSERTION due to an appended third-party notice referencing Apache-2.0 (LICENSE-APACHE-2.0), BSD-3-Clause, and MIT attributions in NOTICE. Optional runtime-downloaded third-party weights carry their own licenses, including non-commercial or restricted terms (for example YuE2 CC BY-NC 4.0, DINOv3, Stability AI Community License, BigScience Open RAIL-M, and vendor community licenses)."
   ],
   "license": {
     "spdx": "MIT",
-    "url": "https://raw.githubusercontent.com/ddalcu/mlx-serve/1b00c65a3cdf4a60a6e64709e150b75d4ecd8b02/LICENSE"
+    "url": "https://raw.githubusercontent.com/ddalcu/mlx-serve/1d8579e80c36ed4a754e5cbc5e407d058500bfb8/LICENSE"
   },
   "sources": [
     {
-      "url": "https://raw.githubusercontent.com/ddalcu/mlx-serve/1b00c65a3cdf4a60a6e64709e150b75d4ecd8b02/README.md",
-      "note": "Upstream description, setup, and documented requirements."
+      "url": "https://raw.githubusercontent.com/ddalcu/mlx-serve/1d8579e80c36ed4a754e5cbc5e407d058500bfb8/README.md",
+      "note": "Upstream description, macOS 26.2+ requirement, Ollama API, Linux and Windows NVIDIA availability, iPhone app link, agent launchers, and MIT plus NOTICE licensing note."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ddalcu/mlx-serve/1d8579e80c36ed4a754e5cbc5e407d058500bfb8/NOTICE",
+      "note": "Third-party Apache-2.0, MIT, BSD-3-Clause, and Unlicense attributions, test-only GPL-3.0 fixture note, and optional model-weight license disclosures."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ddalcu/mlx-serve/1d8579e80c36ed4a754e5cbc5e407d058500bfb8/docs/building.md",
+      "note": "macOS 26.2+, Xcode 26.2+, and Linux/Windows NVIDIA CUDA 13 and cuDNN 9 release and build prerequisites."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ddalcu/mlx-serve/1d8579e80c36ed4a754e5cbc5e407d058500bfb8/docs/cli.md",
+      "note": "Documents default --host 0.0.0.0 --port 11234, --api-key, --lan-share, and supported agent launchers."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ddalcu/mlx-serve/1d8579e80c36ed4a754e5cbc5e407d058500bfb8/docs/faq.md",
+      "note": "Documents no analytics or telemetry, default network exposure, and GitHub-release self-update behavior of the macOS app."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ddalcu/mlx-serve/1d8579e80c36ed4a754e5cbc5e407d058500bfb8/docs/app.md",
+      "note": "Documents macOS app agent tools, Linux VM sandbox, Telegram bridge, scheduled tasks, and YuE2 non-commercial license."
     }
   ],
-  "last_reviewed": "2026-10-10"
+  "last_reviewed": "2026-12-24"
 }
