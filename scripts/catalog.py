@@ -62,9 +62,10 @@ HEALTH_FIELDS = {
 }
 EXTERNAL_VERIFY_TOOLS = (
     ("markdownlint", "npx", "markdownlint-cli2@0.18.1"),
-    ("typos", "typos", "v1.52.2"),
+    ("typos", "typos", "v1.53.0"),
     ("lychee", "lychee", "v0.24.2"),
 )
+EXCLUDED_MD_DIRS = frozenset({".git", "node_modules", "lychee"})
 
 
 class CatalogError(ValueError):
@@ -84,14 +85,22 @@ def unique_keys(pairs):
     return result
 
 
+def read_text(path):
+    try:
+        return path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as error:
+        raise CatalogError(f"{path}: {error}") from error
+
+
 def read_json(path):
     try:
         return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_keys)
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, RecursionError) as error:
         raise CatalogError(f"{path}: {error}") from error
 
 
 def write_text_atomic(path, content):
+    path.parent.mkdir(parents=True, exist_ok=True)
     temporary = None
     try:
         with tempfile.NamedTemporaryFile(
@@ -109,8 +118,10 @@ def text(value, field, max_length=600):
     require(isinstance(value, str), f"{field} must be a string")
     require(0 < len(value) <= max_length, f"{field} must contain 1..{max_length} characters")
     require(value == value.strip(), f"{field} must not have surrounding whitespace")
-    require(all(ord(char) >= 32 and ord(char) != 127 for char in value),
-            f"{field} must be single-line text without control characters")
+    require(
+        all(ord(char) >= 32 and ord(char) != 127 and not (0xD800 <= ord(char) <= 0xDFFF) for char in value),
+        f"{field} must be single-line text without control characters or surrogates",
+    )
 
 
 def plain_text(value, field, *, min_length=1, max_length=600, allow_urls=True):
@@ -151,7 +162,6 @@ def url(value, field):
             len(labels) >= 2
             and all(DNS_LABEL.fullmatch(label) is not None for label in labels)
             and DNS_TLD.fullmatch(labels[-1]) is not None
-            and hostname != "localhost"
             and not hostname.endswith(".localhost"),
             f"{field} must point to public documentation",
         )
@@ -465,25 +475,24 @@ def taxonomy_usage_counts(taxonomy, projects):
 
 
 def validate_new_taxonomy_ids(root, taxonomy, projects, base_ref):
-    require(COMMIT_SHA.fullmatch(base_ref) is not None, "base-ref must be a full commit SHA")
-    merge_base = subprocess.run(
-        ["git", "merge-base", base_ref, "HEAD"],
-        cwd=root, capture_output=True, text=True,
-    )
-    ref = merge_base.stdout.strip() if merge_base.returncode == 0 else base_ref
-    shown = subprocess.run(
-        ["git", "show", f"{ref}:data/taxonomy.json"],
-        cwd=root, capture_output=True, text=True,
-    )
+    ref, _ = _diff_ref_for_base(root, base_ref)
+    try:
+        shown = subprocess.run(
+            ["git", "show", f"{ref}:data/taxonomy.json"],
+            cwd=root, capture_output=True, text=True, encoding="utf-8",
+        )
+    except UnicodeDecodeError as error:
+        raise CatalogError(f"base data/taxonomy.json at {ref}: {error}") from error
     if shown.returncode != 0:
         return
     try:
         base_taxonomy = json.loads(shown.stdout, object_pairs_hook=unique_keys)
-    except ValueError as error:
+    except (ValueError, RecursionError) as error:
         raise CatalogError(f"base data/taxonomy.json at {ref}: {error}") from error
     counts = taxonomy_usage_counts(taxonomy, projects)
     for section in TAXONOMY_COUNTED_SECTIONS:
-        base_keys = set(base_taxonomy.get(section, {})) if isinstance(base_taxonomy, dict) else set()
+        section_data = base_taxonomy.get(section) if isinstance(base_taxonomy, dict) else None
+        base_keys = set(section_data) if isinstance(section_data, dict) else set()
         for key in sorted(set(taxonomy[section]) - base_keys):
             count = counts[section][key]
             require(
@@ -588,11 +597,7 @@ def validate_health_record(record):
         require(record["detail"] is not None, "unsuccessful health check needs an explanation")
 
 
-def load_health(root, projects):
-    path = root / "data/health.json"
-    if not path.exists():
-        return {}
-    observations = read_json(path)
+def _validate_health_map(observations, projects):
     require(isinstance(observations, dict), "health must be an object keyed by project ID")
     repositories = {project["id"]: project["repository"] for project in projects}
     current = {}
@@ -609,6 +614,13 @@ def load_health(root, projects):
         )
         current[identifier] = record
     return current
+
+
+def load_health(root, projects):
+    path = root / "data/health.json"
+    if not path.exists():
+        return {}
+    return _validate_health_map(read_json(path), projects)
 
 
 def health_flags(project, observation):
@@ -793,8 +805,7 @@ def load_changelog_fragments(root=ROOT):
 
 
 def current_utc_monday():
-    today = datetime.now(timezone.utc).date()
-    return (today - timedelta(days=today.weekday())).isoformat()
+    return monday_for_date(datetime.now(timezone.utc).date())
 
 
 def monday_for_date(value):
@@ -873,7 +884,7 @@ def validate_changelog_file(root=ROOT):
     if not changelog_path.exists():
         return
     require(changelog_path.is_file(), "CHANGELOG.md must be a regular file")
-    _, week_blocks = parse_changelog_document(changelog_path.read_text(encoding="utf-8"))
+    _, week_blocks = parse_changelog_document(read_text(changelog_path))
     for block_week, block_lines in week_blocks:
         sections = parse_week_sections(block_lines, block_week)
         require(
@@ -954,7 +965,7 @@ def update_changelog(root=ROOT, week=None, fragments=None, *, by_commit_date=Fal
     fragments = load_changelog_fragments(root) if fragments is None else fragments
     changelog_path = root / "CHANGELOG.md"
     require(changelog_path.is_file(), "CHANGELOG.md is missing")
-    original = changelog_path.read_text(encoding="utf-8")
+    original = read_text(changelog_path)
     if by_commit_date:
         grouped = {}
         fallback_week = current_utc_monday()
@@ -1162,7 +1173,7 @@ def render_catalog_json(root, taxonomy, projects, health=None):
 
 
 def render_readme(root, taxonomy, projects, health=None):
-    readme = (root / "README.md").read_text(encoding="utf-8")
+    readme = read_text(root / "README.md")
     require(readme.count(START) == 1 and readme.count(END) == 1,
             "README must contain exactly one catalog:start and catalog:end marker")
     before, remainder = readme.split(START)
@@ -1178,9 +1189,7 @@ def render_outputs(root, taxonomy, projects):
     generated_readme = render_readme(root, taxonomy, projects, health=health)
     generated_index = render_catalog_json(root, taxonomy, projects, health=health)
     write_text_atomic(root / "README.md", generated_readme)
-    index_path = root / CATALOG_INDEX
-    index_path.parent.mkdir(parents=True, exist_ok=True)
-    write_text_atomic(index_path, generated_index)
+    write_text_atomic(root / CATALOG_INDEX, generated_index)
     return ["README.md", CATALOG_INDEX]
 
 
@@ -1193,18 +1202,78 @@ def catalog_urls(projects, fragments=()):
     return sorted(project_urls | fragment_urls)
 
 
-def changed_paths(root, base_ref, pathspec):
+def _diff_ref_for_base(root, base_ref):
     require(COMMIT_SHA.fullmatch(base_ref) is not None, "base-ref must be a full commit SHA")
     merge_base = subprocess.run(
         ["git", "merge-base", base_ref, "HEAD"],
         cwd=root, capture_output=True, text=True,
     )
-    diff_range = [f"{base_ref}...HEAD"] if merge_base.returncode == 0 else [base_ref, "HEAD"]
-    result = subprocess.run(
-        ["git", "diff", "--name-only", "--diff-filter=ACMR", *diff_range, "--", pathspec],
-        cwd=root, check=True, capture_output=True, text=True,
-    )
+    if merge_base.returncode == 0:
+        return merge_base.stdout.strip(), [f"{base_ref}...HEAD"]
+    return base_ref, [base_ref, "HEAD"]
+
+
+def changed_paths(root, base_ref, pathspec=None):
+    _, diff_range = _diff_ref_for_base(root, base_ref)
+    cmd = ["git", "-c", "core.quotepath=false", "diff", "--name-only", "--diff-filter=ACMR", *diff_range]
+    if pathspec is not None:
+        cmd.extend(["--", pathspec])
+    try:
+        result = subprocess.run(cmd, cwd=root, check=True, capture_output=True, text=True, encoding="utf-8")
+    except UnicodeDecodeError as error:
+        raise CatalogError(f"git diff output is not valid UTF-8: {error}") from error
     return set(result.stdout.splitlines())
+
+
+def strip_catalog_block(content):
+    if content.count(START) == 1 and content.count(END) == 1:
+        before, remainder = content.split(START, 1)
+        if END in remainder:
+            _, after = remainder.split(END, 1)
+            return before + START + "\n" + END + after
+    return content
+
+
+def export_markdown_dir(root, markdown_dir, base_ref=None):
+    repo_root = root.resolve()
+    target_root = Path(markdown_dir).resolve()
+    target_root.mkdir(parents=True, exist_ok=True)
+    if base_ref is not None:
+        ref, _ = _diff_ref_for_base(root, base_ref)
+        candidates = sorted(path for path in changed_paths(root, base_ref) if path.endswith(".md"))
+    else:
+        ref = None
+        candidates = markdown_files(root)
+    copied = []
+    for rel in candidates:
+        rel_path = Path(rel)
+        require(not rel_path.is_absolute() and ".." not in rel_path.parts, f"unsafe Markdown path: {rel}")
+        if not EXCLUDED_MD_DIRS.isdisjoint(rel_path.parts):
+            continue
+        src = (repo_root / rel_path).resolve()
+        require(src.is_relative_to(repo_root), f"Markdown path escapes repository root: {rel}")
+        if not src.is_file():
+            continue
+        dest = (target_root / rel_path).resolve()
+        require(dest.is_relative_to(target_root), f"Markdown destination escapes target directory: {rel}")
+        if rel_path.as_posix() == "README.md":
+            current_stripped = strip_catalog_block(read_text(src))
+            if ref is not None:
+                try:
+                    shown = subprocess.run(
+                        ["git", "show", f"{ref}:README.md"],
+                        cwd=root, capture_output=True, text=True, encoding="utf-8",
+                    )
+                except UnicodeDecodeError:
+                    shown = None
+                if shown is not None and shown.returncode == 0 and strip_catalog_block(shown.stdout) == current_stripped:
+                    continue
+            write_text_atomic(dest, current_stripped)
+        else:
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, dest)
+        copied.append(rel_path.as_posix())
+    return copied
 
 
 def changed_projects(root, projects, base_ref):
@@ -1410,7 +1479,9 @@ def format_status_report(report):
 
 
 def remove_projects(root, ids, reason, slug=None):
-    require(bool(ids), "at least one project ID is required")
+    require(isinstance(ids, (list, tuple)) and bool(ids), "at least one project ID is required")
+    require(all(isinstance(pid, str) for pid in ids), "project IDs must be strings")
+    require(slug is None or isinstance(slug, str), "changelog slug must be a string")
     require(len(set(ids)) == len(ids), "duplicate project IDs specified")
     taxonomy, projects = load_catalog(root)
     by_id = {project["id"]: project for project in projects}
@@ -1451,8 +1522,8 @@ def remove_projects(root, ids, reason, slug=None):
         for section in ("use_cases", "platforms", "hardware"):
             touched_tags[section].update(project[section])
 
-    for pid in ids:
-        (root / "data/projects" / f"{pid}.json").unlink()
+    removed_set = set(ids)
+    remaining = [project for project in projects if project["id"] not in removed_set]
 
     health_path = root / "data/health.json"
     removed_health = []
@@ -1460,16 +1531,25 @@ def remove_projects(root, ids, reason, slug=None):
         raw_health = read_json(health_path)
         require(isinstance(raw_health, dict), "health must be an object keyed by project ID")
         removed_health = [pid for pid in ids if pid in raw_health]
-        if removed_health:
-            for pid in removed_health:
-                raw_health.pop(pid, None)
-            write_text_atomic(health_path, json.dumps(raw_health, indent=2, sort_keys=True) + "\n")
+        remaining_health = _validate_health_map(
+            {pid: record for pid, record in raw_health.items() if pid not in removed_set},
+            remaining,
+        )
+    else:
+        remaining_health = {}
 
+    generated_readme = render_readme(root, taxonomy, remaining, health=remaining_health)
+    generated_index = render_catalog_json(root, taxonomy, remaining, health=remaining_health)
+
+    for pid in ids:
+        (root / "data/projects" / f"{pid}.json").unlink()
+    if removed_health:
+        write_text_atomic(health_path, json.dumps(remaining_health, indent=2, sort_keys=True) + "\n")
     fragment_dir.mkdir(exist_ok=True)
     write_text_atomic(fragment_path, json.dumps(fragment_payload, indent=2) + "\n")
-
-    taxonomy, remaining = load_catalog(root)
-    rendered = render_outputs(root, taxonomy, remaining)
+    write_text_atomic(root / "README.md", generated_readme)
+    write_text_atomic(root / CATALOG_INDEX, generated_index)
+    rendered = ["README.md", CATALOG_INDEX]
 
     counts = taxonomy_usage_counts(taxonomy, remaining)
     low_tags = []
@@ -1488,34 +1568,36 @@ def remove_projects(root, ids, reason, slug=None):
     }
 
 
-def run_check(root, base_ref=None):
-    taxonomy, projects = load_catalog(root)
-    health = load_health(root, projects)
-    fragments = load_changelog_fragments(root)
+def run_check(root, base_ref=None, *, taxonomy=None, projects=None, health=None, fragments=None):
+    if taxonomy is None or projects is None:
+        taxonomy, projects = load_catalog(root)
+    if health is None:
+        health = load_health(root, projects)
+    if fragments is None:
+        fragments = load_changelog_fragments(root)
     validate_changelog_file(root)
     validate_example_project(root, taxonomy)
     if base_ref is not None:
         validate_new_taxonomy_ids(root, taxonomy, projects, base_ref)
     generated_readme = render_readme(root, taxonomy, projects, health=health)
     require(
-        generated_readme == (root / "README.md").read_text(encoding="utf-8"),
+        generated_readme == read_text(root / "README.md"),
         "README is stale; run python3 scripts/catalog.py render",
     )
     generated_index = render_catalog_json(root, taxonomy, projects, health=health)
     index_path = root / CATALOG_INDEX
     require(
-        index_path.is_file() and generated_index == index_path.read_text(encoding="utf-8"),
+        index_path.is_file() and generated_index == read_text(index_path),
         "data/catalog.json is stale; run python3 scripts/catalog.py render",
     )
     return taxonomy, projects, fragments
 
 
 def markdown_files(root):
-    excluded = {".git", "node_modules", "lychee"}
     return sorted(
         str(path.relative_to(root))
         for path in root.rglob("*.md")
-        if path.is_file() and excluded.isdisjoint(path.parts)
+        if path.is_file() and EXCLUDED_MD_DIRS.isdisjoint(path.parts)
     )
 
 
@@ -1615,6 +1697,10 @@ def main():
 
     links_cmd = commands.add_parser("links", help="Print unique upstream URLs for a link checker")
     links_cmd.add_argument("--base-ref", help="Limit URLs to project records and changelog fragments changed since this commit SHA")
+    links_cmd.add_argument(
+        "--markdown-dir",
+        help="Copy changed Markdown files (stripping the generated catalog block from README.md) into this directory",
+    )
 
     status_cmd = commands.add_parser("status", help="Show offline maintainer status dashboard")
     status_cmd.add_argument("--stale-review-days", type=int, default=60, help="Highlight reviews at least this many days old")
@@ -1647,32 +1733,17 @@ def main():
                     + ", ".join(f"{section}.{key} ({count})" for section, key, count in summary["low_tags"])
                 )
             return 0
-        taxonomy, projects = load_catalog(ROOT)
-        health = load_health(ROOT, projects)
-        fragments = load_changelog_fragments(ROOT)
         if args.command == "links":
+            _, projects = load_catalog(ROOT)
+            fragments = load_changelog_fragments(ROOT)
             selected_projects = changed_projects(ROOT, projects, args.base_ref) if args.base_ref else projects
             selected_fragments = changed_changelog_fragments(ROOT, fragments, args.base_ref) if args.base_ref else fragments
             for value in catalog_urls(selected_projects, selected_fragments):
                 print(value)
-        elif args.command == "validate":
-            validate_changelog_file(ROOT)
-            validate_example_project(ROOT, taxonomy)
-            if args.base_ref:
-                validate_new_taxonomy_ids(ROOT, taxonomy, projects, args.base_ref)
-            print(f"Validated {len(projects)} projects and {len(fragments)} changelog fragments.")
-        elif args.command == "status":
-            report = build_status_report(
-                ROOT,
-                taxonomy,
-                projects,
-                health,
-                fragments,
-                stale_review_days=args.stale_review_days,
-                inactive_days=args.inactive_days,
-            )
-            print(format_status_report(report))
+            if args.markdown_dir is not None:
+                export_markdown_dir(ROOT, args.markdown_dir, args.base_ref)
         elif args.command == "changelog":
+            fragments = load_changelog_fragments(ROOT)
             count, weeks, diff_text = update_changelog(
                 ROOT,
                 args.week,
@@ -1691,10 +1762,34 @@ def main():
             else:
                 print(f"Compiled {count} changelog fragments across {len(weeks)} weeks: {', '.join(weeks)}.")
         elif args.command == "render":
+            taxonomy, projects = load_catalog(ROOT)
             rendered = render_outputs(ROOT, taxonomy, projects)
             print(f"Rendered {len(projects)} projects ({', '.join(rendered)}).")
+        elif args.command == "validate":
+            taxonomy, projects = load_catalog(ROOT)
+            load_health(ROOT, projects)
+            fragments = load_changelog_fragments(ROOT)
+            validate_changelog_file(ROOT)
+            validate_example_project(ROOT, taxonomy)
+            if args.base_ref:
+                validate_new_taxonomy_ids(ROOT, taxonomy, projects, args.base_ref)
+            print(f"Validated {len(projects)} projects and {len(fragments)} changelog fragments.")
+        elif args.command == "status":
+            taxonomy, projects = load_catalog(ROOT)
+            health = load_health(ROOT, projects)
+            fragments = load_changelog_fragments(ROOT)
+            report = build_status_report(
+                ROOT,
+                taxonomy,
+                projects,
+                health,
+                fragments,
+                stale_review_days=args.stale_review_days,
+                inactive_days=args.inactive_days,
+            )
+            print(format_status_report(report))
         else:
-            run_check(ROOT, args.base_ref)
+            _, projects, fragments = run_check(ROOT, args.base_ref)
             print(
                 f"Validated {len(projects)} projects and {len(fragments)} changelog fragments; "
                 "README and data/catalog.json are up to date."

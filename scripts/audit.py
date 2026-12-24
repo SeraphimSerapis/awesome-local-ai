@@ -22,13 +22,8 @@ if SCRIPT_DIR not in sys.path:
 import catalog  # noqa: E402
 import health  # noqa: E402
 
-SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
 RAW_GITHUB_URL_RE = re.compile(
     r"^https://raw\.githubusercontent\.com/([^/?#]+)/([^/?#]+)/([0-9a-f]{40})/([^?#]+)$"
-)
-ROOT_LICENSE_RE = re.compile(
-    r"^(?:LICENSE|LICENCE|COPYING)(?:[.-][A-Za-z0-9._-]+)?$",
-    re.IGNORECASE,
 )
 ROOT_NOTICE_RE = re.compile(r"^NOTICE(?:[.-][A-Za-z0-9._-]+)?$", re.IGNORECASE)
 ROOT_README_RE = re.compile(r"^README(?:\.[A-Za-z0-9._-]+)?$", re.IGNORECASE)
@@ -97,13 +92,9 @@ class Finding:
     message: str
 
 
-def repo_owner_name(repository):
-    tail = repository.removeprefix("https://github.com/")
-    owner, repo = tail.split("/", 1)
-    return owner, repo
-
-
 def parse_raw_canonical_url(url, owner, repo):
+    if not isinstance(url, str) or not isinstance(owner, str) or not isinstance(repo, str):
+        return None
     match = RAW_GITHUB_URL_RE.fullmatch(url)
     if match is None:
         return None
@@ -114,7 +105,7 @@ def parse_raw_canonical_url(url, owner, repo):
 
 
 def extract_spdx_ids(expression):
-    if not expression:
+    if not isinstance(expression, str) or not expression:
         return set()
     return {
         token
@@ -137,7 +128,10 @@ def _extract_commit_datetime(entry):
     )
     if not isinstance(raw_date, str) or not raw_date:
         return None
-    normalized = health.normalize_github_timestamp(raw_date, "GitHub commit timestamp")
+    try:
+        normalized = health.normalize_github_timestamp(raw_date, "GitHub commit timestamp")
+    except (catalog.CatalogError, ValueError, OverflowError):
+        return None
     return datetime.strptime(normalized, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
 
 
@@ -158,17 +152,21 @@ def _decode_contents_text(payload):
 
 def _is_scannable_doc(path):
     filename = path.rsplit("/", 1)[-1]
-    if ROOT_LICENSE_RE.fullmatch(filename):
+    if catalog.LICENSE_FILENAME.fullmatch(filename):
         return False
     suffix = Path(filename).suffix.lower()
     return suffix in TEXT_DOC_SUFFIXES
 
 
 def scan_disclosure_keywords(doc_texts, limitations):
-    limitations_blob = "\n".join(limitations)
+    if not isinstance(doc_texts, (list, tuple)):
+        return []
+    safe_docs = [text for text in doc_texts if isinstance(text, str)]
+    safe_limits = [item for item in limitations if isinstance(item, str)] if isinstance(limitations, (list, tuple)) else []
+    limitations_blob = "\n".join(safe_limits)
     found = []
     for label, doc_pattern, limit_pattern in DISCLOSURE_RULES:
-        if any(doc_pattern.search(text) for text in doc_texts):
+        if any(doc_pattern.search(text) for text in safe_docs):
             if not limit_pattern.search(limitations_blob):
                 found.append(label)
     return found
@@ -311,15 +309,6 @@ def _git_diff_paths(root, base_ref, diff_filter=None, pathspec=None):
     return set(result.stdout.splitlines())
 
 
-def _validate_changelog_file_compat(root):
-    if hasattr(catalog, "validate_changelog_file"):
-        catalog.validate_changelog_file(root)
-        return
-    changelog_path = root / "CHANGELOG.md"
-    catalog.require(changelog_path.is_file(), "CHANGELOG.md is missing")
-    catalog.compile_changelog(changelog_path.read_text(encoding="utf-8"), [], catalog.current_utc_monday())
-
-
 def run_offline_checks(
     root,
     today,
@@ -329,13 +318,22 @@ def run_offline_checks(
     fail_stale_days=180,
     warn_review_days=90,
     include_health_staleness=True,
+    *,
+    catalog_data=None,
+    catalog_error=None,
 ):
     findings = []
-    try:
-        taxonomy, projects = catalog.load_catalog(root)
-    except catalog.CatalogError as error:
-        findings.append(Finding("ERROR", "catalog", "catalog-load", str(error)))
+    if catalog_error is not None:
+        findings.append(Finding("ERROR", "catalog", "catalog-load", str(catalog_error)))
         return findings, None, [], {}
+    if catalog_data is not None:
+        taxonomy, projects = catalog_data
+    else:
+        try:
+            taxonomy, projects = catalog.load_catalog(root)
+        except catalog.CatalogError as error:
+            findings.append(Finding("ERROR", "catalog", "catalog-load", str(error)))
+            return findings, None, [], {}
 
     health_data = {}
     try:
@@ -353,27 +351,14 @@ def run_offline_checks(
         findings.append(Finding("ERROR", "catalog", "changelog-fragments", str(error)))
 
     try:
-        _validate_changelog_file_compat(root)
+        catalog.validate_changelog_file(root)
     except catalog.CatalogError as error:
         findings.append(Finding("ERROR", "catalog", "changelog-file", str(error)))
 
     # Taxonomy hygiene (0-entry and 1-entry IDs)
-    field_map = [
-        ("categories", "category"),
-        ("use_cases", "use_cases"),
-        ("platforms", "platforms"),
-        ("hardware", "hardware"),
-    ]
-    for tax_key, proj_key in field_map:
-        counts = {key: 0 for key in taxonomy[tax_key]}
-        for project in projects:
-            value = project[proj_key]
-            if isinstance(value, list):
-                for item in value:
-                    if item in counts:
-                        counts[item] += 1
-            elif value in counts:
-                counts[value] += 1
+    usage_counts = catalog.taxonomy_usage_counts(taxonomy, projects)
+    for tax_key in catalog.TAXONOMY_COUNTED_SECTIONS:
+        counts = usage_counts[tax_key]
         zero_ids = sorted(key for key, count in counts.items() if count == 0)
         one_ids = sorted(key for key, count in counts.items() if count == 1)
         if zero_ids:
@@ -408,7 +393,7 @@ def run_offline_checks(
     # Multi-repo owner grouping (Criterion 6)
     owners = defaultdict(list)
     for project in projects:
-        owner, _ = repo_owner_name(project["repository"])
+        owner, _ = catalog.github_repo_parts(project["repository"])
         owners[owner.casefold()].append(project["id"])
     multi_owners = {owner: sorted(ids) for owner, ids in owners.items() if len(ids) >= 2}
 
@@ -530,7 +515,7 @@ def _audit_live_repo(
     collect_companion=False,
 ):
     findings = []
-    owner, repo = repo_owner_name(repository)
+    owner, repo = catalog.github_repo_parts(repository)
     owner_repo = f"{owner}/{repo}"
     summary = {
         "scope": scope,
@@ -573,20 +558,22 @@ def _audit_live_repo(
     summary["stars"] = metadata.get("stargazers_count")
     summary["forks"] = metadata.get("forks_count")
     default_branch = metadata.get("default_branch")
-    summary["default_branch"] = default_branch
+    has_branch = isinstance(default_branch, str) and bool(default_branch.strip())
+    summary["default_branch"] = default_branch if has_branch else None
     license_obj = metadata.get("license") or {}
-    github_spdx = license_obj.get("spdx_id") if isinstance(license_obj, dict) else None
+    raw_spdx = license_obj.get("spdx_id") if isinstance(license_obj, dict) else None
+    github_spdx = raw_spdx if isinstance(raw_spdx, str) else None
     summary["github_license"] = github_spdx
 
     if summary["archived"]:
         findings.append(Finding("ERROR", scope, "archived", "Repository is archived on GitHub"))
     if summary["disabled"]:
         findings.append(Finding("ERROR", scope, "disabled", "Repository is disabled on GitHub"))
-    if canonical and canonical.casefold() != repository.casefold():
+    if isinstance(canonical, str) and canonical and canonical.casefold() != repository.casefold():
         findings.append(Finding("ERROR", scope, "redirect", f"Repository redirects to {canonical}"))
     if summary["fork"]:
         findings.append(Finding("WARN", scope, "fork", "Repository is a GitHub fork; verify canonical repository (Criterion 1)"))
-    if metadata.get("size") == 0 and metadata.get("pushed_at") is None:
+    if type(metadata.get("size")) is int and metadata["size"] == 0 and metadata.get("pushed_at") is None:
         findings.append(Finding("ERROR", scope, "empty-repo", "Repository appears empty (Criterion 1)"))
 
     # License drift check (GitHub Licensee returns deprecated short IDs like AGPL-3.0 for AGPL-3.0-only)
@@ -612,19 +599,26 @@ def _audit_live_repo(
     # Repo created_at age (Criterion 4)
     created_raw = metadata.get("created_at")
     if isinstance(created_raw, str) and created_raw:
-        created_norm = health.normalize_github_timestamp(created_raw, "GitHub created_at")
-        created_date = date.fromisoformat(created_norm[:10])
-        repo_age_days = (today - created_date).days
-        summary["repo_age_days"] = repo_age_days
-        if repo_age_days < 14:
+        try:
+            created_norm = health.normalize_github_timestamp(created_raw, "GitHub created_at")
+        except (catalog.CatalogError, ValueError, OverflowError):
             findings.append(
-                Finding("ERROR", scope, "history-age", f"Repository age is {repo_age_days}d (< 14d, Criterion 4)")
+                Finding("ERROR", scope, "created-at", f"Malformed GitHub created_at timestamp: {created_raw!r}")
             )
+        else:
+            created_date = date.fromisoformat(created_norm[:10])
+            repo_age_days = (today - created_date).days
+            summary["repo_age_days"] = repo_age_days
+            if repo_age_days < 14:
+                findings.append(
+                    Finding("ERROR", scope, "history-age", f"Repository age is {repo_age_days}d (< 14d, Criterion 4)")
+                )
 
     # 14-day multi-day commit history (Criterion 4) & staleness
-    if default_branch:
+    if has_branch:
         commits, headers = client.get_commits(owner_repo, default_branch, per_page=10)
-        dates = [dt for dt in (_extract_commit_datetime(entry) for entry in commits) if dt is not None]
+        commit_list = commits if isinstance(commits, list) else []
+        dates = [dt for dt in (_extract_commit_datetime(entry) for entry in commit_list) if dt is not None]
         if not dates:
             findings.append(
                 Finding("ERROR", scope, "commit-history", f"No commits found on default branch {default_branch}")
@@ -634,13 +628,14 @@ def _audit_live_repo(
             earliest_dt = min(dates)
             distinct_days = {dt.date() for dt in dates}
             if (latest_dt.date() - earliest_dt.date()).days < 14 or len(distinct_days) < 2:
-                link_header = headers.get("link", "")
+                raw_link = headers.get("link") if isinstance(headers, dict) else None
+                link_header = raw_link if isinstance(raw_link, str) else ""
                 match = LINK_LAST_RE.search(link_header)
                 if match is not None:
                     last_path = match.group(1)
                     repo_id = metadata.get("id")
                     allowed_prefixes = [f"repos/{owner_repo}/commits"]
-                    if isinstance(repo_id, int) and not isinstance(repo_id, bool):
+                    if type(repo_id) is int:
                         allowed_prefixes.append(f"repositories/{repo_id}/commits")
                     lowered = last_path.casefold()
                     if any(
@@ -648,9 +643,10 @@ def _audit_live_repo(
                         for prefix in allowed_prefixes
                     ):
                         last_commits, _ = client.get_commits_by_path(last_path)
+                        last_commit_list = last_commits if isinstance(last_commits, list) else []
                         last_dates = [
                             dt
-                            for dt in (_extract_commit_datetime(entry) for entry in last_commits)
+                            for dt in (_extract_commit_datetime(entry) for entry in last_commit_list)
                             if dt is not None
                         ]
                         if last_dates:
@@ -700,15 +696,16 @@ def _audit_live_repo(
 
     # Top-level LICENSE/COPYING and NOTICE check (Criterion 5)
     root_readme_path = None
-    if default_branch:
+    if has_branch:
         tree_data = client.get_root_tree(owner_repo, default_branch)
-        tree_items = tree_data.get("tree", []) if isinstance(tree_data, dict) else []
+        raw_tree = tree_data.get("tree") if isinstance(tree_data, dict) else None
+        tree_items = raw_tree if isinstance(raw_tree, list) else []
         root_blobs = [
             item["path"]
             for item in tree_items
             if isinstance(item, dict) and item.get("type") == "blob" and isinstance(item.get("path"), str)
         ]
-        root_licenses = [name for name in root_blobs if ROOT_LICENSE_RE.fullmatch(name)]
+        root_licenses = [name for name in root_blobs if catalog.LICENSE_FILENAME.fullmatch(name)]
         root_notices = [name for name in root_blobs if ROOT_NOTICE_RE.fullmatch(name)]
         root_readmes = sorted(name for name in root_blobs if ROOT_README_RE.fullmatch(name))
         if root_readmes:
@@ -738,7 +735,7 @@ def _audit_live_repo(
 
     # Pinned SHA reachability, drift, file existence, and advisory disclosure scan (Criterion 7)
     doc_texts = []
-    if project is not None and default_branch:
+    if project is not None and has_branch:
         pinned_urls = [project["license"]["url"]] + [source["url"] for source in project["sources"]]
         unique_shas = []
         unique_files = []
@@ -771,7 +768,7 @@ def _audit_live_repo(
                 )
                 continue
             ahead_by = compare_data.get("ahead_by", 0)
-            if isinstance(ahead_by, int):
+            if type(ahead_by) is int:
                 max_ahead = ahead_by if max_ahead is None else max(max_ahead, ahead_by)
                 if ahead_by > max_drift_commits:
                     findings.append(
@@ -809,7 +806,7 @@ def _audit_live_repo(
                 decoded = _decode_contents_text(contents)
                 if decoded:
                     doc_texts.append(decoded)
-    elif project is None and default_branch and root_readme_path:
+    elif project is None and has_branch and root_readme_path:
         contents = client.get_contents(owner_repo, root_readme_path, default_branch)
         decoded = _decode_contents_text(contents) if contents else None
         if decoded:
@@ -849,7 +846,7 @@ def _audit_live_repo(
 
     # Companion-repo adoption signals (Criterion 6)
     companion_entry = None
-    if collect_companion and default_branch:
+    if collect_companion and has_branch:
         releases = client.get_releases(owner_repo, per_page=10)
         workflows = client.get_contents_list(owner_repo, ".github/workflows", default_branch)
         contributors = client.get_contributors(owner_repo, per_page=5)
@@ -858,9 +855,9 @@ def _audit_live_repo(
             "repository": repository,
             "stars": summary["stars"],
             "forks": summary["forks"],
-            "releases_sampled": len(releases),
+            "releases_sampled": len(releases) if isinstance(releases, list) else 0,
             "has_ci_workflows": bool(workflows),
-            "contributors_sampled": len(contributors),
+            "contributors_sampled": len(contributors) if isinstance(contributors, list) else 0,
         }
 
     return findings, summary, companion_entry
@@ -894,7 +891,7 @@ def run_audit(
             _, projects = catalog.load_catalog(root)
         except catalog.CatalogError:
             projects = []
-        owner, _ = repo_owner_name(repo_url)
+        owner, _ = catalog.github_repo_parts(repo_url)
         same_repo = [p["id"] for p in projects if p["repository"].casefold() == repo_url.casefold()]
         if same_repo:
             findings.append(
@@ -903,7 +900,7 @@ def run_audit(
         same_owner = sorted(
             p["id"]
             for p in projects
-            if repo_owner_name(p["repository"])[0].casefold() == owner.casefold()
+            if catalog.github_repo_parts(p["repository"])[0].casefold() == owner.casefold()
             and p["repository"].casefold() != repo_url.casefold()
         )
         if same_owner:
@@ -938,16 +935,18 @@ def run_audit(
                 companion_groups[owner.casefold()] = [companion_entry]
         return _build_report(today, offline, findings, project_summaries, companion_groups)
 
-    if base_ref is not None and SHA40_RE.fullmatch(base_ref) is None:
+    if base_ref is not None and catalog.COMMIT_SHA.fullmatch(base_ref) is None:
         raise AuditRuntimeError("--base-ref must be a lowercase 40-hex commit SHA")
 
     # Determine selected project IDs for offline scoping and live execution
     selected_ids = None
-    preliminary_projects = []
+    loaded_catalog = None
+    load_error = None
     try:
-        _, preliminary_projects = catalog.load_catalog(root)
-    except catalog.CatalogError:
-        preliminary_projects = []
+        loaded_catalog = catalog.load_catalog(root)
+    except catalog.CatalogError as error:
+        load_error = error
+    preliminary_projects = loaded_catalog[1] if loaded_catalog is not None else []
 
     if project_ids:
         known = {project["id"] for project in preliminary_projects}
@@ -971,11 +970,13 @@ def run_audit(
         fail_stale_days=fail_stale_days,
         warn_review_days=warn_review_days,
         include_health_staleness=offline,
+        catalog_data=loaded_catalog,
+        catalog_error=load_error,
     )
 
     owners = defaultdict(list)
     for project in projects:
-        owner, _ = repo_owner_name(project["repository"])
+        owner, _ = catalog.github_repo_parts(project["repository"])
         owners[owner.casefold()].append(project["id"])
     multi_owner_set = {owner for owner, ids in owners.items() if len(ids) >= 2}
 
@@ -991,7 +992,7 @@ def run_audit(
     companion_groups = defaultdict(list)
     if not offline:
         for project in target_projects:
-            owner, _ = repo_owner_name(project["repository"])
+            owner, _ = catalog.github_repo_parts(project["repository"])
             is_multi = owner.casefold() in multi_owner_set
             live_findings, summary, companion_entry = _audit_live_repo(
                 project["id"],
