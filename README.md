@@ -26,16 +26,15 @@ Try asking your agent:
 > their documentation, and explain what is documented versus untested.
 > Recommend a setup without installing anything.
 
-Each entry links to structured metadata and evidence. Compatibility is based on
-upstream documentation, not a runtime certification. Hardware tags are a starting
-point; read each project's requirements for model, memory, OS, and driver limits.
-Local-capable does not automatically mean offline, private, or safe to run.
+Each entry links to structured metadata and upstream evidence. Hardware tags are
+a starting point, not a compatibility certification; check each project's
+requirements for model, memory, OS, and driver limits. Local-capable does not
+mean offline, private, or safe to run.
 
-Documentation-review dates reflect a human reading the cited sources. Repository
-checks report GitHub metadata separately: reachability, default-branch commit
-date, last observed push, archived/disabled flags, and repository redirects.
-Recent pushes do not prove maintenance or quality, and inactivity does not prove
-abandonment. See [maintenance](docs/maintenance.md).
+`last_reviewed` marks when a human read the cited sources. GitHub metadata
+checks live separately in `data/health.json` (reachability, default-branch
+commit date, last push, archived or disabled flags, and redirects). See
+[maintenance](docs/maintenance.md).
 
 <!-- catalog:start -->
 
@@ -553,88 +552,71 @@ These categories do not have entries yet. [Suggest a project](CONTRIBUTING.md).
 
 ## Submission bar
 
-Self-submissions are welcome, with no star-count thresholds, accounts, or fees,
-but every pull request is reviewed against seven criteria in
-[CONTRIBUTING.md](CONTRIBUTING.md).
+Self-submissions are welcome with no star thresholds, accounts, or fees. Every
+PR is reviewed against the seven acceptance criteria in
+[CONTRIBUTING.md](CONTRIBUTING.md#what-belongs-here).
 
-What a strong submission looks like:
+Strong submissions provide:
 
-- **Real open-source project:** Working source code under a top-level
-  OSI-approved license, with at least 14 days of public commit history across
-  multiple days and human-reproducible setup or release artifacts.
-- **Genuine local AI workflow:** Runs local inference or local AI workloads in
-  its own code (`local`), or implements and documents a working workflow
-  against local model servers, local weights, or local AI hardware
-  (`local-client`, `skills`, `mcp`) without mandatory cloud sign-in.
-- **Evidence-backed record:** Commit-pinned `raw.githubusercontent.com` URLs
-  for every core claim, `platforms` and `hardware` tags limited to physically
-  tested targets, and explicit `limitations` covering memory, model scope,
-  telemetry, update checks, network exposure, and third-party weight licenses.
+- Working open-source code under a top-level OSI-approved license, 14+ days of
+  public commit history across multiple UTC days, and reproducible setup or
+  release artifacts without mandatory cloud sign-in.
+- Direct local AI execution (`local`) or a documented workflow against local
+  model servers, weights, or hardware (`local-client`, `skills`, `mcp`).
+- Commit-pinned `raw.githubusercontent.com` evidence, physically tested
+  `platforms` and `hardware` tags, and explicit `limitations`.
 
 Common reasons a submission is closed:
 
-- Cloud-first chat apps, SaaS wrappers, or prompt packs where local support is
-  only a token `localhost` or Ollama preset without working key-free local
-  endpoints, local setup or browser CORS documentation, or non-mock defaults.
-- Closed-source binaries, issue-only stubs, `0.0.0` placeholders, same-day or
-  single-weekend code drops, or setups that delegate installation to a coding
-  agent.
-- Missing top-level OSI license, non-OSI source-available licenses (FSL, BUSL,
-  SSPL), or unclean weight provenance, such as requiring a non-commercial
-  research-only model as the sole default or re-hosting restricted third-party
-  weights without clear redistribution rights.
+- Cloud-first apps, SaaS wrappers, or prompt packs with only a token `localhost`
+  preset or scripted mock defaults.
+- Closed-source binaries, issue-only stubs, `0.0.0` placeholders, same-day drops,
+  or setups delegated to a coding agent.
+- Missing top-level OSI license, non-OSI source-available terms (FSL, BUSL,
+  SSPL), or restricted default models and re-hosted weights without clear
+  redistribution rights.
 
 ## How this list works
 
-The editable source of truth is one JSON file per project in
-[`data/projects`](data/projects), paired with [`data/taxonomy.json`](data/taxonomy.json)
-and repository observations from [`data/health.json`](data/health.json).
-Running `python3 scripts/catalog.py render` generates both the README catalog
-above and the single-file machine-readable index
-[`data/catalog.json`](data/catalog.json) for AI agents and scripts. No accounts,
-submission fees, star-count thresholds, or paid placement. Self-submissions are welcome.
+Editable sources live in [`data/projects`](data/projects),
+[`data/taxonomy.json`](data/taxonomy.json), and
+[`data/health.json`](data/health.json). `python3 scripts/catalog.py render`
+generates the catalog block above and [`data/catalog.json`](data/catalog.json).
+Listings describe what each tool does; they are not rankings or endorsements.
+Submissions for any local AI hardware or platform are welcome.
 
-Listings describe what a tool does and where it fits. They are not rankings or
-endorsements. Preview projects can be useful; their limitations should be visible.
-The starting collection is Spark-heavy, and submissions for other hardware are welcome.
-
-The scripts require Python 3.11 or newer and have no third-party dependencies:
+With Python 3.11+ (standard library only), regenerate and verify locally:
 
 ```sh
-python3 scripts/catalog.py validate
 python3 scripts/catalog.py render
-python3 scripts/catalog.py check
 python3 scripts/catalog.py verify
-python3 scripts/catalog.py status
-python3 -m unittest discover -s scripts -p 'test_*.py'
 ```
 
-For offline hygiene checks or live GitHub compliance auditing during review, run
-`python3 scripts/audit.py --offline` or `python3 scripts/audit.py`.
+See [CONTRIBUTING.md](CONTRIBUTING.md#add-or-update-an-entry) for changelog
+fragments, removal commands, `audit.py`, and external linter flags.
 
-PR checks cover data validation, generated output (`README.md` and
-`data/catalog.json`), spelling, Markdown, and local documentation links. Remote
-links in changed project records and changelog fragments get an advisory check;
-weekly checks cover all upstream links. See
-[the contribution guide](CONTRIBUTING.md) for review criteria and local lint
-commands.
+PR checks validate catalog data, generated outputs, unit tests, spelling,
+Markdown, and local links. `Upstream links` runs an advisory check on changed
+project records, changelog fragments, and manual documentation sections,
+skipping unchanged generated catalog blocks and no-op runs. Push, weekly, and
+manual runs on `main` check the full catalog and documentation. See
+[checks and review](CONTRIBUTING.md#checks-and-review) for details.
 
-A separate weekly [health workflow](.github/workflows/health.yml) opens or updates
-a reviewable PR for repository observations (`data/health.json`,
-`data/catalog.json`, and `README.md`). It does not change documentation review
-dates or remove projects. Routine health refreshes can merge automatically after
-the [health safety gate](docs/maintenance.md#automatic-merging-of-routine-refreshes)
-and CI pass; flagged refreshes and project submissions need human review.
-Contributors add fragments in `changelog.d/` for the [weekly changelog](CHANGELOG.md);
-routine health snapshots are not new catalog entries or upstream release notes.
+A weekly [health workflow](.github/workflows/health.yml) proposes
+`data/health.json`, `data/catalog.json`, and `README.md` updates without
+touching `last_reviewed` or removing entries. Routine refreshes auto-merge
+after CI and the
+[health safety gate](docs/maintenance.md#automatic-merging-of-routine-refreshes)
+pass; flagged snapshots and project PRs need human review. Catalog changes are
+recorded in [`CHANGELOG.md`](CHANGELOG.md) via `changelog.d/` fragments.
 
 ## License
 
-The catalog, original documentation, and other original repository content are
-dedicated to the public domain under [CC0-1.0](LICENSE), except for `scripts/` and
-`.github/workflows/`, which use the [MIT license](scripts/LICENSE).
+Catalog entries, original documentation, and other original content are
+dedicated under [CC0-1.0](LICENSE). `scripts/` and `.github/workflows/` use the
+[MIT license](scripts/LICENSE).
 
-Listed projects, their dependencies, and model weights retain their own licenses.
-Every entry declares a non-deprecated OSI-approved SPDX license identifier backed
-by the upstream top-level license file; it does not cover every bundled dependency
-or model. Confirm upstream terms before reuse.
+Listed projects, dependencies, and model weights keep their own licenses. Each
+entry's OSI-approved SPDX identifier covers the upstream repository's top-level
+license file, not every bundled dependency or model. Confirm upstream terms
+before reuse.
