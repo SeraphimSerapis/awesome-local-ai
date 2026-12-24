@@ -186,9 +186,9 @@ An active `Protect main` ruleset requires pull requests, resolved review
 threads, and passing `Catalog / ubuntu-latest / Python 3.11`,
 `Catalog / windows-latest / Python 3.13`, and `Documentation` checks before
 merge, while keeping `Upstream links` advisory on pull requests. Because
-`health.yml` uses `GITHUB_TOKEN` to open and merge routine refreshes, required
-approving reviews stay at zero and maintainers enforce human review manually;
-see the
+`health.yml` uses `GITHUB_TOKEN` to open and verify routine refreshes,
+required approving reviews stay at zero and maintainers enforce human review
+manually; see the
 [token and ruleset decision](docs/maintenance.md#token-and-ruleset-decision).
 
 ## Review dates and repository observations
@@ -200,8 +200,9 @@ requires removing the stale key (handled automatically by `catalog.py remove`)
 because validation rejects orphaned or mismatched keys.
 
 Routine weekly health PRs update `data/health.json`, `data/catalog.json`, and
-`README.md` without changelog fragments and can auto-merge under the
-[health safety gate](docs/maintenance.md#automatic-merging-of-routine-refreshes).
+`README.md` without changelog fragments and are verified for manual merge under
+the
+[health safety gate](docs/maintenance.md#health-safety-gate-for-routine-refreshes).
 Flagged snapshots stay open for review. See
 [maintenance](docs/maintenance.md) for snapshot fields, local refresh commands,
 and workflow permissions.

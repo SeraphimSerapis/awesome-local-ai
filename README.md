@@ -604,10 +604,10 @@ manual runs on `main` check the full catalog and documentation. See
 
 A weekly [health workflow](.github/workflows/health.yml) proposes
 `data/health.json`, `data/catalog.json`, and `README.md` updates without
-touching `last_reviewed` or removing entries. Routine refreshes auto-merge
-after CI and the
-[health safety gate](docs/maintenance.md#automatic-merging-of-routine-refreshes)
-pass; flagged snapshots and project PRs need human review. Catalog changes are
+touching `last_reviewed` or removing entries. Routine refreshes are verified
+by CI and the
+[health safety gate](docs/maintenance.md#health-safety-gate-for-routine-refreshes)
+for manual merge; flagged snapshots and project PRs need full human review. Catalog changes are
 recorded in [`CHANGELOG.md`](CHANGELOG.md) via `changelog.d/` fragments.
 
 ## License

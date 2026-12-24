@@ -56,7 +56,7 @@ on PR branches and `python3 -m unittest discover -s scripts -p 'test_*.py'`),
 and report any unrun checks. Use `python3 scripts/catalog.py status` or
 `python3 scripts/audit.py` for triage.
 
-Project submissions require human review. Only routine health refreshes
-auto-merge under
-[docs/maintenance.md](docs/maintenance.md#automatic-merging-of-routine-refreshes).
+Project submissions require human review. Routine health refreshes are
+verified by the health safety gate for manual merge under
+[docs/maintenance.md](docs/maintenance.md#health-safety-gate-for-routine-refreshes).
 A green CI result is not a factual, security, privacy, or runtime endorsement.

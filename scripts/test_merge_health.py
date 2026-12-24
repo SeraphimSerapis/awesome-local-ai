@@ -154,24 +154,37 @@ class MergePolicyTests(unittest.TestCase):
             with self.subTest(pr=pr), self.assertRaises(catalog.CatalogError):
                 merge_health.validate_pr(pr, self.sha, self.repository, "main")
 
-    def run_main(self, *, stale_base=False, moved_head=False, extra_jobs=False, unsafe_content=False, run_id="123"):
+    def run_main(
+        self,
+        *,
+        argv=(),
+        stale_base=False,
+        moved_head=False,
+        extra_jobs=False,
+        unsafe_content=False,
+        run_id="123",
+    ):
         event = {"repository": {"default_branch": "main"}}
         jobs = {"total_count": len(self.jobs) + int(extra_jobs), "jobs": self.jobs}
         current_pr = deepcopy(self.pr)
         if moved_head:
             current_pr["head"]["sha"] = "b" * 40
         responses = [self.run, jobs, [self.pr], {"object": {"sha": "changed" if stale_base else "base"}}, current_pr]
+        stdout = io.StringIO()
+        stderr = io.StringIO()
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "event.json"
-            path.write_text(json.dumps(event), encoding="utf-8")
+            path.write_text(json.dumps(event), encoding="utf-8", newline="\n")
             with patch.dict(os.environ, {"GITHUB_REPOSITORY": self.repository, "GITHUB_EVENT_PATH": str(path),
                                          "HEALTH_CI_RUN_ID": run_id}), \
                     patch("merge_health.api", side_effect=responses), \
                     patch("merge_health.validate_content", return_value="base",
                           side_effect=catalog.CatalogError("unsafe content") if unsafe_content else None), \
-                    patch("merge_health.command") as command, patch("sys.stdout", io.StringIO()), \
-                    patch("sys.stderr", io.StringIO()):
-                result = merge_health.main()
+                    patch("merge_health.command") as command, patch("sys.stdout", stdout), \
+                    patch("sys.stderr", stderr):
+                result = merge_health.main(list(argv))
+                self.last_stdout = stdout.getvalue()
+                self.last_stderr = stderr.getvalue()
                 return result, command.call_args_list
 
     def test_main_merges_only_tested_head_without_bypassing_protection(self):
@@ -179,6 +192,20 @@ class MergePolicyTests(unittest.TestCase):
         self.assertEqual(result, 0)
         self.assertEqual(calls[-1].args, ("gh", "pr", "merge", "4", "--repo", self.repository,
                                          "--merge", "--match-head-commit", self.sha))
+
+    def test_verify_only_passes_gate_without_merging(self):
+        result, calls = self.run_main(argv=["--verify-only"])
+        self.assertEqual(result, 0)
+        self.assertEqual(calls, [unittest.mock.call("git", "fetch", "--no-tags", "origin", self.sha)])
+        self.assertFalse(any(call.args[:3] == ("gh", "pr", "merge") for call in calls))
+        self.assertIn("passed the safety gate and is ready for manual merge", self.last_stdout)
+
+    def test_verify_only_still_fails_on_stale_base_moved_head_or_unsafe_content(self):
+        for options in [{"stale_base": True}, {"moved_head": True}, {"extra_jobs": True}, {"unsafe_content": True}]:
+            with self.subTest(options=options):
+                result, calls = self.run_main(argv=["--verify-only"], **options)
+                self.assertEqual(result, 1)
+                self.assertFalse(any(call.args[:3] == ("gh", "pr", "merge") for call in calls))
 
     def test_invalid_dispatch_run_id_blocks_before_any_command(self):
         for run_id in ["", "null", "0", "../other", "123?query"]:
@@ -211,7 +238,7 @@ class MergePolicyTests(unittest.TestCase):
                     patch("merge_health.validate_content", return_value="base"), \
                     patch("merge_health.command", side_effect=["", merge_error]), \
                     patch("sys.stdout", io.StringIO()), patch("sys.stderr", stderr):
-                result = merge_health.main()
+                result = merge_health.main([])
         self.assertEqual(result, 1)
         self.assertIn("Protected branch ruleset blocked merge", stderr.getvalue())
 
@@ -258,7 +285,7 @@ class MergePolicyTests(unittest.TestCase):
                                          "HEALTH_CI_RUN_ID": "123"}), \
                     patch("merge_health.api", side_effect=[self.run, {"total_count": True, "jobs": [self.jobs[0]]}]), \
                     patch("sys.stdout", io.StringIO()), patch("sys.stderr", io.StringIO()):
-                self.assertEqual(merge_health.main(), 1)
+                self.assertEqual(merge_health.main([]), 1)
 
 
 class MergeSnapshotTests(unittest.TestCase):

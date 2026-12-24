@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Merge only routine bot health refreshes verified by catalog CI."""
+"""Verify (and optionally merge) routine bot health refreshes checked by catalog CI."""
 
+import argparse
 from datetime import datetime, timezone
 import json
 import os
@@ -156,7 +157,14 @@ def validate_content(root, sha, today):
     return base
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--verify-only",
+        action="store_true",
+        help="Run the full safety gate without merging the pull request",
+    )
+    args = parser.parse_args(argv)
     try:
         event = catalog.read_json(Path(os.environ["GITHUB_EVENT_PATH"]))
         repository = os.environ["GITHUB_REPOSITORY"]
@@ -186,6 +194,9 @@ def main():
         current_base = api(repository, f"git/ref/heads/{default_branch}")["object"]["sha"]
         catalog.require(current_base == base, "default branch advanced; refresh and rerun CI")
         validate_pr(api(repository, f'pulls/{pr["number"]}'), sha, repository, default_branch)
+        if args.verify_only:
+            print(f'Routine health PR #{pr["number"]} at {sha} passed the safety gate and is ready for manual merge.')
+            return 0
         command("gh", "pr", "merge", str(pr["number"]), "--repo", repository,
                 "--merge", "--match-head-commit", sha)
         print(f'Merged routine health PR #{pr["number"]} at {sha}.')

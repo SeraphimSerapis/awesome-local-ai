@@ -338,7 +338,7 @@ def render_summary(projects, previous, observations, today, removed_ids=(), quie
         "- Failed checks retain prior observations; they do not establish that a project is gone.",
         "- Documentation-review dates and curated project records are unchanged.",
         "- No upstream code was installed or run, and no entries were removed.",
-        "- Routine refreshes update only `data/health.json`, `data/catalog.json`, and `README.md`, and merge after the health safety gate and required catalog and documentation CI jobs pass.",
+        "- Routine refreshes update only `data/health.json`, `data/catalog.json`, and `README.md`, and are verified by the health safety gate and required catalog and documentation CI jobs for manual merge.",
         "- Flagged observations or other changes stay open for manual review.",
     ])
     return "\n".join(lines) + "\n"

@@ -96,11 +96,13 @@ automatically, `health.yml` dispatches `checks.yml` against
 same-day reruns after transient CI failures. The weekly full upstream-link scan
 remains separate.
 
-### Automatic merging of routine refreshes
+### Health safety gate for routine refreshes
 
 The default-branch workflow waits for the exact CI run ID returned by the
 dispatch API instead of relying on `workflow_run` events, which GitHub
-suppresses for bot-triggered activity. It merges only when all of these hold:
+suppresses for bot-triggered activity, then runs
+`scripts/merge_health.py --verify-only`. The gate passes only when all of these
+hold:
 
 - The PR belongs to `github-actions[bot]`, targets the default branch, and uses
   `automation/catalog-health` in this repository, not a fork.
@@ -117,32 +119,32 @@ suppresses for bot-triggered activity. It merges only when all of these hold:
 - The snapshot covers every catalog entry with a successful check dated today in
   UTC, with no archived, disabled, or redirected repositories.
 
-The merge gate reads candidate files as data; it never checks out or runs code
-from the bot branch. It re-checks the head before merging and pins the merge to
-the tested commit. If base or head moves, another run is required. Flagged
-snapshots and unexpected diffs stay open for manual review, and failed CI or a
-timeout stops the workflow before the gate runs.
-
-Merges use the normal GitHub merge API without admin bypass or native
-auto-merge. `GITHUB_TOKEN` merges do not trigger a push workflow; verification
-comes from the dispatched CI run before merge. Project submissions stay manual.
+The gate reads candidate files as data; it never checks out or runs code
+from the bot branch. It re-checks the head against the tested commit and leaves
+a verified PR ready for one-click manual merge when all checks pass. Flagged
+snapshots, unexpected diffs, or failed CI fail the workflow so they stand out
+for review. `scripts/merge_health.py` without `--verify-only` retains the merge
+step if a GitHub App is ever configured. Project submissions stay manual.
 
 ### Token and ruleset decision
 
 - **Decision.** Keep `.github/workflows/health.yml` on the built-in
-  `GITHUB_TOKEN` and keep `required_approving_review_count` at `0` in the
-  `Protect main` ruleset rather than running a custom GitHub App.
-- **Trade-offs.** This avoids GitHub App registration and private-key rotation
-  on a solo-maintained repository where `SeraphimSerapis` is the sole
-  collaborator with merge access and cannot self-approve pull requests under
-  `required_approving_review_count: 1`. Because `github-actions[bot]` cannot
-  approve pull requests or join ruleset `bypass_actors`, maintainers enforce
-  human review manually on project, script, workflow, and documentation PRs,
-  while `Protect main` blocks direct pushes, force-pushes, branch deletion,
+  `GITHUB_TOKEN` running `scripts/merge_health.py --verify-only`, and keep
+  `required_approving_review_count` at `0` in the `Protect main` ruleset rather
+  than running a custom GitHub App.
+- **Trade-offs.** `Protect main` requires PR-attached status checks and
+  `require_extra_approval_for_unattributed_changes`, which `GITHUB_TOKEN` cannot
+  satisfy on pull requests it opened, and `github-actions[bot]` cannot join
+  ruleset `bypass_actors`. Running `--verify-only` avoids GitHub App
+  registration and private-key rotation while keeping scheduled runs green for
+  routine snapshots (one manual click to merge). Maintainers enforce human
+  review manually on project, script, workflow, and documentation PRs, while
+  `Protect main` blocks direct pushes, force-pushes, branch deletion,
   unresolved review threads, and failing status checks.
 - **Condition to revisit.** Revisit adding a repository-scoped GitHub App in
-  `bypass_actors` and raising `required_approving_review_count` to `1` if a
-  second maintainer with merge permissions joins the repository.
+  `bypass_actors`, removing `--verify-only`, and raising
+  `required_approving_review_count` to `1` if unattended merging or a second
+  maintainer with merge permissions is needed.
 
 Review flagged repositories and failed checks before accepting a snapshot.
 Corrections and removals require a separate PR with commit-pinned evidence and
