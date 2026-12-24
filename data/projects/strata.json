@@ -2,7 +2,7 @@
   "id": "strata",
   "name": "Strata",
   "repository": "https://github.com/Niko1221/Strata",
-  "description": "Run supported Qwen models on Windows or Linux PCs with NVIDIA or AMD GPUs, with a local UI and model APIs.",
+  "description": "Run supported open-weight models locally with a desktop app, terminal CLI, and OpenAI- or Anthropic-compatible APIs.",
   "category": "inference",
   "use_cases": [
     "serve-models",
@@ -19,21 +19,45 @@
   ],
   "local_mode": "local",
   "compatibility": [
-    "OpenAI-compatible API, Anthropic Messages, OpenAI Responses, and a setup MCP server."
+    "OpenAI Chat Completions, stateless OpenAI Responses, Anthropic Messages, a setup MCP server, and MCP client tools.",
+    "Desktop app and terminal CLI with documented guides for Claude Code, Codex CLI, OpenCode, oh-my-pi, pi.dev, Hermes Agent, and OpenClaw."
   ],
   "limitations": [
-    "The standard setup requires a supported GPU with at least 12 GB VRAM, at least 32 GB RAM, and about 80 GB free disk.",
-    "Model support is specific; experimental hardware paths and AMD vision support have additional limits."
+    "Memory, VRAM, and SSD needs vary by model, from 4 to 6 GB VRAM hybrid starts for smaller packs to 64 to 136 GB RAM for larger ones.",
+    "Prebuilt x86-64 engines require AVX2, FMA, and F16C; macOS 15, Intel Arc, DGX Spark (CLI only), and AMD have platform-specific limits.",
+    "No account or telemetry; sharing beyond loopback or via Cloudflare tunnel requires an API key, and bare server.py only warns if exposed without one.",
+    "The launch monitor checks the signed GitHub update feed daily (STRATA_UPDATE_CHECK=0 disables) and strata launch auto-updates shape engines unless STRATA_NO_AUTO_UPDATE=1.",
+    "Model downloads come from Hugging Face or ModelScope with SHA-256 checks; Windows installer is unsigned, and third-party model weights keep their own licenses."
   ],
   "license": {
     "spdx": "MIT",
-    "url": "https://raw.githubusercontent.com/Niko1221/Strata/61b3fb5dd3f1e8ec09cf7e4e05208bc6d3c46406/LICENSE"
+    "url": "https://raw.githubusercontent.com/Niko1221/Strata/b931c30634583e5db46bb8ef95433b13d588c249/LICENSE"
   },
   "sources": [
     {
-      "url": "https://raw.githubusercontent.com/Niko1221/Strata/61b3fb5dd3f1e8ec09cf7e4e05208bc6d3c46406/README.md",
-      "note": "Upstream description, setup, and documented requirements."
+      "url": "https://raw.githubusercontent.com/Niko1221/Strata/b931c30634583e5db46bb8ef95433b13d588c249/README.md",
+      "note": "Upstream description, v0.2.41 supported model families, install routes, and hardware overview."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Niko1221/Strata/b931c30634583e5db46bb8ef95433b13d588c249/docs/INSTALL.md",
+      "note": "OS requirements, NVIDIA driver 580+ for CUDA 13, and AVX2/FMA/F16C CPU floor."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Niko1221/Strata/b931c30634583e5db46bb8ef95433b13d588c249/docs/MODELS.md",
+      "note": "Per-model RAM, VRAM, and SSD guidance across supported families."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Niko1221/Strata/b931c30634583e5db46bb8ef95433b13d588c249/docs/SAFETY.md",
+      "note": "Telemetry, update check, API key sharing, download host, and code-signing disclosures."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Niko1221/Strata/b931c30634583e5db46bb8ef95433b13d588c249/docs/DETAILS.md",
+      "note": "API endpoint contracts including Chat Completions, stateless Responses, and Anthropic Messages."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Niko1221/Strata/b931c30634583e5db46bb8ef95433b13d588c249/docs/MCP_SERVER.md",
+      "note": "Setup MCP server documentation for terminal/tools/strata_mcp.py."
     }
   ],
-  "last_reviewed": "2026-10-10"
+  "last_reviewed": "2026-12-24"
 }

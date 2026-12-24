@@ -12,25 +12,43 @@
   "hardware": [],
   "local_mode": "local-client",
   "compatibility": [
-    "Custom self-hosted model APIs using OpenAI Chat Completions, Responses, or Anthropic Messages."
+    "Custom self-hosted model APIs using OpenAI Chat Completions, OpenAI Responses, Anthropic Messages, or Gemini API (google-generative-ai)."
   ],
   "limitations": [
-    "Developer preview with compatibility-breaking changes; review the upstream safety notice.",
-    "Self-hosted endpoints may need explicit request-compatibility settings; protocol support is not full feature certification."
+    "Experimental developer preview (prerelease tags only, such as dsh-v0.4.0-alpha.1) with compatibility-breaking changes and no security audit; can execute model-generated commands and code, load third-party plugins, and access local files, processes, credentials, and network.",
+    "Self-hosted endpoints may need explicit request-compatibility settings in cordis.patch.yml; protocol support is not full feature certification. Keyless local OpenAI-compatible servers still require a placeholder credential via apiKeyEnv or an Authorization header, and google-generative-ai always requires an API key.",
+    "Desktop and Web enable product analytics by default regardless of DeepSeek sign-in, sending interaction events, Session compaction events, host OS/CPU/memory snapshots, and available login/device identity to dsh-otel-collector.deepseeksvc.com with no UI toggle; set DSH_TELEMETRY_DISABLED (nonempty) or DSH_TELEMETRY_MODE=DISABLED at launch to disable both product analytics and feedback-only session telemetry.",
+    "Auxiliary tasks (titles, Timeline reports, translation) default to automatic mode, which selects a configured DeepSeek account or API key before falling back to the primary model; session log uploads on eligible DeepSeek API requests are on by default."
   ],
   "license": {
     "spdx": "MIT",
-    "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/d743267388641bc76f17c45ce8b4c231aed1d32c/LICENSE"
+    "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/e018ed8b99eca2bef24dcd5299146e4e9ab002c4/LICENSE"
   },
   "sources": [
     {
-      "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/d743267388641bc76f17c45ce8b4c231aed1d32c/README.md",
-      "note": "Upstream description, setup, and documented requirements."
+      "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/e018ed8b99eca2bef24dcd5299146e4e9ab002c4/README.md",
+      "note": "Upstream description, developer-preview notice, npm and source setup on Node.js."
     },
     {
-      "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/d743267388641bc76f17c45ce8b4c231aed1d32c/docs/user/guide/providers.md",
-      "note": "Documents self-hosted custom model APIs and request-compatibility settings."
+      "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/e018ed8b99eca2bef24dcd5299146e4e9ab002c4/SAFETY.md",
+      "note": "Experimental status, lack of security audit, host command execution, plugin, and sandbox limitations."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/e018ed8b99eca2bef24dcd5299146e4e9ab002c4/docs/user/guide/providers.md",
+      "note": "Custom self-hosted model API protocols (including Gemini API), request-compatibility settings, auxiliary model routing, and default-on session log uploads."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/e018ed8b99eca2bef24dcd5299146e4e9ab002c4/packages/llm/llm-pi-ai/README.md",
+      "note": "Documents placeholder credentials for keyless local OpenAI-compatible servers and mandatory API key for google-generative-ai."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/e018ed8b99eca2bef24dcd5299146e4e9ab002c4/packages/client/product-analytics/README.md",
+      "note": "Documents default-on Desktop and Web product analytics regardless of DeepSeek sign-in, collected fields, lack of UI toggle, and DSH_TELEMETRY_DISABLED / DSH_TELEMETRY_MODE opt-out."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/e018ed8b99eca2bef24dcd5299146e4e9ab002c4/packages/host/product-telemetry-otel/README.md",
+      "note": "Documents the default OTLP/HTTP collector endpoint dsh-otel-collector.deepseeksvc.com/v1/logs."
     }
   ],
-  "last_reviewed": "2026-10-10"
+  "last_reviewed": "2026-12-24"
 }

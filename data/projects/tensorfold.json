@@ -2,7 +2,7 @@
   "id": "tensorfold",
   "name": "TensorFold",
   "repository": "https://github.com/ashhart/TensorFold",
-  "description": "Serve supported language models with a native inference engine using Metal or CUDA kernels.",
+  "description": "Serve supported language models from a native Zig binary using Metal, CUDA, or HIP kernels, with an API and MCP tools.",
   "category": "inference",
   "use_cases": [
     "serve-models",
@@ -19,21 +19,49 @@
   ],
   "local_mode": "local",
   "compatibility": [
-    "OpenAI Chat Completions, Completions, and Responses; Anthropic Messages."
+    "OpenAI Chat Completions, Completions, and Responses; Anthropic Messages; decision, speech, OCR, and embeddings endpoints on supported models.",
+    "Built-in tensorfold mcp server and coding-agent setup for Claude Code, Codex, Cursor, OpenCode, and Continue."
   ],
   "limitations": [
-    "Model, checkpoint format, and hardware qualification are specific to each release; consult the qualification table.",
-    "Experimental Living Weights modifies checkpoint files; teach a copy and keep the original."
+    "Model, checkpoint format, and hardware qualification vary by release; Linux NVIDIA archives require glibc 2.28+ and driver R580+ (CUDA 13.0).",
+    "AMD ROCm/HIP and Windows builds are source-only using Zig 0.17.0; experimental DeepSeek Metal and Living Weights remain opt-in.",
+    "Persistent tensorfold start and Living Weights require a nonempty API key (TENSORFOLD_API_KEY or key file); manual serve allows unauthenticated loopback access.",
+    "Experimental Living Weights modifies checkpoint files; teach a copy and keep the original, and note Cortheon web research is off by default.",
+    "Apache-2.0 applies from 0.6.0 onward (MIT for pre-0.6.0 code); optional downloaded weights carry separate licenses, including non-commercial terms for Fish Audio Drama 3."
   ],
   "license": {
     "spdx": "Apache-2.0",
-    "url": "https://raw.githubusercontent.com/ashhart/TensorFold/bec00ae6961a43a9ab73c4fa9338c167b3f82851/LICENSE"
+    "url": "https://raw.githubusercontent.com/ashhart/TensorFold/2b97c0eda16c4bbe7e5750edc8f232e949356582/LICENSE"
   },
   "sources": [
     {
-      "url": "https://raw.githubusercontent.com/ashhart/TensorFold/bec00ae6961a43a9ab73c4fa9338c167b3f82851/README.md",
-      "note": "Upstream description, setup, and documented requirements."
+      "url": "https://raw.githubusercontent.com/ashhart/TensorFold/2b97c0eda16c4bbe7e5750edc8f232e949356582/README.md",
+      "note": "Upstream description, v1.4.9 quick start, coding-agent setup, MCP server, and API overview."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ashhart/TensorFold/2b97c0eda16c4bbe7e5750edc8f232e949356582/NOTICE",
+      "note": "Apache-2.0 licensing from 0.6.0 and retained MIT notice for pre-0.6.0 code."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ashhart/TensorFold/2b97c0eda16c4bbe7e5750edc8f232e949356582/THIRD_PARTY_NOTICES.md",
+      "note": "Third-party notices and separate model-weight license disclosures including Fish Audio Drama 3."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ashhart/TensorFold/2b97c0eda16c4bbe7e5750edc8f232e949356582/docs/supported-models.md",
+      "note": "Qualified models, formats, and hardware table."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ashhart/TensorFold/2b97c0eda16c4bbe7e5750edc8f232e949356582/docs/run-guide.md",
+      "note": "TENSORFOLD_API_KEY requirement for persistent start, manual serve auth, and Cortheon opt-in."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ashhart/TensorFold/2b97c0eda16c4bbe7e5750edc8f232e949356582/docs/quickstart.md",
+      "note": "AMD ROCm/HIP and Windows source build requirements with Zig 0.17.0."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ashhart/TensorFold/2b97c0eda16c4bbe7e5750edc8f232e949356582/docs/living-weights.md",
+      "note": "Experimental Living Weights key requirement and checkpoint modification warning."
     }
   ],
-  "last_reviewed": "2026-10-10"
+  "last_reviewed": "2026-12-24"
 }

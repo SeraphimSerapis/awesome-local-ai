@@ -16,20 +16,39 @@
   "hardware": [],
   "local_mode": "local-client",
   "compatibility": [
-    "Local Ollama, LM Studio, llama.cpp, and vLLM endpoints; custom OpenAI-compatible providers."
+    "Local Ollama, LM Studio, llama.cpp, and vLLM endpoints; custom OpenAI-compatible providers; optional local tiny, speech, and dictation models."
   ],
   "limitations": [
-    "A local provider still needs a separately running model server and model-specific capability checks."
+    "Coding-agent turns still need a separately running model server or hosted provider and model-specific capability checks; source installs require Bun 1.4.4 or newer.",
+    "Standalone binaries check build.stencil.so for updates at startup; background auto-update defaults to false. Optional OTLP telemetry activates only when OTEL endpoints are set.",
+    "Automated tool-issue reporting (dev.autoqa) defaults to on, gated by a one-time consent prompt, and pushes reports with an install ID to qa.omp.sh once consented; disable with PI_AUTO_QA=0 or dev.autoqa: false. Composer predictions default to on and send extra model requests.",
+    "Opening a repository loads its project configs, skills, tools, and MCP files unless narrowed via CLI flags or config; /collab uses a relay, and optional Apple Foundation Models require macOS 27 or newer."
   ],
   "license": {
     "spdx": "MIT",
-    "url": "https://raw.githubusercontent.com/can1357/oh-my-pi/5063baf59ec68ad3f2bff060a3ba44b0547eee15/LICENSE"
+    "url": "https://raw.githubusercontent.com/can1357/oh-my-pi/b5d5c0788df0edc83b960a1765eae2158de9b53e/LICENSE"
   },
   "sources": [
     {
-      "url": "https://raw.githubusercontent.com/can1357/oh-my-pi/5063baf59ec68ad3f2bff060a3ba44b0547eee15/README.md",
-      "note": "Upstream description, setup, and documented requirements."
+      "url": "https://raw.githubusercontent.com/can1357/oh-my-pi/b5d5c0788df0edc83b960a1765eae2158de9b53e/README.md",
+      "note": "Upstream description, Bun 1.4.4 requirement, local providers, install scripts, macOS 27 Apple Foundation Models note, and /collab relay."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/can1357/oh-my-pi/b5d5c0788df0edc83b960a1765eae2158de9b53e/docs/local-models.md",
+      "note": "Documents optional on-device tiny, speech, and dictation models and worker backends."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/can1357/oh-my-pi/b5d5c0788df0edc83b960a1765eae2158de9b53e/docs/environment-variables.md",
+      "note": "Documents binary startup update checks against build.stencil.so and optional OpenTelemetry OTLP export."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/can1357/oh-my-pi/b5d5c0788df0edc83b960a1765eae2158de9b53e/docs/settings.md",
+      "note": "Documents update.auto and composer.predictions defaults."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/can1357/oh-my-pi/b5d5c0788df0edc83b960a1765eae2158de9b53e/packages/coding-agent/src/tools/report-tool-issue.ts",
+      "note": "Documents default-on consent-gated auto-QA reporting to qa.omp.sh with install ID."
     }
   ],
-  "last_reviewed": "2026-10-10"
+  "last_reviewed": "2026-12-24"
 }

@@ -2,7 +2,7 @@
   "id": "sparkdash",
   "name": "SparkDash",
   "repository": "https://github.com/MiaAI-Lab/sparkDash",
-  "description": "Monitor GPU, memory, network, and local model metrics across DGX Spark and other hosts in a web dashboard.",
+  "description": "Monitor GPU, memory, network, storage, and local model metrics across DGX Spark and other hosts in a web dashboard.",
   "category": "monitoring",
   "use_cases": [
     "monitor-systems"
@@ -16,21 +16,39 @@
   ],
   "local_mode": "local",
   "compatibility": [
-    "SSH collectors for Linux, macOS, and Windows hosts; HTTP probes for local model servers."
+    "SSH collectors for Linux, GPU-less NAS, macOS (optional node agent), and Windows hosts; HTTP probes for local model servers.",
+    "Optional Prometheus metrics export, MQTT, Home Assistant, ComfyUI, Hermes Agent, and tool-eval-bench integrations."
   ],
   "limitations": [
-    "The dashboard runs on Linux; monitored hosts may use other operating systems.",
-    "Remote monitoring needs SSH access; review authentication before exposing the dashboard."
+    "The dashboard runs on Linux; monitored hosts may use macOS, Windows, or GPU-less Linux NAS units over read-only SSH.",
+    "Intel Arc documentation covers the Linux xe driver, while the v2.95.0 summary also claims i915 support that the Intel Arc section excludes.",
+    "Remote monitoring needs SSH access; non-loopback binds without SPARKDASH_TOKEN stay open by default unless SPARKDASH_ALLOW_OPEN_REMOTE=0 and grant admin access across configured units.",
+    "Outbound update checks against upstream main run by default (disable with SPARKDASH_UPDATE_CHECK=off); price catalog fetches, Hermes updates, and the read-only LiteLLM API keys page are opt-in.",
+    "No phone-home usage telemetry; collected hardware telemetry stays on the dashboard host.",
+    "Apache-2.0 covers v2.0.0 onward; NOTICE retains MIT terms for pre-2.0 code, SIL OFL 1.1 for Geist fonts, and MIT notices for bundled benchmark datasets.",
+    "Optional Storage Manager deletion and GPU clock/power controls can use sudo over SSH; remembering sudo passwords or sending them over plain HTTP is off by default."
   ],
   "license": {
     "spdx": "Apache-2.0",
-    "url": "https://raw.githubusercontent.com/MiaAI-Lab/sparkDash/1403c1ce79db030645c4787ca3b78529c9ea6b5b/LICENSE"
+    "url": "https://raw.githubusercontent.com/MiaAI-Lab/sparkDash/e9504e532b8b1c865bfe8314ee25dedd45d860a2/LICENSE"
   },
   "sources": [
     {
-      "url": "https://raw.githubusercontent.com/MiaAI-Lab/sparkDash/1403c1ce79db030645c4787ca3b78529c9ea6b5b/README.md",
-      "note": "Upstream description, setup, and documented requirements."
+      "url": "https://raw.githubusercontent.com/MiaAI-Lab/sparkDash/e9504e532b8b1c865bfe8314ee25dedd45d860a2/README.md",
+      "note": "Upstream description, v2.95.0 features, setup, security model, and update check settings."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/MiaAI-Lab/sparkDash/e9504e532b8b1c865bfe8314ee25dedd45d860a2/NOTICE",
+      "note": "Apache-2.0 licensing from v2.0.0 and retained MIT notice for pre-2.0 code."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/MiaAI-Lab/sparkDash/e9504e532b8b1c865bfe8314ee25dedd45d860a2/THIRD_PARTY_NOTICES.md",
+      "note": "Third-party package, Geist font (SIL OFL 1.1), and icon notices."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/MiaAI-Lab/sparkDash/e9504e532b8b1c865bfe8314ee25dedd45d860a2/server/collectors/data/NOTICE.md",
+      "note": "MIT notices for bundled GSM8K, MMLU, GSM8K-Platinum, MMLU-Pro, and MATH-500 subsets."
     }
   ],
-  "last_reviewed": "2026-10-10"
+  "last_reviewed": "2026-12-24"
 }

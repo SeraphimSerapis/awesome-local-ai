@@ -322,7 +322,7 @@ def render_summary(projects, previous, observations, today, removed_ids=(), quie
             "",
             f"### Quiet repositories (more than {quiet_days} days since last default-branch commit)",
             "",
-            "Informational only: inactivity does not establish abandonment and does not block automatic merging.",
+            "Informational only: inactivity does not establish abandonment and does not fail the health safety gate.",
             "",
             "| Project | Last default-branch commit | Days since commit |",
             "| --- | --- | --- |",
