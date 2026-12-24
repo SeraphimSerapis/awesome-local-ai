@@ -3,11 +3,11 @@
 """Refresh public GitHub repository observations without reviewing or running projects."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
 import json
 import os
 from pathlib import Path
-import tempfile
 import sys
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlsplit
@@ -22,6 +22,10 @@ class GitHubRedirects(HTTPRedirectHandler):
         if target.scheme != "https" or target.netloc != "api.github.com":
             raise URLError("refused a redirect outside the GitHub API")
         return super().redirect_request(request, response, code, message, headers, new_url)
+
+
+def _reject_json_constant(value):
+    raise catalog.CatalogError(f"GitHub response contains non-standard JSON constant: {value}")
 
 
 def github_api_with_headers(path, expected_type=dict):
@@ -43,7 +47,14 @@ def github_api_with_headers(path, expected_type=dict):
             else {}
         )
     catalog.require(len(payload) <= 1_000_000, "GitHub response exceeds the size limit")
-    data = json.loads(payload, object_pairs_hook=catalog.unique_keys)
+    try:
+        data = json.loads(
+            payload,
+            object_pairs_hook=catalog.unique_keys,
+            parse_constant=_reject_json_constant,
+        )
+    except (ValueError, RecursionError) as error:
+        raise catalog.CatalogError(f"GitHub response is not valid JSON: {error}") from error
     type_label = "an array" if expected_type is list else "an object"
     catalog.require(isinstance(data, expected_type), f"GitHub response must be {type_label}")
     return data, response_headers
@@ -55,8 +66,8 @@ def github_api(path, expected_type=dict):
 
 
 def github_metadata(repository):
-    name = repository.removeprefix("https://github.com/")
-    return github_api("repos/" + name)
+    owner, repo = catalog.github_repo_parts(repository)
+    return github_api(f"repos/{owner}/{repo}")
 
 
 def normalize_github_timestamp(value, field):
@@ -66,15 +77,23 @@ def normalize_github_timestamp(value, field):
     except ValueError as error:
         raise catalog.CatalogError(f"{field} must be an ISO-8601 timestamp") from error
     catalog.require(parsed.tzinfo is not None, f"{field} must include a timezone")
-    return parsed.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    try:
+        utc = parsed.astimezone(timezone.utc)
+    except (ValueError, OverflowError) as error:
+        raise catalog.CatalogError(f"{field} timestamp is out of range") from error
+    return f"{utc.year:04d}-{utc.month:02d}-{utc.day:02d}T{utc.hour:02d}:{utc.minute:02d}:{utc.second:02d}Z"
 
 
 def github_branch_commit(repository, default_branch):
-    name = repository.removeprefix("https://github.com/")
+    catalog.require(
+        isinstance(default_branch, str) and bool(default_branch.strip()),
+        "GitHub default_branch must be a non-empty string",
+    )
+    owner, repo = catalog.github_repo_parts(repository)
     ref = quote(default_branch, safe="")
     try:
         # Query the commits list endpoint with per_page=1 so large head-commit diffs never exceed 1 MB.
-        commits = github_api(f"repos/{name}/commits?sha={ref}&per_page=1", expected_type=list)
+        commits = github_api(f"repos/{owner}/{repo}/commits?sha={ref}&per_page=1", expected_type=list)
     except HTTPError as error:
         if error.code == 409:
             error.close()
@@ -104,7 +123,7 @@ def observe(repository, previous, today, fetch=github_metadata, fetch_commit=Non
         "archived": None, "disabled": None, "last_push": None,
         "last_default_branch_commit": None,
     }
-    if previous and previous["repository"] == repository:
+    if isinstance(previous, dict) and previous.get("repository") == repository:
         record.update(previous)
         record.setdefault("last_default_branch_commit", None)
         record.update(checked_at=today, status="check-failed", detail=None)
@@ -155,7 +174,7 @@ def observe(repository, previous, today, fetch=github_metadata, fetch_commit=Non
                 record["detail"] = f"HTTP {error.code}; check failed, not evidence that the project is gone."
         finally:
             error.close()
-    except (URLError, OSError, ValueError, KeyError, TypeError) as error:
+    except (URLError, OSError, ValueError, KeyError, TypeError, OverflowError, RecursionError) as error:
         record["detail"] = f"Check failed with {type(error).__name__}; retry later."
     catalog.validate_health_record(record)
     return record
@@ -190,11 +209,26 @@ def load_previous_health(root, projects):
     return current
 
 
-def refresh(projects, previous, today, fetch=github_metadata, fetch_commit=None):
-    return {
-        project["id"]: observe(project["repository"], previous.get(project["id"]), today, fetch, fetch_commit)
-        for project in projects
-    }
+def refresh(projects, previous, today, fetch=github_metadata, fetch_commit=None, *, max_workers=4):
+    catalog.require(type(max_workers) is int and max_workers >= 1, "max_workers must be a positive integer")
+    if len(projects) <= 1 or max_workers == 1:
+        return {
+            project["id"]: observe(project["repository"], previous.get(project["id"]), today, fetch, fetch_commit)
+            for project in projects
+        }
+    with ThreadPoolExecutor(max_workers=min(max_workers, len(projects))) as executor:
+        futures = {
+            project["id"]: executor.submit(
+                observe,
+                project["repository"],
+                previous.get(project["id"]),
+                today,
+                fetch,
+                fetch_commit,
+            )
+            for project in projects
+        }
+        return {project["id"]: futures[project["id"]].result() for project in projects}
 
 
 def observation_flags(project, record, today):
@@ -219,22 +253,32 @@ def _escape_table_cell(value):
 
 
 def render_summary(projects, previous, observations, today, removed_ids=(), quiet_days=90):
+    catalog.require(isinstance(today, str), "today must be YYYY-MM-DD")
+    try:
+        today_date = date.fromisoformat(today)
+    except ValueError as error:
+        raise catalog.CatalogError("today must be YYYY-MM-DD") from error
+    catalog.require(today_date.isoformat() == today, "today must be YYYY-MM-DD")
+    catalog.require(isinstance(previous, dict), "previous must be an object")
+    catalog.require(isinstance(observations, dict), "observations must be an object")
+    catalog.require(type(quiet_days) is int and quiet_days >= 0, "quiet_days must be a non-negative integer")
     counts = {
-        status: sum(record["status"] == status for record in observations.values())
+        status: sum(isinstance(record, dict) and record.get("status") == status for record in observations.values())
         for status in ["reachable", "unavailable", "check-failed"]
     }
     ordered_projects = sorted(projects, key=lambda item: item["id"])
     flagged = []
     quiet = []
-    today_date = date.fromisoformat(today)
     for project in ordered_projects:
         pid = project["id"]
+        catalog.require(pid in observations and isinstance(observations[pid], dict), f"missing health observation for {pid}")
         record = observations[pid]
         reasons = observation_flags(project, record, today)
         if reasons:
             flagged.append((pid, record["status"], "; ".join(reasons)))
         commit_ts = record.get("last_default_branch_commit")
-        if commit_ts:
+        if commit_ts is not None:
+            catalog.health_timestamp(commit_ts, f"health.{pid}.last_default_branch_commit")
             commit_date = date.fromisoformat(commit_ts[:10])
             age_days = (today_date - commit_date).days
             if age_days > quiet_days:
@@ -300,22 +344,8 @@ def render_summary(projects, previous, observations, today, removed_ids=(), quie
     return "\n".join(lines) + "\n"
 
 
-def write_text_atomic(path, content):
-    # Replace only after a complete write; an interrupted write never truncates the target file.
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = None
-    try:
-        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as output:
-            temporary = Path(output.name)
-            output.write(content)
-        temporary.replace(path)
-    finally:
-        if temporary is not None:
-            temporary.unlink(missing_ok=True)
-
-
 def write_snapshot(path, observations):
-    write_text_atomic(path, json.dumps(observations, indent=2, sort_keys=True) + "\n")
+    catalog.write_text_atomic(path, json.dumps(observations, indent=2, sort_keys=True) + "\n")
 
 
 def main():
@@ -349,7 +379,7 @@ def main():
                 removed_ids=removed,
                 quiet_days=args.quiet_days,
             )
-            write_text_atomic(Path(args.summary_file), summary)
+            catalog.write_text_atomic(Path(args.summary_file), summary)
         counts = {status: sum(record["status"] == status for record in observations.values())
                   for status in ["reachable", "unavailable", "check-failed"]}
         print(f"Checked {len(observations)} repositories: {counts}")
