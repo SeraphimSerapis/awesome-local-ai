@@ -51,7 +51,7 @@ jobs:
           commit-message: "chore: refresh repository health observations"
           title: "Refresh weekly repository health observations"
           body-path: ${{ runner.temp }}/health-pr-summary.md
-      - name: Run catalog CI and merge a routine refresh
+      - name: Run catalog CI and verify health safety gate
         env:
           GH_TOKEN: ${{ github.token }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
@@ -68,11 +68,11 @@ jobs:
               --jq '[.[] | select(.user.login == "github-actions[bot]")] | .[0].number // empty')"
           fi
           if [[ -z "$pr_number" ]]; then
-            echo "No open health PR to verify or merge."
+            echo "No open health PR to verify."
             exit 0
           fi
           run_id="$(gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/checks.yml/dispatches" \
             -f ref=automation/catalog-health -F return_run_details=true --jq '.workflow_run_id')"
           [[ "$run_id" =~ ^[0-9]+$ ]] || { echo "Missing CI run ID; leaving PR for review."; exit 1; }
           gh run watch "$run_id" --exit-status --interval 5
-          HEALTH_CI_RUN_ID="$run_id" python scripts/merge_health.py
+          HEALTH_CI_RUN_ID="$run_id" python scripts/merge_health.py --verify-only
