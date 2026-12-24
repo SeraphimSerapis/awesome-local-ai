@@ -2,7 +2,7 @@
   "id": "deepseek-harness",
   "name": "DeepSeek Harness",
   "repository": "https://github.com/deepseek-ai/deepseek-harness",
-  "description": "Run a plugin-based agent harness with a web UI and configurable model-provider adapters.",
+  "description": "Run a plugin-based agent harness with a web UI and configurable model-provider adapters; developer preview with default-on telemetry (env-only opt-out).",
   "category": "harnesses",
   "use_cases": [
     "use-local-agents",

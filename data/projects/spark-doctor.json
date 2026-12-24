@@ -5,7 +5,7 @@
   "description": "Collect DGX Spark diagnostics and explain likely system, runtime, network, and recipe problems from local evidence.",
   "category": "monitoring",
   "use_cases": [
-    "diagnose-systems"
+    "monitor-systems"
   ],
   "platforms": [
     "linux"

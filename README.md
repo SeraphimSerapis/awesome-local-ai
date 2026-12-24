@@ -87,12 +87,9 @@ commit date, last push, archived or disabled flags, and redirects). See
   [sparkrun](#project-sparkrun),
   [vLLM Windows Build](#project-vllm-windows-build),
   [whichquant](#project-whichquant)
-- **Monitor my setup:**
+- **Monitor or troubleshoot my setup:**
+  [Spark Doctor](#project-spark-doctor),
   [SparkDash](#project-sparkdash)
-- **Troubleshoot my setup:**
-  [Spark Doctor](#project-spark-doctor)
-- **Validate or simulate inference configurations:**
-  [whichquant](#project-whichquant)
 - **Chat with a local model:**
   [DwarfStar / ds4](#project-dwarfstar),
   [EIE — Elyne Inference Engine](#project-eie),
@@ -125,7 +122,7 @@ commit date, last push, archived or disabled flags, and redirects). See
 - [Monitoring and diagnostics](#monitoring)
 - [Applications and model management](#applications)
 - [MCP servers](#mcp)
-- [Open categories](#open-categories): [Clustering and interconnects](#clustering), [Systems](#systems), [Agent skills and extensions](#skills)
+- [Open categories](#open-categories): [Agent skills and extensions](#skills)
 
 Mode: **Local** runs the main AI workload locally; **Client** connects to a separate local model server or hardware runtime. Platforms and hardware reflect physically tested targets; `Not recorded` means unverified, not universal support. Activity shows the latest observed default-branch commit date from [the health snapshot](data/health.json), last updated 2026-12-24, or a bold alert when unchecked or flagged. Expand the notes block under each category for compatibility, limitations, and human documentation-review dates.
 
@@ -205,7 +202,7 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
     - OpenAI-compatible (chat, completions, Responses with WebSocket), Anthropic Messages, and Ollama HTTP APIs; zero-config agent launchers (claude, pi, omp, opencode, codex, hermes, aider, fx, grok, zcode); macOS app with agent mode and MCP tools.
     - Release binaries also target Linux x64/arm64 (RTX 20 to 50, GH200, Jetson Thor, DGX Spark) and Windows x64 with NVIDIA CUDA 13; a separate iOS 26 app is linked upstream.
   - **Limitations:**
-    - macOS app and Apple Silicon builds require macOS 26.2 or newer; Linux and Windows builds require NVIDIA driver 580+ (Linux), CUDA 13, and cuDNN 9, and omit macOS-only LAN features on Windows. Confirm the selected model and modality against upstream docs.
+    - macOS app and Apple Silicon builds require macOS 26.2 or newer; upstream Linux, Windows, NVIDIA CUDA 13, and DGX Spark builds (requiring NVIDIA driver 580+ on Linux, CUDA 13, and cuDNN 9, and omitting macOS-only LAN features on Windows) remain unverified here, so linux, windows, nvidia-gpu, and dgx-spark tags are omitted. Confirm the selected model and modality against upstream docs.
     - The HTTP server binds 0.0.0.0:11234 (all network interfaces) by default; pass --host 127.0.0.1 for loopback-only binding or --api-key for non-localhost authentication. Optional LAN Sharing exposes inference over Bonjour; the macOS app self-updates from GitHub releases (upstream states no analytics or telemetry).
     - Companion macOS app agent mode includes built-in shell, file, browse, and web-search tools (with per-tool approval and an optional Linux VM sandbox), scheduled tasks, and an optional Telegram bridge.
     - MIT covers mlx-serve's own code; GitHub detects NOASSERTION due to an appended third-party notice referencing Apache-2.0 (LICENSE-APACHE-2.0), BSD-3-Clause, and MIT attributions in NOTICE. Optional runtime-downloaded third-party weights carry their own licenses, including non-commercial or restricted terms (for example YuE2 CC BY-NC 4.0, DINOv3, Stability AI Community License, BigScience Open RAIL-M, and vendor community licenses).
@@ -246,9 +243,10 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
   - **Compatibility:**
     - OpenAI Chat Completions, stateless OpenAI Responses, Anthropic Messages, a setup MCP server, and MCP client tools.
     - Desktop app and terminal CLI with documented guides for Claude Code, Codex CLI, OpenCode, oh-my-pi, pi.dev, Hermes Agent, and OpenClaw.
+    - Upstream install guides also cover Apple Silicon Macs (macOS 15+, DMG app and CLI), DGX Spark ARM64 Linux (CLI only), and Linux Intel Arc (CLI only).
   - **Limitations:**
     - Memory, VRAM, and SSD needs vary by model, from 4 to 6 GB VRAM hybrid starts for smaller packs to 64 to 136 GB RAM for larger ones.
-    - Prebuilt x86-64 engines require AVX2, FMA, and F16C; macOS 15, Intel Arc, DGX Spark (CLI only), and AMD have platform-specific limits.
+    - Prebuilt x86-64 engines require AVX2, FMA, and F16C; upstream-documented macOS 15+ Apple Silicon (no Intel Mac package), DGX Spark (CLI only), and Linux Intel Arc (CLI only) targets remain unverified here, so macos, apple-silicon, and dgx-spark tags are omitted, and macOS 15, Intel Arc, DGX Spark, and AMD have platform-specific limits.
     - No account or telemetry; sharing beyond loopback or via Cloudflare tunnel requires an API key, and bare server.py only warns if exposed without one.
     - The launch monitor checks the signed GitHub update feed daily (STRATA\_UPDATE\_CHECK=0 disables) and strata launch auto-updates shape engines unless STRATA\_NO\_AUTO\_UPDATE=1.
     - Model downloads come from Hugging Face or ModelScope with SHA-256 checks; Windows installer is unsigned, and third-party model weights keep their own licenses.
@@ -266,7 +264,7 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
     - Built-in tensorfold mcp server and coding-agent setup for Claude Code, Codex, Cursor, OpenCode, and Continue.
   - **Limitations:**
     - Model, checkpoint format, and hardware qualification vary by release; Linux NVIDIA archives require glibc 2.28+ and driver R580+ (CUDA 13.0).
-    - AMD ROCm/HIP and Windows builds are source-only using Zig 0.17.0; experimental DeepSeek Metal and Living Weights remain opt-in.
+    - AMD ROCm/HIP and Windows builds are upstream-documented source-only targets (Zig 0.17.0) and remain unverified here, so amd-gpu and windows tags are omitted; experimental DeepSeek Metal and Living Weights remain opt-in.
     - Persistent tensorfold start and Living Weights require a nonempty API key (TENSORFOLD\_API\_KEY or key file); manual serve allows unauthenticated loopback access.
     - Experimental Living Weights modifies checkpoint files; teach a copy and keep the original, and note Cortheon web research is off by default.
     - Apache-2.0 applies from 0.6.0 onward (MIT for pre-0.6.0 code); optional downloaded weights carry separate licenses, including non-commercial terms for Fish Audio Drama 3.
@@ -332,7 +330,7 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
 
 | Project | Summary | Mode | Platforms | Hardware | License | Activity |
 | --- | --- | --- | --- | --- | --- | --- |
-| <a id="project-deepseek-harness"></a>[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) | Run a plugin-based agent harness with a web UI and configurable model-provider adapters. | Client | Not recorded | Not recorded | [MIT](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/e018ed8b99eca2bef24dcd5299146e4e9ab002c4/LICENSE) | 2026-12-23; [JSON](data/projects/deepseek-harness.json) |
+| <a id="project-deepseek-harness"></a>[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) | Run a plugin-based agent harness with a web UI and configurable model-provider adapters; developer preview with default-on telemetry (env-only opt-out). | Client | Not recorded | Not recorded | [MIT](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/e018ed8b99eca2bef24dcd5299146e4e9ab002c4/LICENSE) | 2026-12-23; [JSON](data/projects/deepseek-harness.json) |
 | <a id="project-oh-my-pi"></a>[Oh My Pi](https://github.com/can1357/oh-my-pi) | Use a coding-agent harness with IDE-oriented tools and configurable local model providers. | Client | Linux, macOS, Windows | Not recorded | [MIT](https://raw.githubusercontent.com/can1357/oh-my-pi/b5d5c0788df0edc83b960a1765eae2158de9b53e/LICENSE) | 2026-12-24; [JSON](data/projects/oh-my-pi.json) |
 | <a id="project-pi"></a>[Pi](https://github.com/earendil-works/pi) | Use an extensible coding-agent harness with local model connections, skills, extensions, and automation interfaces. | Client | Linux, macOS, Windows | Not recorded | [MIT](https://raw.githubusercontent.com/earendil-works/pi/a6f957f279b5ae6285b0e72070719d962ba17c20/LICENSE) | 2026-12-23; [JSON](data/projects/pi.json) |
 
@@ -594,8 +592,6 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
 
 These categories do not have entries yet. [Suggest a project](CONTRIBUTING.md).
 
-- <a id="clustering"></a>**Clustering and interconnects**
-- <a id="systems"></a>**Systems**
 - <a id="skills"></a>**Agent skills and extensions**
 
 <!-- catalog:end -->

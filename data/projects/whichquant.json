@@ -5,8 +5,7 @@
   "description": "Check every GGUF quant in a Hugging Face repo against your GPU and RAM before downloading it, by reading only the file headers, and get the llama.cpp flags for each one.",
   "category": "deployment",
   "use_cases": [
-    "bootstrap-local-ai",
-    "validate-inference-configs"
+    "bootstrap-local-ai"
   ],
   "platforms": [
     "linux",
