@@ -2,7 +2,7 @@
 """Health observations must preserve evidence without inventing maintenance claims."""
 
 from copy import deepcopy
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 import io
 import json
 import os
@@ -10,6 +10,7 @@ from pathlib import Path
 import shutil
 import sys
 import tempfile
+import threading
 import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError, URLError
@@ -26,8 +27,9 @@ import health  # noqa: E402
 class HealthTests(unittest.TestCase):
     def setUp(self):
         self.repository = "https://github.com/example/project"
-        self.today = datetime.now(timezone.utc).date().isoformat()
-        self.yesterday = (datetime.now(timezone.utc).date() - timedelta(days=1)).isoformat()
+        today_date = datetime.now(timezone.utc).date()
+        self.today = today_date.isoformat()
+        self.yesterday = (today_date - timedelta(days=1)).isoformat()
         self.metadata = {"html_url": self.repository, "archived": False, "disabled": False,
                          "private": False, "pushed_at": "2026-01-01T12:00:00Z",
                          "default_branch": "main", "size": 42}
@@ -186,15 +188,24 @@ class HealthTests(unittest.TestCase):
         self.assertIn("last commit 2026-01-01", rendered)
 
     def test_snapshot_validator_rejects_bad_types_dates_and_states(self):
-        for field, value in [("status", []), ("checked_at", "20260101"), ("archived", 1),
-                             ("detail", " multiline\n"), ("last_successful_check", None),
-                             ("canonical_repository", "https://github.com/example/project.git"),
-                             ("checked_at", (datetime.now(timezone.utc).date() + timedelta(days=1)).isoformat())]:
-            with self.subTest(field=field):
-                record = dict(self.previous)
-                record[field] = value
-                with self.assertRaises(catalog.CatalogError):
-                    catalog.validate_health_record(record)
+        fake_now = datetime.combine(date.fromisoformat(self.today), datetime.min.time(), tzinfo=timezone.utc)
+        tomorrow = (date.fromisoformat(self.today) + timedelta(days=1)).isoformat()
+        with patch("catalog.datetime", wraps=datetime) as mocked_dt:
+            mocked_dt.now.return_value = fake_now
+            for field, value, pattern in [
+                ("status", [], "invalid health status"),
+                ("checked_at", "20260101", "YYYY-MM-DD"),
+                ("archived", 1, "boolean or null"),
+                ("detail", " multiline\n", "whitespace|control characters"),
+                ("last_successful_check", None, "successful observation"),
+                ("canonical_repository", "https://github.com/example/project.git", "canonical"),
+                ("checked_at", tomorrow, "not in the future"),
+            ]:
+                with self.subTest(field=field, value=value):
+                    record = dict(self.previous)
+                    record[field] = value
+                    with self.assertRaisesRegex(catalog.CatalogError, pattern):
+                        catalog.validate_health_record(record)
 
     def test_unknown_health_fields_and_non_objects_fail(self):
         for record in [[], dict(self.previous, maintained=True)]:
@@ -350,15 +361,18 @@ class HealthTests(unittest.TestCase):
             self.assertEqual(builder.return_value.open.call_args.kwargs["timeout"], 20)
 
         author_only = [{"commit": {"author": {"date": "2026-10-05T09:30:00Z"}, "committer": None}}]
-        with patch("health.build_opener") as builder:
+        unauth_env = {k: v for k, v in os.environ.items() if k not in {"GH_TOKEN", "GITHUB_TOKEN"}}
+        with patch.dict(os.environ, unauth_env, clear=True), patch("health.build_opener") as builder:
             builder.return_value.open.return_value = io.BytesIO(json.dumps(author_only).encode())
             self.assertEqual(health.github_branch_commit(self.repository, "main"), "2026-10-05T09:30:00Z")
+            request = builder.return_value.open.call_args.args[0]
+            self.assertNotIn("Authorization", request.headers)
 
-        with patch("health.build_opener") as builder:
+        with patch.dict(os.environ, unauth_env, clear=True), patch("health.build_opener") as builder:
             builder.return_value.open.return_value = io.BytesIO(b"[]")
             self.assertIsNone(health.github_branch_commit(self.repository, "main"))
 
-        with patch("health.build_opener") as builder:
+        with patch.dict(os.environ, unauth_env, clear=True), patch("health.build_opener") as builder:
             builder.return_value.open.return_value = io.BytesIO(b"{}")
             with self.assertRaisesRegex(catalog.CatalogError, "must be an array"):
                 health.github_branch_commit(self.repository, "main")
@@ -367,7 +381,7 @@ class HealthTests(unittest.TestCase):
             "https://api.github.com/repos/example/project/commits?sha=main&per_page=1", 409, "empty", {}, None
         )
         try:
-            with patch("health.build_opener") as builder:
+            with patch.dict(os.environ, unauth_env, clear=True), patch("health.build_opener") as builder:
                 builder.return_value.open.side_effect = empty_repo_error
                 self.assertIsNone(health.github_branch_commit(self.repository, "main"))
         finally:
@@ -507,6 +521,8 @@ class HealthTests(unittest.TestCase):
         self.assertIn("Removed from snapshot: 1 (`old-tool`)", summary)
         self.assertNotIn("### Flagged entries requiring manual review", summary)
         self.assertIn("### Quiet repositories (more than 90 days since last default-branch commit)", summary)
+        self.assertIn("does not fail the health safety gate", summary)
+        self.assertNotIn("automatic merging", summary)
         self.assertIn("| `quiet-tool` | 2026-07-10 | 139 |", summary)
         self.assertIn("`data/health.json`, `data/catalog.json`, and `README.md`", summary)
         self.assertNotIn("\u2014", summary)
@@ -601,6 +617,88 @@ class HealthTests(unittest.TestCase):
             self.assertIn("Newly observed: 1 (`example-project`)", body)
             self.assertIn("Removed from snapshot: 1 (`stale-removed`)", body)
             self.assertIn("`data/health.json`, `data/catalog.json`, and `README.md`", body)
+
+
+    def test_fuzz_regressions_timestamps_json_and_arg_validation(self):
+        # Zero-padded pre-1000 formatting and overflow -> CatalogError.
+        self.assertEqual(health.normalize_github_timestamp("0001-01-01T00:00:00Z", "ts"), "0001-01-01T00:00:00Z")
+        for bad_ts in ["0001-01-01T00:00:00+05:00", "9999-12-31T23:59:59.999999-01:00"]:
+            with self.subTest(bad_ts=bad_ts), self.assertRaises(catalog.CatalogError):
+                health.normalize_github_timestamp(bad_ts, "ts")
+
+        # Deeply nested JSON, invalid UTF-8 (BOM and non-BOM), and NaN/Infinity -> CatalogError.
+        unauth_env = {k: v for k, v in os.environ.items() if k not in {"GH_TOKEN", "GITHUB_TOKEN"}}
+        for label, payload in [
+            ("deep_dict", ('{"a":' * 150_000 + "1" + "}" * 150_000).encode("utf-8")),
+            ("bad_utf8_bom", b"\xff\xfe\x80\x81invalid-utf8"),
+            ("bad_utf8_nobom", b"\x80\x81invalid-utf8"),
+            ("nan", b'{"a": NaN, "b": Infinity, "c": -Infinity}'),
+        ]:
+            with self.subTest(label=label), patch.dict(os.environ, unauth_env, clear=True), \
+                    patch("health.build_opener") as builder:
+                builder.return_value.open.return_value = io.BytesIO(payload)
+                with self.assertRaises(catalog.CatalogError):
+                    health.github_api_with_headers("repos/example/project")
+
+        # Malformed previous in observe() and bad default_branch in github_branch_commit().
+        for prev in [{}, {"status": "reachable"}, 123]:
+            with self.subTest(prev=prev):
+                rec = health.observe(self.repository, prev, self.today, fetch=lambda _: self.metadata)
+                self.assertEqual(rec["status"], "reachable")
+        def raise_recursion(_repo):
+            raise RecursionError("too deep")
+
+        rec = health.observe(self.repository, self.previous, self.today, fetch=raise_recursion)
+        self.assertEqual(rec["status"], "check-failed")
+        self.assertEqual(rec["last_successful_check"], self.yesterday)
+        for bad_branch in [123, "", "   ", None]:
+            with self.subTest(bad_branch=bad_branch), self.assertRaises(catalog.CatalogError):
+                health.github_branch_commit(self.repository, bad_branch)
+
+        # render_summary input validation.
+        projects = [{"id": "example", "repository": self.repository}]
+        valid_obs = {"example": self.previous}
+        for label, args in [
+            ("bad_today", (projects, {}, valid_obs, "bad")),
+            ("missing_obs", (projects, {}, {}, self.today)),
+            ("bad_commit_ts", (projects, {}, {"example": dict(self.previous, last_default_branch_commit="bad")}, self.today)),
+            ("none_prev", (projects, None, valid_obs, self.today)),
+            ("bool_quiet", (projects, {}, valid_obs, self.today, (), True)),
+            ("str_quiet", (projects, {}, valid_obs, self.today, (), "90")),
+        ]:
+            with self.subTest(label=label), self.assertRaises(catalog.CatalogError):
+                health.render_summary(*args)
+
+        # write_snapshot uses LF line endings and creates parent dirs.
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "nested" / "health.json"
+            health.write_snapshot(out, valid_obs)
+            self.assertNotIn(b"\r\n", out.read_bytes())
+
+    def test_refresh_bounded_concurrency_preserves_order_and_runs_in_parallel(self):
+        projects = [
+            {"id": "zebra", "repository": "https://github.com/example/zebra"},
+            {"id": "alpha", "repository": "https://github.com/example/alpha"},
+            {"id": "middle", "repository": "https://github.com/example/middle"},
+        ]
+        barrier = threading.Barrier(3, timeout=5)
+
+        def concurrent_fetch(repository):
+            barrier.wait()
+            return dict(self.metadata, html_url=repository)
+
+        result = health.refresh(projects, {}, self.today, fetch=concurrent_fetch, max_workers=3)
+        self.assertEqual(list(result.keys()), ["zebra", "alpha", "middle"])
+        self.assertTrue(all(rec["status"] == "reachable" for rec in result.values()))
+
+        sequential = health.refresh(
+            projects, {}, self.today, fetch=lambda repo: dict(self.metadata, html_url=repo), max_workers=1
+        )
+        self.assertEqual(list(sequential.keys()), ["zebra", "alpha", "middle"])
+
+        for bad_workers in [0, -1, True, "2"]:
+            with self.subTest(bad_workers=bad_workers), self.assertRaises(catalog.CatalogError):
+                health.refresh(projects, {}, self.today, fetch=lambda repo: dict(self.metadata, html_url=repo), max_workers=bad_workers)
 
 
 if __name__ == "__main__":

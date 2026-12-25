@@ -2,7 +2,7 @@
   "id": "splash",
   "name": "Splash",
   "repository": "https://github.com/incoai/splash",
-  "description": "Serve supported models on Apple Silicon with speculative decoding, Metal kernels, and coding-agent integrations.",
+  "description": "Serve supported models on Apple Silicon with DFlash2 speculative decoding, Metal kernels, a desktop app, and coding-agent launchers.",
   "category": "inference",
   "use_cases": [
     "serve-models",
@@ -17,21 +17,36 @@
   ],
   "local_mode": "local",
   "compatibility": [
-    "OpenAI Chat Completions, Responses, and Completions; Anthropic Messages; documented Pi launch command."
+    "OpenAI Chat Completions, Responses, and Completions; Anthropic Messages; streaming, tool calling, JSON Schema, and base64 images or PDFs.",
+    "Built-in launchers for OpenCode, Claude Code, Codex, Hermes, and Pi; loads GGUF, MLX, AWQ, GPTQ, AutoRound, FP8, MXFP, NVFP4, and LoRA adapters."
   ],
   "limitations": [
-    "Requires Apple M3 or newer and macOS 26.4 or newer; memory requirements depend on model and quantization.",
-    "Model and draft downloads need network access on first use."
+    "Requires Apple M3 or newer and macOS 26.4 or newer; smaller GGUF models are documented for 16 GB and 24 GB Macs, while larger models need more memory.",
+    "Model and DFlash2 draft downloads need network access on first use unless serving local files via model-dir and draft-model.",
+    "The desktop app embeds Sparkle and prompts on second launch to check GitHub Releases once a day for updates; the server defaults to localhost without authentication.",
+    "Third-party notices cover MIT-licensed llama.cpp GGUF kernels, other permissive code, and CC BY 4.0 format constants; model weights keep their own licenses."
   ],
   "license": {
     "spdx": "Apache-2.0",
-    "url": "https://raw.githubusercontent.com/incoai/splash/8a2b42069923d483151372b615f6182c72c2b6cd/LICENSE"
+    "url": "https://raw.githubusercontent.com/incoai/splash/4250b8664936b2cfb21d556bea517c9dfe1961a8/LICENSE"
   },
   "sources": [
     {
-      "url": "https://raw.githubusercontent.com/incoai/splash/8a2b42069923d483151372b615f6182c72c2b6cd/README.md",
-      "note": "Upstream description, setup, and documented requirements."
+      "url": "https://raw.githubusercontent.com/incoai/splash/4250b8664936b2cfb21d556bea517c9dfe1961a8/README.md",
+      "note": "Upstream description, 1.9.1 setup, supported models, formats, APIs, and coding-agent launchers."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/incoai/splash/4250b8664936b2cfb21d556bea517c9dfe1961a8/docs/package.md",
+      "note": "Desktop app packaging and Sparkle self-updater prompt and feed details."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/incoai/splash/4250b8664936b2cfb21d556bea517c9dfe1961a8/docs/performance.md",
+      "note": "Documented GGUF memory testing on 16 GB M4 and 24 GB M6 Macs."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/incoai/splash/4250b8664936b2cfb21d556bea517c9dfe1961a8/THIRD_PARTY_NOTICES",
+      "note": "Third-party notices for llama.cpp kernels, oMLX, Sparkle, SwiftTerm, and FITQ format constants."
     }
   ],
-  "last_reviewed": "2026-10-10"
+  "last_reviewed": "2026-12-24"
 }

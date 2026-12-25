@@ -17,21 +17,33 @@
   ],
   "local_mode": "local",
   "compatibility": [
-    "MLX model serving; optional MCP support."
+    "MLX model serving with OpenAI- and Anthropic-compatible APIs; optional MCP support and external Splash engine for GGUF models."
   ],
   "limitations": [
-    "Requires Apple Silicon and macOS 15 or newer; source installs require Python 3.11-3.13.",
-    "Some model families require custom Metal kernels; use the packaged app or follow the full Xcode build requirements."
+    "Requires Apple Silicon and macOS 15.0 or newer; source installs require Python 3.11-3.13.",
+    "Some model families require custom Metal kernels; use the packaged DMG app or build with full Xcode and the Metal toolchain.",
+    "The macOS app includes built-in auto-update. Local usage history is stored on disk in SQLite with no telemetry sent and can be disabled.",
+    "Non-loopback binds require a main API key; keyless inference on network binds requires an explicit opt-in and exposes inference, MCP tools, and web search.",
+    "Multi-Mac distributed inference and Prefill Accelerator are experimental; the optional Linux CUDA prefill helper covers prefill only, not standalone serving.",
+    "Root NOTICE credits code adapted from FITQ (Apache-2.0) and decoders following the CC BY 4.0 FITQ spec; built-in oQ/oQe calibration text includes CC BY-SA 4.0 Wikipedia excerpts."
   ],
   "license": {
     "spdx": "Apache-2.0",
-    "url": "https://raw.githubusercontent.com/jundot/omlx/013bc3f3a48fa9a4b7dffbfeb6cdc7c1face1c5d/LICENSE"
+    "url": "https://raw.githubusercontent.com/jundot/omlx/dca25f1d6b5a893ea03c25af6f0dd971508b0a38/LICENSE"
   },
   "sources": [
     {
-      "url": "https://raw.githubusercontent.com/jundot/omlx/013bc3f3a48fa9a4b7dffbfeb6cdc7c1face1c5d/README.md",
-      "note": "Upstream description, setup, and documented requirements."
+      "url": "https://raw.githubusercontent.com/jundot/omlx/dca25f1d6b5a893ea03c25af6f0dd971508b0a38/README.md",
+      "note": "Upstream description, requirements, APIs, auto-update, API-key rules, experimental multi-Mac features, Splash engine, and Wikipedia calibration attribution."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/jundot/omlx/dca25f1d6b5a893ea03c25af6f0dd971508b0a38/NOTICE",
+      "note": "Attribution for FITQ-adapted code (Apache-2.0) and FITQ format specification (CC BY 4.0)."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/jundot/omlx/dca25f1d6b5a893ea03c25af6f0dd971508b0a38/docs/usage-analytics.md",
+      "note": "Documents local-only SQLite usage history with no telemetry sent and opt-out setting."
     }
   ],
-  "last_reviewed": "2026-10-10"
+  "last_reviewed": "2026-12-24"
 }

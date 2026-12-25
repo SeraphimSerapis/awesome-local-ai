@@ -3,15 +3,15 @@
 ## Project or change
 
 What does this help someone do with local AI? State whether it runs local model
-workloads directly (`local`) or integrates directly with local model servers,
-weights, or hardware (`local-client`, `mcp`, `skills`).
+workloads directly (`local`) or integrates with local model servers, weights, or
+hardware (`local-client`, `mcp`, `skills`).
 
 ## Evidence and limitations
 
 Link to commit-pinned upstream documentation supporting the description,
-platforms, hardware, compatibility, and license. List preview or experimental
-status, model or memory limits, telemetry, update checks, bundled-asset `NOTICE`
-licenses, host execution, or OS permissions.
+platforms, hardware, compatibility, and license. Note preview status, model or
+memory limits, telemetry, update checks, third-party weight licenses, host
+execution, and OS permissions.
 
 ## Affiliation
 
@@ -20,13 +20,12 @@ Self-submissions are welcome; disclose the connection here.
 
 ## Checklist
 
-- [ ] I read [CONTRIBUTING.md](../CONTRIBUTING.md).
-- [ ] Canonical public GitHub repository with working open-source code, direct local-AI execution or local-runtime integration, and runnable setup without mandatory cloud sign-in (Criteria 1 to 3).
-- [ ] Public commit history spans at least 14 days across multiple UTC days (Criterion 4).
-- [ ] Top-level OSI-approved `LICENSE` or `COPYING` file recorded as a valid SPDX identifier or expression (no `null` or non-OSI source-available licenses), with `license.url` pinned to a lowercase 40-hex `raw.githubusercontent.com` commit (Criterion 5).
-- [ ] `platforms` and `hardware` reflect physically tested targets, companion repos are consolidated unless independent, and any new taxonomy ID is shared by at least two qualifying entries (Criterion 6).
-- [ ] GitHub file `sources` use lowercase 40-hex commit-pinned `raw.githubusercontent.com` URLs without duplicating `license.url`, benchmarks sandbox or opt-in host execution, and `limitations` discloses telemetry, update checks, `NOTICE` terms, and restrictions (Criterion 7).
-- [ ] I recorded an actual UTC `last_reviewed` date after reading the cited sources.
-- [ ] I added a changelog fragment in `changelog.d/` and left `CHANGELOG.md` untouched (health-only refreshes skip this step).
-- [ ] I regenerated `README.md` and `data/catalog.json` (`python3 scripts/catalog.py render`) and ran `python3 scripts/catalog.py verify`, or explained why I could not.
-- [ ] I agree to the contributor licensing terms in [CONTRIBUTING.md](../CONTRIBUTING.md).
+- [ ] Read [CONTRIBUTING.md](../CONTRIBUTING.md#what-belongs-here) and confirmed Criteria 1 to 7.
+- [ ] Canonical public GitHub repository with working open-source code, direct local-AI workflow, runnable setup without mandatory cloud sign-in, and 14+ days of commit history across multiple UTC days (Criteria 1 to 4).
+- [ ] Top-level OSI-approved `LICENSE`, `LICENCE`, or `COPYING` file with valid SPDX ID or expression, clean weight provenance, and commit-pinned `license.url` (Criterion 5).
+- [ ] Physically tested `platforms` and `hardware` tags, consolidated companion repos, and shared taxonomy IDs (Criterion 6).
+- [ ] Commit-pinned `raw.githubusercontent.com` `sources` (without duplicating `license.url`), sandboxed or opt-in host execution for benchmarks, and honest `limitations` (Criterion 7).
+- [ ] Set `last_reviewed` to the actual UTC review date after reading the cited sources.
+- [ ] Added a `changelog.d/<slug>.json` fragment and left `CHANGELOG.md` untouched (skip for health-only refreshes).
+- [ ] Ran `python3 scripts/catalog.py render` and `python3 scripts/catalog.py verify`, or noted why not.
+- [ ] Agreed to the [contributor licensing terms](../CONTRIBUTING.md#contributor-licensing).

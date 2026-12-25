@@ -2,9 +2,10 @@
 """Unit tests for the read-only compliance, staleness, and PR triage auditor."""
 
 import base64
-from datetime import date
+from datetime import date, datetime, timezone
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -22,8 +23,14 @@ import catalog  # noqa: E402
 import health  # noqa: E402
 
 SHA_A = "a" * 40
-SHA_B = "b" * 40
 TODAY = date(2026, 11, 26)
+
+
+def clean_git_env():
+    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+    env["GIT_CONFIG_GLOBAL"] = os.devnull
+    env["GIT_CONFIG_NOSYSTEM"] = "1"
+    return env
 
 
 def make_taxonomy():
@@ -109,27 +116,22 @@ def make_health(repository, checked_at="2026-11-24", last_commit="2026-11-22T10:
     return record
 
 
-def make_workspace(root, projects, health_map=None, taxonomy=None, fragments=None):
+def make_workspace(root, projects, health_map=None, taxonomy=None):
     (root / "data/projects").mkdir(parents=True, exist_ok=True)
     (root / "changelog.d").mkdir(parents=True, exist_ok=True)
     (root / "data/taxonomy.json").write_text(
-        json.dumps(taxonomy or make_taxonomy(), indent=2) + "\n", encoding="utf-8"
+        json.dumps(taxonomy or make_taxonomy(), indent=2) + "\n", encoding="utf-8", newline="\n"
     )
     for project in projects:
         (root / "data/projects" / f'{project["id"]}.json').write_text(
-            json.dumps(project, indent=2) + "\n", encoding="utf-8"
+            json.dumps(project, indent=2) + "\n", encoding="utf-8", newline="\n"
         )
     if health_map is not None:
         (root / "data/health.json").write_text(
-            json.dumps(health_map, indent=2) + "\n", encoding="utf-8"
+            json.dumps(health_map, indent=2) + "\n", encoding="utf-8", newline="\n"
         )
-    if fragments:
-        for slug, payload in fragments.items():
-            (root / "changelog.d" / f"{slug}.json").write_text(
-                json.dumps(payload, indent=2) + "\n", encoding="utf-8"
-            )
-    (root / "CHANGELOG.md").write_text("# Weekly catalog changelog\n", encoding="utf-8")
-    (root / "README.md").write_text(f"# Fixture\n\n{catalog.START}\n\n{catalog.END}\n", encoding="utf-8")
+    (root / "CHANGELOG.md").write_text("# Weekly catalog changelog\n", encoding="utf-8", newline="\n")
+    (root / "README.md").write_text(f"# Fixture\n\n{catalog.START}\n\n{catalog.END}\n", encoding="utf-8", newline="\n")
 
 
 def b64_file(text):
@@ -148,13 +150,9 @@ class FakeGitHubClient:
         entry = self.repos.get(owner_repo)
         if entry is None:
             return None, 404
-        if "raise" in entry:
-            raise entry["raise"]
-        if "http_status" in entry:
-            return None, entry["http_status"]
         return entry["meta"], 200
 
-    def get_commits(self, owner_repo, branch, per_page=100):
+    def get_commits(self, owner_repo, branch, per_page=10):
         entry = self.repos[owner_repo]
         return entry.get("commits", []), entry.get("commits_headers", {})
 
@@ -169,13 +167,7 @@ class FakeGitHubClient:
         return self.repos[owner_repo].get("tree")
 
     def compare(self, owner_repo, base_sha, head_branch):
-        compares = self.repos[owner_repo].get("compares", {})
-        if base_sha not in compares:
-            return None, 404
-        val = compares[base_sha]
-        if isinstance(val, int):
-            return None, val
-        return val, 200
+        return self.repos[owner_repo]["compares"][base_sha], 200
 
     def get_contents(self, owner_repo, file_path, ref):
         return self.repos[owner_repo].get("contents", {}).get((ref, file_path))
@@ -458,23 +450,33 @@ class AuditTests(unittest.TestCase):
             self.assertNotIn("\u2014", md_out)
 
     def test_base_ref_pr_fragment_hygiene_warnings(self):
-        with tempfile.TemporaryDirectory() as directory:
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, clean_git_env(), clear=True):
             root = Path(directory)
+            git_base = [
+                "git",
+                "-c", "commit.gpgsign=false",
+                "-c", "core.hooksPath=/dev/null",
+                "-c", "core.autocrlf=false",
+                "-c", "user.email=test@example.com",
+                "-c", "user.name=Test",
+            ]
             p1 = make_project(pid="tool-one", owner="alice", repo="tool-one")
             make_workspace(root, [p1], health_map={"tool-one": make_health(p1["repository"])})
-            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
-            subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=root, check=True)
-            subprocess.run(["git", "config", "user.name", "Test"], cwd=root, check=True)
-            subprocess.run(["git", "add", "."], cwd=root, check=True)
-            subprocess.run(["git", "commit", "-q", "-m", "base"], cwd=root, check=True)
+            subprocess.run([*git_base, "init", "-q", "-b", "main"], cwd=root, check=True)
+            subprocess.run([*git_base, "add", "."], cwd=root, check=True)
+            subprocess.run([*git_base, "commit", "-q", "-m", "base"], cwd=root, check=True)
             base_sha = subprocess.run(
-                ["git", "rev-parse", "HEAD"], cwd=root, check=True, capture_output=True, text=True
+                [*git_base, "rev-parse", "HEAD"], cwd=root, check=True, capture_output=True, text=True
             ).stdout.strip()
             p2 = make_project(pid="tool-two", name="Tool Two", owner="bob", repo="tool-two")
-            (root / "data/projects/tool-two.json").write_text(json.dumps(p2), encoding="utf-8")
-            (root / "CHANGELOG.md").write_text("# Weekly catalog changelog\n\n## Week of 2026-11-23\n\n### Added\n\n- Manual edit.\n", encoding="utf-8")
-            subprocess.run(["git", "add", "."], cwd=root, check=True)
-            subprocess.run(["git", "commit", "-q", "-m", "add tool-two without fragment"], cwd=root, check=True)
+            (root / "data/projects/tool-two.json").write_text(json.dumps(p2), encoding="utf-8", newline="\n")
+            (root / "CHANGELOG.md").write_text(
+                "# Weekly catalog changelog\n\n## Week of 2026-11-23\n\n### Added\n\n- Manual edit.\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            subprocess.run([*git_base, "add", "."], cwd=root, check=True)
+            subprocess.run([*git_base, "commit", "-q", "-m", "add tool-two without fragment"], cwd=root, check=True)
             report = audit.run_audit(root=root, today=TODAY, base_ref=base_sha, offline=True)
             checks = {f["check"] for f in report["findings"]}
             self.assertIn("pr-changelog-fragment", checks)
@@ -501,12 +503,18 @@ class AuditTests(unittest.TestCase):
             self.assertEqual(report["summary"]["projects_checked"], 1)
 
     def test_cli_exit_codes_clean_strict_error_and_runtime(self):
+        fake_now = datetime(2026, 11, 26, 12, 0, tzinfo=timezone.utc)
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             p1 = make_project(pid="tool-one", owner="alice", repo="tool-one")
             make_workspace(root, [p1], health_map={})
             out = io.StringIO()
-            with patch.object(catalog, "ROOT", root), patch("sys.stdout", out), patch("sys.stderr", out):
+            with patch.object(catalog, "ROOT", root), \
+                    patch("audit.datetime", wraps=datetime) as audit_dt, \
+                    patch("catalog.datetime", wraps=datetime) as catalog_dt, \
+                    patch("sys.stdout", out), patch("sys.stderr", out):
+                audit_dt.now.return_value = fake_now
+                catalog_dt.now.return_value = fake_now
                 # Missing health -> WARN only -> 0 without --strict, 1 with --strict
                 self.assertEqual(audit.main(["--offline", "--format", "json"]), 0)
                 self.assertEqual(audit.main(["--offline", "--strict"]), 1)
@@ -524,11 +532,63 @@ class AuditTests(unittest.TestCase):
             out = io.StringIO()
             try:
                 with patch.object(catalog, "ROOT", root), \
+                        patch("audit.datetime", wraps=datetime) as audit_dt, \
+                        patch("catalog.datetime", wraps=datetime) as catalog_dt, \
                         patch.object(health, "github_api_with_headers", side_effect=err_403), \
                         patch("sys.stdout", out), patch("sys.stderr", out):
+                    audit_dt.now.return_value = fake_now
+                    catalog_dt.now.return_value = fake_now
                     self.assertEqual(audit.main([]), 2)
             finally:
                 err_403.close()
+
+    def test_fuzz_regressions_malformed_payloads_and_helpers(self):
+        self.assertIsNone(audit.parse_raw_canonical_url(123, "alice", "tool-one"))
+        self.assertEqual(audit.extract_spdx_ids(123), set())
+        self.assertEqual(audit.scan_disclosure_keywords("telemetry", []), [])
+        self.assertEqual(audit.scan_disclosure_keywords([123, "telemetry"], [None]), ["telemetry"])
+
+        project = make_project(pid="tool-one", owner="alice", repo="tool-one")
+        fixture = healthy_repo_fixture("alice", "tool-one")
+        fixture["meta"].update(
+            html_url=123,
+            license={"spdx_id": {"bad": 1}},
+            size="0",
+            pushed_at=None,
+            default_branch=123,
+            created_at="0001-01-01T00:00:00+05:00",
+        )
+        fixture["commits"] = 123
+        fixture["commits_headers"] = None
+        fixture["tree"] = {"tree": None}
+        fixture["compares"] = {SHA_A: {"ahead_by": True}}
+        findings, summary, _ = audit._audit_live_repo(
+            "tool-one", project["repository"], FakeGitHubClient({"alice/tool-one": fixture}), TODAY,
+            project=project, collect_companion=True,
+        )
+        self.assertIn("created-at", {f.check for f in findings})
+        self.assertIsNone(summary["github_license"])
+        self.assertIsNone(summary["max_ahead_by"])
+
+        # Bad commit timestamp and ahead_by=True with valid branch.
+        branch_fix = healthy_repo_fixture("alice", "tool-one")
+        branch_fix["commits"] = [{"commit": {"committer": {"date": "bad"}}}]
+        branch_fix["commits_headers"] = {"link": None}
+        branch_fix["compares"] = {SHA_A: {"ahead_by": True}}
+        findings, summary, _ = audit._audit_live_repo(
+            "tool-one", project["repository"], FakeGitHubClient({"alice/tool-one": branch_fix}), TODAY,
+            project=project,
+        )
+        self.assertIn("commit-history", {f.check for f in findings})
+        self.assertIsNone(summary["max_ahead_by"])
+
+        # Invalid UTF-8 CHANGELOG.md records changelog-file ERROR finding cleanly.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            make_workspace(root, [project], health_map={"tool-one": make_health(project["repository"])})
+            (root / "CHANGELOG.md").write_bytes(b"\xff\xfe\x80\x81invalid-utf8")
+            report = audit.run_audit(root=root, today=TODAY, offline=True)
+            self.assertIn(("ERROR", "catalog", "changelog-file"), {(f["severity"], f["scope"], f["check"]) for f in report["findings"]})
 
 
 if __name__ == "__main__":

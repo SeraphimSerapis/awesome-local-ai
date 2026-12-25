@@ -19,6 +19,44 @@ import catalog
 PINNED_SHA = "0123456789abcdef0123456789abcdef01234567"
 
 
+def clean_git_env(extra=None):
+    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+    env["GIT_CONFIG_GLOBAL"] = os.devnull
+    env["GIT_CONFIG_NOSYSTEM"] = "1"
+    if extra:
+        env.update(extra)
+    return env
+
+
+def git_run(root, *args, env=None):
+    return subprocess.run(
+        [
+            "git",
+            "-c", "commit.gpgsign=false",
+            "-c", "core.hooksPath=/dev/null",
+            "-c", "core.autocrlf=false",
+            *args,
+        ],
+        cwd=root,
+        check=True,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        env=clean_git_env(env),
+    ).stdout.strip()
+
+
+def git_commit(root, message, *, env=None):
+    git_run(root, "add", ".", env=env)
+    git_run(
+        root,
+        "-c", "user.name=Catalog Tests",
+        "-c", "user.email=catalog@example.invalid",
+        "commit", "-qm", message,
+        env=env,
+    )
+
+
 class CatalogTests(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
@@ -380,21 +418,17 @@ class CatalogTests(unittest.TestCase):
                 self.load()
 
     def test_invalid_and_future_dates_fail(self):
-        tomorrow_utc = (datetime.now(timezone.utc).date() + timedelta(days=1)).isoformat()
-        for reviewed in ["20260101", "2026-02-30", "2026-1-1", tomorrow_utc]:
-            with self.subTest(reviewed=reviewed):
-                self.project["last_reviewed"] = reviewed
-                self.save()
-                self.assert_invalid("last_reviewed")
         fake_utc = datetime(2026, 11, 18, 0, 30, tzinfo=timezone.utc)
         with patch("catalog.datetime") as mocked_dt:
             mocked_dt.now.return_value = fake_utc
+            for reviewed in ["20260101", "2026-02-30", "2026-1-1", "2026-11-19"]:
+                with self.subTest(reviewed=reviewed):
+                    self.project["last_reviewed"] = reviewed
+                    self.save()
+                    self.assert_invalid("last_reviewed")
             self.project["last_reviewed"] = "2026-11-18"
             self.save()
             self.load()
-            self.project["last_reviewed"] = "2026-11-19"
-            self.save()
-            self.assert_invalid("last_reviewed")
 
     def test_null_license_is_rejected(self):
         self.project["license"]["spdx"] = None
@@ -719,88 +753,72 @@ class CatalogTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("git"), "Git is needed for changed-record integration test")
     def test_changed_project_filter_with_real_git_commits(self):
-        def git(*args):
-            return subprocess.run(["git", *args], cwd=self.root, check=True,
-                                  capture_output=True, text=True).stdout.strip()
+        with patch.dict(os.environ, clean_git_env(), clear=True):
+            git_run(self.root, "init", "-q", "-b", "main")
+            git_commit(self.root, "fixture")
+            base = git_run(self.root, "rev-parse", "HEAD")
+            self.assertEqual(catalog.changed_projects(self.root, [self.project], base), [])
 
-        def commit(message):
-            git("add", ".")
-            git("-c", "user.name=Catalog Tests", "-c", "user.email=catalog@example.invalid",
-                "-c", "commit.gpgsign=false", "commit", "-qm", message)
+            git_run(self.root, "checkout", "-qb", "feature")
+            self.project["description"] = "Updated fixture."
+            self.save()
+            git_commit(self.root, "update feature")
 
-        git("init", "-q", "-b", "main")
-        commit("fixture")
-        base = git("rev-parse", "HEAD")
-        self.assertEqual(catalog.changed_projects(self.root, [self.project], base), [])
+            git_run(self.root, "checkout", "-q", "main")
+            unrelated = self.make_project(
+                project_id="main-only",
+                name="Main Only",
+                repository="https://github.com/example/main-only",
+            )
+            self.save(unrelated)
+            git_commit(self.root, "advance main")
+            advanced_main = git_run(self.root, "rev-parse", "HEAD")
 
-        git("checkout", "-qb", "feature")
-        self.project["description"] = "Updated fixture."
-        self.save()
-        commit("update feature")
+            git_run(self.root, "checkout", "-q", "feature")
+            self.assertEqual(catalog.changed_projects(self.root, [self.project, unrelated], advanced_main), [self.project])
 
-        git("checkout", "-q", "main")
-        unrelated = self.make_project(
-            project_id="main-only",
-            name="Main Only",
-            repository="https://github.com/example/main-only",
-        )
-        self.save(unrelated)
-        commit("advance main")
-        advanced_main = git("rev-parse", "HEAD")
-
-        git("checkout", "-q", "feature")
-        self.assertEqual(catalog.changed_projects(self.root, [self.project, unrelated], advanced_main), [self.project])
-
-        git("checkout", "-q", "--orphan", "disconnected")
-        orphan = self.make_project(
-            project_id="orphan-project",
-            name="Orphan Project",
-            repository="https://github.com/example/orphan",
-        )
-        self.save(orphan)
-        commit("orphan commit")
-        self.assertIn(orphan, catalog.changed_projects(self.root, [self.project, orphan], base))
+            git_run(self.root, "checkout", "-q", "--orphan", "disconnected")
+            orphan = self.make_project(
+                project_id="orphan-project",
+                name="Orphan Project",
+                repository="https://github.com/example/orphan",
+            )
+            self.save(orphan)
+            git_commit(self.root, "orphan commit")
+            self.assertIn(orphan, catalog.changed_projects(self.root, [self.project, orphan], base))
 
     @unittest.skipUnless(shutil.which("git"), "Git is needed for new taxonomy ID base-ref test")
     def test_new_taxonomy_ids_require_two_projects_under_base_ref(self):
-        def git(*args):
-            return subprocess.run(["git", *args], cwd=self.root, check=True,
-                                  capture_output=True, text=True).stdout.strip()
+        with patch.dict(os.environ, clean_git_env(), clear=True):
+            self.assertEqual(self.cli("render")[0], 0)
+            git_run(self.root, "init", "-q", "-b", "main")
+            git_commit(self.root, "base")
+            base = git_run(self.root, "rev-parse", "HEAD")
 
-        def commit(message):
-            git("add", ".")
-            git("-c", "user.name=Catalog Tests", "-c", "user.email=catalog@example.invalid",
-                "-c", "commit.gpgsign=false", "commit", "-qm", message)
+            # Add a new use_case referenced by only 1 project -> must fail --base-ref.
+            tax_path = self.root / "data/taxonomy.json"
+            taxonomy = catalog.read_json(tax_path)
+            taxonomy["use_cases"]["brand-new-task"] = "Run a brand new task"
+            tax_path.write_text(json.dumps(taxonomy, indent=2) + "\n", encoding="utf-8", newline="\n")
+            self.project["use_cases"] = ["serve-models", "brand-new-task"]
+            self.save()
+            self.assertEqual(self.cli("render")[0], 0)
 
-        self.assertEqual(self.cli("render")[0], 0)
-        git("init", "-q", "-b", "main")
-        commit("base")
-        base = git("rev-parse", "HEAD")
+            code, message = self.cli("validate", "--base-ref", base)
+            self.assertEqual(code, 1)
+            self.assertIn("brand-new-task", message)
+            self.assertIn("at least 2", message)
 
-        # Add a new use_case referenced by only 1 project -> must fail --base-ref.
-        tax_path = self.root / "data/taxonomy.json"
-        taxonomy = catalog.read_json(tax_path)
-        taxonomy["use_cases"]["brand-new-task"] = "Run a brand new task"
-        tax_path.write_text(json.dumps(taxonomy, indent=2) + "\n", encoding="utf-8")
-        self.project["use_cases"] = ["serve-models", "brand-new-task"]
-        self.save()
-        self.assertEqual(self.cli("render")[0], 0)
+            code, message = self.cli("check", "--base-ref", base)
+            self.assertEqual(code, 1)
+            self.assertIn("brand-new-task", message)
 
-        code, message = self.cli("validate", "--base-ref", base)
-        self.assertEqual(code, 1)
-        self.assertIn("brand-new-task", message)
-        self.assertIn("at least 2", message)
-
-        code, message = self.cli("check", "--base-ref", base)
-        self.assertEqual(code, 1)
-        self.assertIn("brand-new-task", message)
-
-        # Adding a second qualifying project sharing the new ID passes.
-        second = self.make_project(use_cases=["serve-models", "brand-new-task"])
-        self.save(second)
-        self.assertEqual(self.cli("render")[0], 0)
-        self.assertEqual(self.cli("validate", "--base-ref", base)[0], 0)
-        self.assertEqual(self.cli("check", "--base-ref", base)[0], 0)
+            # Adding a second qualifying project sharing the new ID passes.
+            second = self.make_project(use_cases=["serve-models", "brand-new-task"])
+            self.save(second)
+            self.assertEqual(self.cli("render")[0], 0)
+            self.assertEqual(self.cli("validate", "--base-ref", base)[0], 0)
+            self.assertEqual(self.cli("check", "--base-ref", base)[0], 0)
 
     def save_fragment(self, slug="example-project", section="Added", entry=None):
         directory = self.root / "changelog.d"
@@ -961,20 +979,25 @@ class CatalogTests(unittest.TestCase):
         for name, raw_json, expected in invalid_fragments:
             with self.subTest(case=name):
                 bad = self.root / "changelog.d/bad-fragment.json"
-                bad.write_text(raw_json, encoding="utf-8")
-                for subcommand in ["validate", "check"]:
-                    code, message = self.cli(subcommand)
-                    self.assertEqual(code, 1)
-                    self.assertRegex(message, expected)
+                bad.write_text(raw_json, encoding="utf-8", newline="\n")
+                with self.assertRaisesRegex(catalog.CatalogError, expected):
+                    catalog.load_changelog_fragments(self.root)
                 bad.unlink()
+
+        bad = self.root / "changelog.d/bad-fragment.json"
+        bad.write_text('{"section":"Fixed","entry":"Valid prose."}', encoding="utf-8", newline="\n")
+        for subcommand in ["validate", "check"]:
+            code, message = self.cli(subcommand)
+            self.assertEqual(code, 1)
+            self.assertRegex(message, "section must be one of")
+        bad.unlink()
 
         for bad_filename in ["MixedCase.json", "under_score.json", "note.md"]:
             with self.subTest(filename=bad_filename):
                 bad = self.root / "changelog.d" / bad_filename
-                bad.write_text('{"section":"Updated","entry":"Valid prose."}', encoding="utf-8")
-                code, message = self.cli("validate")
-                self.assertEqual(code, 1)
-                self.assertIn(bad_filename, message)
+                bad.write_text('{"section":"Updated","entry":"Valid prose."}', encoding="utf-8", newline="\n")
+                with self.assertRaisesRegex(catalog.CatalogError, re.escape(bad_filename)):
+                    catalog.load_changelog_fragments(self.root)
                 bad.unlink()
 
         duplicate = self.save_fragment("duplicate-prose", section="Updated",
@@ -986,33 +1009,128 @@ class CatalogTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("git"), "Git is needed for changed-fragment link extraction test")
     def test_links_extracts_all_and_changed_changelog_fragment_urls(self):
-        def git(*args):
-            return subprocess.run(["git", *args], cwd=self.root, check=True,
-                                  capture_output=True, text=True).stdout.strip()
+        with patch.dict(os.environ, clean_git_env(), clear=True):
+            old_url = "https://github.com/example/older-fragment"
+            new_url = "https://github.com/example/newer-fragment"
+            self.save_fragment("older", entry=f"[Older]({old_url}), earlier note.")
+            self.assertEqual(self.cli("render")[0], 0)
+            git_run(self.root, "init", "-q", "-b", "main")
+            git_commit(self.root, "base")
+            base = git_run(self.root, "rev-parse", "HEAD")
 
-        old_url = "https://github.com/example/older-fragment"
-        new_url = "https://github.com/example/newer-fragment"
-        self.save_fragment("older", entry=f"[Older]({old_url}), earlier note.")
-        self.assertEqual(self.cli("render")[0], 0)
-        git("init", "-q")
-        git("add", ".")
-        git("-c", "user.name=Catalog Tests", "-c", "user.email=catalog@example.invalid",
-            "-c", "commit.gpgsign=false", "commit", "-qm", "base")
-        base = git("rev-parse", "HEAD")
+            self.save_fragment("newer", entry=f"[Newer]({new_url}), new note.")
+            git_commit(self.root, "add fragment")
 
-        self.save_fragment("newer", entry=f"[Newer]({new_url}), new note.")
-        git("add", ".")
-        git("-c", "user.name=Catalog Tests", "-c", "user.email=catalog@example.invalid",
-            "-c", "commit.gpgsign=false", "commit", "-qm", "add fragment")
+            code, all_urls = self.cli("links")
+            self.assertEqual(code, 0)
+            self.assertIn(old_url, all_urls.splitlines())
+            self.assertIn(new_url, all_urls.splitlines())
 
-        code, all_urls = self.cli("links")
-        self.assertEqual(code, 0)
-        self.assertIn(old_url, all_urls.splitlines())
-        self.assertIn(new_url, all_urls.splitlines())
+            code, changed_urls = self.cli("links", "--base-ref", base)
+            self.assertEqual(code, 0)
+            self.assertEqual(changed_urls.splitlines(), [new_url])
 
-        code, changed_urls = self.cli("links", "--base-ref", base)
-        self.assertEqual(code, 0)
-        self.assertEqual(changed_urls.splitlines(), [new_url])
+    @unittest.skipUnless(shutil.which("git"), "Git is needed for links --markdown-dir tests")
+    def test_links_markdown_dir_scopes_docs_and_strips_readme_catalog_block(self):
+        with tempfile.TemporaryDirectory() as out_tmp, patch.dict(os.environ, clean_git_env(), clear=True):
+            out_base = Path(out_tmp)
+            self.assertEqual(self.cli("render")[0], 0)
+            (self.root / "CONTRIBUTING.md").write_text("# Contributing\n", encoding="utf-8", newline="\n")
+            (self.root / ".github").mkdir()
+            (self.root / ".github/pull_request_template.md").write_text("# PR\n", encoding="utf-8", newline="\n")
+            (self.root / "node_modules").mkdir()
+            (self.root / "node_modules/ignored.md").write_text("# Ignored\n", encoding="utf-8", newline="\n")
+            git_run(self.root, "init", "-q", "-b", "main")
+            git_commit(self.root, "base")
+            base = git_run(self.root, "rev-parse", "HEAD")
+
+            # No changed docs or records -> empty stdout and empty markdown dir.
+            out_empty = out_base / "out-empty"
+            code, output = self.cli("links", "--base-ref", base, "--markdown-dir", str(out_empty))
+            self.assertEqual(code, 0, msg=output)
+            self.assertEqual(output, "")
+            self.assertTrue(out_empty.is_dir())
+            self.assertEqual(list(out_empty.rglob("*.md")), [])
+
+            # README change strictly inside catalog block -> omitted from markdown dir.
+            readme_path = self.root / "README.md"
+            original_readme = readme_path.read_text(encoding="utf-8")
+            before, remainder = original_readme.split(catalog.START, 1)
+            _, after = remainder.split(catalog.END, 1)
+            catalog_only = before + catalog.START + "\n\nChanged catalog row.\n\n" + catalog.END + after
+            readme_path.write_text(catalog_only, encoding="utf-8", newline="\n")
+            git_commit(self.root, "catalog-only readme change")
+            out_catalog_only = out_base / "out-catalog-only"
+            code, output = self.cli("links", "--base-ref", base, "--markdown-dir", str(out_catalog_only))
+            self.assertEqual(code, 0, msg=output)
+            self.assertFalse((out_catalog_only / "README.md").exists())
+
+            # Changed CONTRIBUTING.md, .github template, and ignored node_modules doc.
+            (self.root / "CONTRIBUTING.md").write_text("# Contributing updated\n", encoding="utf-8", newline="\n")
+            (self.root / ".github/pull_request_template.md").write_text("# PR updated\n", encoding="utf-8", newline="\n")
+            (self.root / "node_modules/ignored.md").write_text("# Ignored updated\n", encoding="utf-8", newline="\n")
+            git_commit(self.root, "update docs")
+            out_docs = out_base / "out-docs"
+            code, output = self.cli("links", "--base-ref", base, "--markdown-dir", str(out_docs))
+            self.assertEqual(code, 0, msg=output)
+            self.assertEqual(
+                sorted(p.relative_to(out_docs).as_posix() for p in out_docs.rglob("*.md")),
+                [".github/pull_request_template.md", "CONTRIBUTING.md"],
+            )
+
+            # Manual README change -> written with catalog block stripped.
+            readme_path.write_text(catalog_only.replace("Manual footer.", "Manual footer updated."), encoding="utf-8", newline="\n")
+            git_commit(self.root, "manual readme edit")
+            out_manual = out_base / "out-manual"
+            code, output = self.cli("links", "--base-ref", base, "--markdown-dir", str(out_manual))
+            self.assertEqual(code, 0, msg=output)
+            copied_readme = (out_manual / "README.md").read_text(encoding="utf-8")
+            self.assertIn("Manual footer updated.", copied_readme)
+            self.assertNotIn("Changed catalog row.", copied_readme)
+            self.assertIn(f"{catalog.START}\n{catalog.END}", copied_readme)
+
+            # New README absent in base ref -> written stripped.
+            git_run(self.root, "checkout", "-q", "--orphan", "no-readme-base")
+            git_run(self.root, "rm", "-rq", "--cached", ".")
+            (self.root / "CONTRIBUTING.md").write_text("# Init\n", encoding="utf-8", newline="\n")
+            git_run(self.root, "add", "CONTRIBUTING.md")
+            git_run(
+                self.root,
+                "-c", "user.name=Catalog Tests",
+                "-c", "user.email=catalog@example.invalid",
+                "commit", "-qm", "orphan base",
+            )
+            orphan_base = git_run(self.root, "rev-parse", "HEAD")
+            git_run(self.root, "checkout", "-qf", "main")
+            out_new_readme = out_base / "out-new-readme"
+            code, output = self.cli("links", "--base-ref", orphan_base, "--markdown-dir", str(out_new_readme))
+            self.assertEqual(code, 0, msg=output)
+            self.assertTrue((out_new_readme / "README.md").is_file())
+            self.assertNotIn("Changed catalog row.", (out_new_readme / "README.md").read_text(encoding="utf-8"))
+
+            # Standalone mode (no --base-ref) exports all non-excluded Markdown files with stripped README.
+            out_all = out_base / "out-all"
+            code, output = self.cli("links", "--markdown-dir", str(out_all))
+            self.assertEqual(code, 0, msg=output)
+            self.assertEqual(
+                sorted(p.relative_to(out_all).as_posix() for p in out_all.rglob("*.md")),
+                [".github/pull_request_template.md", "CONTRIBUTING.md", "README.md"],
+            )
+
+            # Reject path traversal outside repository root and target dirs empty or inside repo root.
+            with patch("catalog.changed_paths", return_value={"../escape.md"}):
+                with self.assertRaisesRegex(catalog.CatalogError, "unsafe Markdown path"):
+                    catalog.export_markdown_dir(self.root, out_base / "out-bad", base)
+            for bad_dir, expected in [
+                ("", "must not be empty"),
+                ("   ", "must not be empty"),
+                (self.root, "must be outside the repository root"),
+                (self.root / "nested", "must be outside the repository root"),
+            ]:
+                with self.subTest(bad_dir=bad_dir):
+                    with self.assertRaisesRegex(catalog.CatalogError, expected):
+                        catalog.export_markdown_dir(self.root, bad_dir, base)
+            self.assertIn("Changed catalog row.", readme_path.read_text(encoding="utf-8"))
 
     def test_changelog_compilation_merges_sorts_and_deletes_fragments(self):
         changelog_path = self.root / "CHANGELOG.md"
@@ -1080,51 +1198,56 @@ class CatalogTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("git"), "Git is needed for commit-date changelog test")
     def test_changelog_by_commit_date_and_dry_run(self):
-        def git(*args, commit_date=None):
-            env = dict(os.environ)
-            if commit_date is not None:
-                env["GIT_AUTHOR_DATE"] = commit_date
-                env["GIT_COMMITTER_DATE"] = commit_date
-            return subprocess.run(["git", *args], cwd=self.root, check=True,
-                                  capture_output=True, text=True, env=env).stdout.strip()
+        with patch.dict(os.environ, clean_git_env(), clear=True):
+            changelog_path = self.root / "CHANGELOG.md"
+            initial = "# Weekly catalog changelog\n\n## Week of 2026-11-09\n\n### Added\n\n- Existing item.\n"
+            changelog_path.write_text(initial, encoding="utf-8", newline="\n")
+            self.assertEqual(self.cli("render")[0], 0)
+            git_run(self.root, "init", "-q", "-b", "main")
+            git_commit(
+                self.root,
+                "base",
+                env={"GIT_AUTHOR_DATE": "2026-11-10T12:00:00Z", "GIT_COMMITTER_DATE": "2026-11-10T12:00:00Z"},
+            )
 
-        changelog_path = self.root / "CHANGELOG.md"
-        initial = "# Weekly catalog changelog\n\n## Week of 2026-11-09\n\n### Added\n\n- Existing item.\n"
-        changelog_path.write_text(initial, encoding="utf-8")
-        self.assertEqual(self.cli("render")[0], 0)
-        git("init", "-q", "-b", "main")
-        git("add", ".")
-        git("-c", "user.name=Catalog Tests", "-c", "user.email=catalog@example.invalid",
-            "-c", "commit.gpgsign=false", "commit", "-qm", "base", commit_date="2026-11-10T12:00:00Z")
+            f1 = self.save_fragment("nov-20", section="Added", entry="[First](https://github.com/example/first), Nov 20 entry.")
+            git_run(self.root, "add", "changelog.d/nov-20.json")
+            git_run(
+                self.root,
+                "-c", "user.name=Catalog Tests",
+                "-c", "user.email=catalog@example.invalid",
+                "commit", "-qm", "add nov-20",
+                env={"GIT_AUTHOR_DATE": "2026-11-20T15:00:00Z", "GIT_COMMITTER_DATE": "2026-11-20T15:00:00Z"},
+            )
 
-        f1 = self.save_fragment("nov-20", section="Added", entry="[First](https://github.com/example/first), Nov 20 entry.")
-        git("add", "changelog.d/nov-20.json")
-        git("-c", "user.name=Catalog Tests", "-c", "user.email=catalog@example.invalid",
-            "-c", "commit.gpgsign=false", "commit", "-qm", "add nov-20", commit_date="2026-11-20T15:00:00Z")
+            f2 = self.save_fragment("nov-25", section="Updated", entry="[Second](https://github.com/example/second), Nov 25 update.")
+            git_run(self.root, "add", "changelog.d/nov-25.json")
+            git_run(
+                self.root,
+                "-c", "user.name=Catalog Tests",
+                "-c", "user.email=catalog@example.invalid",
+                "commit", "-qm", "add nov-25",
+                env={"GIT_AUTHOR_DATE": "2026-11-25T08:00:00Z", "GIT_COMMITTER_DATE": "2026-11-25T08:00:00Z"},
+            )
 
-        f2 = self.save_fragment("nov-25", section="Updated", entry="[Second](https://github.com/example/second), Nov 25 update.")
-        git("add", "changelog.d/nov-25.json")
-        git("-c", "user.name=Catalog Tests", "-c", "user.email=catalog@example.invalid",
-            "-c", "commit.gpgsign=false", "commit", "-qm", "add nov-25", commit_date="2026-11-25T08:00:00Z")
+            # Dry run previews both weeks without editing CHANGELOG.md or deleting fragments.
+            code, output = self.cli("changelog", "--by-commit-date", "--dry-run")
+            self.assertEqual(code, 0, msg=output)
+            self.assertIn("2026-11-16", output)
+            self.assertIn("2026-11-23", output)
+            self.assertIn("+++ CHANGELOG.md", output)
+            self.assertTrue(f1.exists() and f2.exists())
+            self.assertEqual(changelog_path.read_text(encoding="utf-8"), initial)
 
-        # Dry run previews both weeks without editing CHANGELOG.md or deleting fragments.
-        code, output = self.cli("changelog", "--by-commit-date", "--dry-run")
-        self.assertEqual(code, 0, msg=output)
-        self.assertIn("2026-11-16", output)
-        self.assertIn("2026-11-23", output)
-        self.assertIn("+++ CHANGELOG.md", output)
-        self.assertTrue(f1.exists() and f2.exists())
-        self.assertEqual(changelog_path.read_text(encoding="utf-8"), initial)
-
-        # Actual run buckets Nov 20 -> Week of 2026-11-16 and Nov 25 -> Week of 2026-11-23.
-        code, output = self.cli("changelog", "--by-commit-date")
-        self.assertEqual(code, 0, msg=output)
-        self.assertFalse(f1.exists() or f2.exists())
-        compiled = changelog_path.read_text(encoding="utf-8")
-        self.assertLess(compiled.index("## Week of 2026-11-23"), compiled.index("## Week of 2026-11-16"))
-        self.assertLess(compiled.index("## Week of 2026-11-16"), compiled.index("## Week of 2026-11-09"))
-        self.assertIn("## Week of 2026-11-23\n\n### Updated\n\n- [Second]", compiled)
-        self.assertIn("## Week of 2026-11-16\n\n### Added\n\n- [First]", compiled)
+            # Actual run buckets Nov 20 -> Week of 2026-11-16 and Nov 25 -> Week of 2026-11-23.
+            code, output = self.cli("changelog", "--by-commit-date")
+            self.assertEqual(code, 0, msg=output)
+            self.assertFalse(f1.exists() or f2.exists())
+            compiled = changelog_path.read_text(encoding="utf-8")
+            self.assertLess(compiled.index("## Week of 2026-11-23"), compiled.index("## Week of 2026-11-16"))
+            self.assertLess(compiled.index("## Week of 2026-11-16"), compiled.index("## Week of 2026-11-09"))
+            self.assertIn("## Week of 2026-11-23\n\n### Updated\n\n- [Second]", compiled)
+            self.assertIn("## Week of 2026-11-16\n\n### Added\n\n- [First]", compiled)
 
     def test_status_dashboard_reports_all_sections(self):
         self.project["last_reviewed"] = "2026-09-01"
@@ -1181,8 +1304,10 @@ class CatalogTests(unittest.TestCase):
         self.assertIn("use_cases.evaluate-tool-calling (quiet-tool)", formatted)
         self.assertIn("example: example-project, quiet-tool", formatted)
 
-        code, cli_output = self.cli("status", "--stale-review-days", "60", "--inactive-days", "90")
-        self.assertEqual(code, 0)
+        with patch("catalog.datetime", wraps=datetime) as mocked_dt:
+            mocked_dt.now.return_value = datetime(2026, 11, 26, 12, 0, tzinfo=timezone.utc)
+            code, cli_output = self.cli("status", "--stale-review-days", "60", "--inactive-days", "90")
+        self.assertEqual(code, 0, msg=cli_output)
         self.assertIn("Catalog status", cli_output)
 
     def test_remove_command_prunes_health_writes_fragment_renders_and_reports_low_tags(self):
@@ -1347,6 +1472,79 @@ class CatalogTests(unittest.TestCase):
         for _, name, _ in submissions:
             self.assertIn(f"- [{name}](https://github.com/example/", compiled)
         self.assertEqual(list((self.root / "changelog.d").iterdir()), [self.root / "changelog.d/.gitkeep"])
+
+
+    def test_fuzz_regressions_nested_json_utf8_surrogates_and_atomic_remove(self):
+        # Deeply nested JSON -> CatalogError (not RecursionError).
+        deep_path = self.root / "deep.json"
+        deep_path.write_text('{"a":' * 150_000 + "1" + "}" * 150_000, encoding="utf-8")
+        with self.assertRaises(catalog.CatalogError):
+            catalog.read_json(deep_path)
+
+        # Lone Unicode surrogates rejected by text().
+        with self.assertRaisesRegex(catalog.CatalogError, "surrogates"):
+            catalog.text("Bad\ud800Name", "name")
+
+        # Invalid UTF-8 in README.md, CHANGELOG.md, data/catalog.json -> CatalogError.
+        self.assertEqual(self.cli("render")[0], 0)
+        bad_bytes = b"\xff\xfe\x80\x81invalid-utf8"
+        taxonomy, projects = self.load()
+        (self.root / "README.md").write_bytes(bad_bytes)
+        with self.assertRaises(catalog.CatalogError):
+            catalog.render_readme(self.root, taxonomy, projects)
+        (self.root / "CHANGELOG.md").write_bytes(bad_bytes)
+        with self.assertRaises(catalog.CatalogError):
+            catalog.validate_changelog_file(self.root)
+        with self.assertRaises(catalog.CatalogError):
+            catalog.update_changelog(self.root, week="2026-11-16", fragments=[])
+        (self.root / "README.md").write_text(self.readme, encoding="utf-8", newline="\n")
+        (self.root / "CHANGELOG.md").write_text("# Changelog\n", encoding="utf-8", newline="\n")
+        self.assertEqual(self.cli("render")[0], 0)
+        (self.root / catalog.CATALOG_INDEX).write_bytes(bad_bytes)
+        with self.assertRaises(catalog.CatalogError):
+            catalog.run_check(self.root)
+
+        # validate_new_taxonomy_ids tolerates malformed base_taxonomy and wraps deep JSON / bad UTF-8.
+        sha = "a" * 40
+        for payload in [json.dumps({"categories": None}), json.dumps({"categories": 123}), "[]"]:
+            def fake_run(cmd, *_a, _payload=payload, **_kw):
+                if "merge-base" in cmd:
+                    return subprocess.CompletedProcess(cmd, 0, stdout=sha + "\n", stderr="")
+                return subprocess.CompletedProcess(cmd, 0, stdout=_payload, stderr="")
+
+            with patch("catalog.subprocess.run", side_effect=fake_run):
+                with self.assertRaises(catalog.CatalogError):
+                    catalog.validate_new_taxonomy_ids(self.root, taxonomy, projects, sha)
+
+        def fake_deep(cmd, *_a, **_kw):
+            if "merge-base" in cmd:
+                return subprocess.CompletedProcess(cmd, 0, stdout=sha + "\n", stderr="")
+            return subprocess.CompletedProcess(cmd, 0, stdout='{"a":' * 150_000 + "1" + "}" * 150_000, stderr="")
+
+        with patch("catalog.subprocess.run", side_effect=fake_deep):
+            with self.assertRaises(catalog.CatalogError):
+                catalog.validate_new_taxonomy_ids(self.root, taxonomy, projects, sha)
+
+        def fake_bad_utf8(cmd, *_a, **_kw):
+            if "merge-base" in cmd:
+                return subprocess.CompletedProcess(cmd, 0, stdout=sha + "\n", stderr="")
+            raise UnicodeDecodeError("utf-8", bad_bytes, 0, 1, "invalid start byte")
+
+        with patch("catalog.subprocess.run", side_effect=fake_bad_utf8):
+            with self.assertRaises(catalog.CatalogError):
+                catalog.validate_new_taxonomy_ids(self.root, taxonomy, projects, sha)
+
+        # remove_projects type checks and no partial unlink on corrupt README.md.
+        second = self.make_project(project_id="beta", name="Beta", repository="https://github.com/example/beta")
+        beta_path = self.save(second)
+        with self.assertRaises(catalog.CatalogError):
+            catalog.remove_projects(self.root, [123], "reason.", "rm-beta")
+        with self.assertRaises(catalog.CatalogError):
+            catalog.remove_projects(self.root, ["beta"], "reason.", 123)
+        (self.root / "README.md").write_bytes(bad_bytes)
+        with self.assertRaises(catalog.CatalogError):
+            catalog.remove_projects(self.root, ["beta"], "cleanup.", "rm-beta")
+        self.assertTrue(beta_path.exists())
 
 
 if __name__ == "__main__":

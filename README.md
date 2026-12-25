@@ -26,16 +26,15 @@ Try asking your agent:
 > their documentation, and explain what is documented versus untested.
 > Recommend a setup without installing anything.
 
-Each entry links to structured metadata and evidence. Compatibility is based on
-upstream documentation, not a runtime certification. Hardware tags are a starting
-point; read each project's requirements for model, memory, OS, and driver limits.
-Local-capable does not automatically mean offline, private, or safe to run.
+Each entry links to structured metadata and upstream evidence. Hardware tags are
+a starting point, not a compatibility certification; check each project's
+requirements for model, memory, OS, and driver limits. Local-capable does not
+mean offline, private, or safe to run.
 
-Documentation-review dates reflect a human reading the cited sources. Repository
-checks report GitHub metadata separately: reachability, default-branch commit
-date, last observed push, archived/disabled flags, and repository redirects.
-Recent pushes do not prove maintenance or quality, and inactivity does not prove
-abandonment. See [maintenance](docs/maintenance.md).
+`last_reviewed` marks when a human read the cited sources. GitHub metadata
+checks live separately in `data/health.json` (reachability, default-branch
+commit date, last push, archived or disabled flags, and redirects). See
+[maintenance](docs/maintenance.md).
 
 <!-- catalog:start -->
 
@@ -89,12 +88,9 @@ abandonment. See [maintenance](docs/maintenance.md).
   [sparkrun](#project-sparkrun),
   [vLLM Windows Build](#project-vllm-windows-build),
   [whichquant](#project-whichquant)
-- **Monitor my setup:**
+- **Monitor or troubleshoot my setup:**
+  [Spark Doctor](#project-spark-doctor),
   [SparkDash](#project-sparkdash)
-- **Troubleshoot my setup:**
-  [Spark Doctor](#project-spark-doctor)
-- **Validate or simulate inference configurations:**
-  [whichquant](#project-whichquant)
 - **Chat with a local model:**
   [DwarfStar / ds4](#project-dwarfstar),
   [EIE — Elyne Inference Engine](#project-eie),
@@ -106,7 +102,8 @@ abandonment. See [maintenance](docs/maintenance.md).
   [RAI](#project-rai),
   [Splash](#project-splash),
   [Strata](#project-strata),
-  [ThreadShelf](#project-threadshelf)
+  [ThreadShelf](#project-threadshelf),
+  [UniqueChat](#project-uniquechat)
 - **Add skills, extensions, or MCP tools:**
   [AudioSmith](#project-audiosmith),
   [ClickHouse Loom](#project-clickhouse-loom),
@@ -126,9 +123,9 @@ abandonment. See [maintenance](docs/maintenance.md).
 - [Monitoring and diagnostics](#monitoring)
 - [Applications and model management](#applications)
 - [MCP servers](#mcp)
-- [Open categories](#open-categories): [Clustering and interconnects](#clustering), [Systems](#systems), [Agent skills and extensions](#skills)
+- [Open categories](#open-categories): [Agent skills and extensions](#skills)
 
-Mode: **Local** runs the main AI workload locally; **Client** connects to a separate local model server or hardware runtime. Platforms and hardware reflect physically tested targets; `Not recorded` means unverified, not universal support. Activity shows the latest observed default-branch commit date from [the health snapshot](data/health.json), last updated 2026-12-07, or a bold alert when unchecked or flagged. Expand the notes block under each category for compatibility, limitations, and human documentation-review dates.
+Mode: **Local** runs the main AI workload locally; **Client** connects to a separate local model server or hardware runtime. Platforms and hardware reflect physically tested targets; `Not recorded` means unverified, not universal support. Activity shows the latest observed default-branch commit date from [the health snapshot](data/health.json), last updated 2026-12-24, or a bold alert when unchecked or flagged. Expand the notes block under each category for compatibility, limitations, and human documentation-review dates.
 
 <a id="inference"></a>
 
@@ -136,23 +133,23 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
 
 | Project | Summary | Mode | Platforms | Hardware | License | Activity |
 | --- | --- | --- | --- | --- | --- | --- |
-| <a id="project-ax-engine-sglang"></a>[AX Engine SGLang](https://github.com/defai-digital/ax-engine-sglang) | Add model-specific speculative decoding and recurrent-state replay to a local SGLang server on compatible NVIDIA GPUs. | Local | Linux | NVIDIA GPU | [Apache-2.0](https://raw.githubusercontent.com/defai-digital/ax-engine-sglang/16bc3411c3932c6b273f9ec220913659056cd0cd/LICENSE) | **Not checked yet**; [JSON](data/projects/ax-engine-sglang.json) |
-| <a id="project-decisiongator"></a>[DecisionGator](https://github.com/CarlFreeAiEngineer/DecisionGator) | Offline library with a small built-in model that answers yes/no questions about English text, or picks one option from a list, with a probability. | Local | Linux, macOS, Windows | Apple Silicon, CPU | [Apache-2.0](https://raw.githubusercontent.com/CarlFreeAiEngineer/DecisionGator/a4f83ab673f4883937db03e054ae7b8ee9f34a29/LICENSE) | **Not checked yet**; [JSON](data/projects/decisiongator.json) |
-| <a id="project-dwarfstar"></a>[DwarfStar / ds4](https://github.com/antirez/ds4) | Run a focused native inference engine and coding agent for selected large models on consumer hardware. | Local | macOS, Linux | Apple Silicon, NVIDIA GPU, AMD GPU, DGX Spark / GB10 | [MIT](https://raw.githubusercontent.com/antirez/ds4/fc80bd695da76ee14bcb86820bf900a5cdfda806/LICENSE) | 2026-12-07; [JSON](data/projects/dwarfstar.json) |
-| <a id="project-eie"></a>[EIE — Elyne Inference Engine](https://github.com/ELYNE-CORP/EIE) | C++ GGUF inference server for local chat, embeddings and optional multi-model execution, with experimental MoE expert-weight streaming. | Local | Windows, macOS | CPU, NVIDIA GPU, AMD GPU, Apple Silicon | [Apache-2.0](https://raw.githubusercontent.com/ELYNE-CORP/EIE/b21d3fe067a1c676a24311b29e7a0476e55f9ce3/LICENSE) | **Not checked yet**; [JSON](data/projects/eie.json) |
-| <a id="project-kapitsa"></a>[Kapitsa](https://github.com/nace-ai/kapitsa) | Serve Qwen, Nemotron, Flint and Clover models on Apple Silicon with a native C++ engine on Metal kernels and the Neural Engine, without an MLX or llama.cpp runtime. | Local | macOS | Apple Silicon | [Apache-2.0](https://raw.githubusercontent.com/nace-ai/kapitsa/95a0a552fab5c359dd91b716e9936918d436d713/LICENSE) | 2026-12-07; [JSON](data/projects/kapitsa.json) |
-| <a id="project-mlx-serve"></a>[mlx-serve](https://github.com/ddalcu/mlx-serve) | Serve MLX and GGUF models on Apple Silicon through a native server with a companion model-management and chat app. | Local | macOS | Apple Silicon | [MIT](https://raw.githubusercontent.com/ddalcu/mlx-serve/1b00c65a3cdf4a60a6e64709e150b75d4ecd8b02/LICENSE) | 2026-12-07; [JSON](data/projects/mlx-serve.json) |
-| <a id="project-omlx"></a>[oMLX](https://github.com/jundot/omlx) | Serve local MLX models with continuous batching, tiered memory/SSD caching, and menu-bar management. | Local | macOS | Apple Silicon | [Apache-2.0](https://raw.githubusercontent.com/jundot/omlx/013bc3f3a48fa9a4b7dffbfeb6cdc7c1face1c5d/LICENSE) | 2026-12-07; [JSON](data/projects/omlx.json) |
+| <a id="project-ax-engine-sglang"></a>[AX Engine SGLang](https://github.com/defai-digital/ax-engine-sglang) | Add model-specific speculative decoding and recurrent-state replay to a local SGLang server on compatible NVIDIA GPUs. | Local | Linux | NVIDIA GPU | [Apache-2.0](https://raw.githubusercontent.com/defai-digital/ax-engine-sglang/16bc3411c3932c6b273f9ec220913659056cd0cd/LICENSE) | 2026-12-23; [JSON](data/projects/ax-engine-sglang.json) |
+| <a id="project-decisiongator"></a>[DecisionGator](https://github.com/CarlFreeAiEngineer/DecisionGator) | Offline library with a small built-in model that answers yes/no questions about English text, or picks one option from a list, with a probability. | Local | Linux, macOS, Windows | Apple Silicon, CPU | [Apache-2.0](https://raw.githubusercontent.com/CarlFreeAiEngineer/DecisionGator/0dccf8d713443cfe0011b8d7850df24f2f5749c1/LICENSE) | **Not checked yet**; [JSON](data/projects/decisiongator.json) |
+| <a id="project-dwarfstar"></a>[DwarfStar / ds4](https://github.com/antirez/ds4) | Run a focused native inference engine and coding agent for selected large models on consumer hardware. | Local | macOS, Linux | Apple Silicon, NVIDIA GPU, AMD GPU, DGX Spark / GB10 | [MIT](https://raw.githubusercontent.com/antirez/ds4/dd23541a2df726dae82fbba1cbb4fb233a6e5f02/LICENSE) | 2026-12-19; [JSON](data/projects/dwarfstar.json) |
+| <a id="project-eie"></a>[EIE — Elyne Inference Engine](https://github.com/ELYNE-CORP/EIE) | C++ GGUF inference server for local chat, embeddings and optional multi-model execution, with experimental MoE expert-weight streaming. | Local | Windows, macOS | CPU, NVIDIA GPU, AMD GPU, Apple Silicon | [Apache-2.0](https://raw.githubusercontent.com/ELYNE-CORP/EIE/b21d3fe067a1c676a24311b29e7a0476e55f9ce3/LICENSE) | 2026-12-09; [JSON](data/projects/eie.json) |
+| <a id="project-kapitsa"></a>[Kapitsa](https://github.com/nace-ai/kapitsa) | Serve Qwen, Nemotron, Flint and Clover models on Apple Silicon with a native C++ engine on Metal kernels and the Neural Engine, without an MLX or llama.cpp runtime. | Local | macOS | Apple Silicon | [Apache-2.0](https://raw.githubusercontent.com/nace-ai/kapitsa/95a0a552fab5c359dd91b716e9936918d436d713/LICENSE) | 2026-12-22; [JSON](data/projects/kapitsa.json) |
+| <a id="project-mlx-serve"></a>[mlx-serve](https://github.com/ddalcu/mlx-serve) | Serve MLX and GGUF models natively on Apple Silicon, with Linux and Windows NVIDIA builds, OpenAI/Anthropic/Ollama APIs, and a macOS companion app. | Local | macOS | Apple Silicon | [MIT](https://raw.githubusercontent.com/ddalcu/mlx-serve/1d8579e80c36ed4a754e5cbc5e407d058500bfb8/LICENSE) | 2026-12-24; [JSON](data/projects/mlx-serve.json) |
+| <a id="project-omlx"></a>[oMLX](https://github.com/jundot/omlx) | Serve local MLX models with continuous batching, tiered memory/SSD caching, and menu-bar management. | Local | macOS | Apple Silicon | [Apache-2.0](https://raw.githubusercontent.com/jundot/omlx/dca25f1d6b5a893ea03c25af6f0dd971508b0a38/LICENSE) | 2026-12-23; [JSON](data/projects/omlx.json) |
 | <a id="project-rai"></a>[RAI](https://github.com/Classevelabs/rai) | Run 4-bit language models on the CPU with a Rust engine, a local chat page and HTTP API, and one-step installers for Windows, macOS and Linux. | Local | Linux, macOS, Windows | CPU, Apple Silicon | [Apache-2.0](https://raw.githubusercontent.com/Classevelabs/rai/02b0b95c5e2225e6ea72d5fb3289ce368cb9b7d1/LICENSE) | 2026-11-17; [JSON](data/projects/rai.json) |
-| <a id="project-splash"></a>[Splash](https://github.com/incoai/splash) | Serve supported models on Apple Silicon with speculative decoding, Metal kernels, and coding-agent integrations. | Local | macOS | Apple Silicon | [Apache-2.0](https://raw.githubusercontent.com/incoai/splash/8a2b42069923d483151372b615f6182c72c2b6cd/LICENSE) | 2026-12-07; [JSON](data/projects/splash.json) |
-| <a id="project-strata"></a>[Strata](https://github.com/Niko1221/Strata) | Run supported Qwen models on Windows or Linux PCs with NVIDIA or AMD GPUs, with a local UI and model APIs. | Local | Windows, Linux | NVIDIA GPU, AMD GPU | [MIT](https://raw.githubusercontent.com/Niko1221/Strata/61b3fb5dd3f1e8ec09cf7e4e05208bc6d3c46406/LICENSE) | 2026-12-07; [JSON](data/projects/strata.json) |
-| <a id="project-tandemllm"></a>[TandemEngine (TandemLLM)](https://github.com/TandemLLM/TandemEngine) | Serve supported LLMs on a single DGX Spark with speculative decoding, conversation caches, and an OpenAI-compatible API. | Local | Linux | DGX Spark / GB10 | [AGPL-3.0-only](https://raw.githubusercontent.com/TandemLLM/TandemEngine/da76b01a499d8014d57bf16721d5354dc6d67350/LICENSE) | 2026-12-05; [JSON](data/projects/tandemllm.json) |
-| <a id="project-tensorfold"></a>[TensorFold](https://github.com/ashhart/TensorFold) | Serve supported language models with a native inference engine using Metal or CUDA kernels. | Local | macOS, Linux | Apple Silicon, NVIDIA GPU, DGX Spark / GB10 | [Apache-2.0](https://raw.githubusercontent.com/ashhart/TensorFold/bec00ae6961a43a9ab73c4fa9338c167b3f82851/LICENSE) | 2026-12-07; [JSON](data/projects/tensorfold.json) |
+| <a id="project-splash"></a>[Splash](https://github.com/incoai/splash) | Serve supported models on Apple Silicon with DFlash2 speculative decoding, Metal kernels, a desktop app, and coding-agent launchers. | Local | macOS | Apple Silicon | [Apache-2.0](https://raw.githubusercontent.com/incoai/splash/4250b8664936b2cfb21d556bea517c9dfe1961a8/LICENSE) | 2026-12-21; [JSON](data/projects/splash.json) |
+| <a id="project-strata"></a>[Strata](https://github.com/Niko1221/Strata) | Run supported open-weight models locally with a desktop app, terminal CLI, and OpenAI- or Anthropic-compatible APIs. | Local | Windows, Linux | NVIDIA GPU, AMD GPU | [MIT](https://raw.githubusercontent.com/Niko1221/Strata/b931c30634583e5db46bb8ef95433b13d588c249/LICENSE) | 2026-12-23; [JSON](data/projects/strata.json) |
+| <a id="project-tandemllm"></a>[TandemEngine (TandemLLM)](https://github.com/TandemLLM/TandemEngine) | Serve supported LLMs on a single DGX Spark with speculative decoding, conversation caches, and an OpenAI-compatible API. | Local | Linux | DGX Spark / GB10 | [AGPL-3.0-only](https://raw.githubusercontent.com/TandemLLM/TandemEngine/da76b01a499d8014d57bf16721d5354dc6d67350/LICENSE) | 2026-12-22; [JSON](data/projects/tandemllm.json) |
+| <a id="project-tensorfold"></a>[TensorFold](https://github.com/ashhart/TensorFold) | Serve supported language models from a native Zig binary using Metal, CUDA, or HIP kernels, with an API and MCP tools. | Local | macOS, Linux | Apple Silicon, NVIDIA GPU, DGX Spark / GB10 | [Apache-2.0](https://raw.githubusercontent.com/ashhart/TensorFold/2b97c0eda16c4bbe7e5750edc8f232e949356582/LICENSE) | 2026-12-24; [JSON](data/projects/tensorfold.json) |
 
 <details>
 <summary>Compatibility, limitations, and review notes</summary>
 
-- **AX Engine SGLang**, reviewed 2026-12-11; repository not checked yet; [record](data/projects/ax-engine-sglang.json)
+- **AX Engine SGLang**, reviewed 2026-12-11; default-branch commit 2026-12-23, push 2026-12-24; [record](data/projects/ax-engine-sglang.json)
   - **Compatibility:**
     - Pins sglang==1.0.0 for standard launches and uses its OpenAI-compatible HTTP API. When enabled, the tree worker is generated at startup from the installed SGLang package.
     - Documented routes include Qwen3.5-9B with DFlash v1, Qwen3.8-27B with DFlash2, Qwen4-35B-A3B with DFlash2, and Qwen3.8-Flash-Next with SGLang MTP and an AX QSA pending-ring fix. Tree verification applies only to eligible greedy requests.
@@ -166,26 +163,31 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
     - Adaptive tree sizing (AX\_BTREE\_NODES\_BY\_BATCH=adaptive), static chain width by batch size (AX\_CHAIN\_WIDTH\_BY\_BATCH), and adaptive chain width (AX\_POLICY\_MODE=adaptive) are experimental opt-ins.
     - The package NOTICE attributes code to DForkTree v0.1.0 and SGLang under Apache-2.0 and to Flash Linear Attention under MIT.
 
-- **DecisionGator**, reviewed 2026-12-14; repository not checked yet; [record](data/projects/decisiongator.json)
+- **DecisionGator**, reviewed 2026-12-25; repository not checked yet; [record](data/projects/decisiongator.json)
   - **Compatibility:**
-    - Exposes is\_yes(text, question) and choose(text, question, options) with interfaces for Python, Java, TypeScript/JavaScript, C#, C, Rust and Go, plus a WebAssembly build for desktop browsers.
+    - Exposes is\_yes(text, question) and choose(text, question, options) as packages for Python, Java, TypeScript/JavaScript (Node.js) and C#, and as a C library with a header. Rust and Go are covered by examples that call that C library (C ABI and cgo), not by packages of their own. A WebAssembly build runs in desktop browsers.
     - Runs a DeBERTa-v3-large model (435M parameters, mixed 4-bit and 8-bit weights, about 578 MB) on the CPU inside the application process, with no network, API key or telemetry.
   - **Limitations:**
-    - English text only. Reported accuracy is 90.6% (435 of 480) on held-out synthetic, machine-written yes/no tests; there is no human-reviewed benchmark.
-    - Tested targets are Apple silicon macOS (experimental build), Windows 11 x64 and one Linux x64 glibc machine. Desktop browsers are tested in Chromium, Firefox and WebKit. Other systems are untested.
-    - No tagged GitHub release and not yet on PyPI or npm. Prebuilt bundles are fetched from DecisionGator.com with a script in the repository, or built from source with Rust.
-    - The model is about 578 MB and a running process holds about 1.5 GB. Quantized arithmetic can give a different answer on a borderline case on different processors.
-    - The 0.4.0 weights derive from an MIT-licensed DeBERTa-v3-large checkpoint; dependency and training-data notices are in the repository's notices folder.
+    - Total input is capped at 256 tokens, counting content, question, criteria and special tokens together. Longer input returns an explicit error; it is not truncated.
+    - All three native bundles (macOS arm64, Windows x64, Linux x64) are marked 'experimental native prototype' in their manifests.
+    - OS and runtime floors: macOS 13.3+ (the Python wheel targets macOS 14+), Linux with glibc 2.34+, and Windows x64 with the Microsoft Visual C++ 2015-2022 x64 Redistributable. Tested on macOS 26.6.2 (Apple silicon), Windows 11 x64 and one Linux x64 machine with glibc 2.44; other systems are untested.
+    - Browser tests ran in Chromium, Firefox and Playwright's WebKit build, not in the installed Safari application. Mobile browsers are untested.
+    - The 0.4.0 and 0.4.1 weights derive from MoritzLaurer/deberta-v3-large-zeroshot-v2.0, the variant without '-c'. Its model card declares MIT but warns that its training data includes datasets with non-commercial licenses, and recommends the '-c' variant for strict commercial or legal requirements.
+    - notices/README.md says the inventory of bundled ONNX Runtime and Rust crate notices is not a completed release audit.
+    - English text only. Accuracy was 90.6% (435 of 480) on held-out synthetic, machine-written yes/no tests. On public human-labeled samples of 500 each it was 95.8% on SMS spam, 91.2% on movie reviews and 79.4% on offensive tweets; some of the spam and review data was in the base model's training.
+    - A GitHub release (v0.4.1) carries the three Python wheels. It is not on PyPI, npm or Maven Central. Other bundles are fetched from DecisionGator.com with a script in the repository, or built from source with Rust.
+    - A running process holds about 1.5 GB. Quantized arithmetic can give a different answer on a borderline case on different processors.
 
-- **DwarfStar / ds4**, reviewed 2026-10-10; last commit 2026-12-07; [record](data/projects/dwarfstar.json)
+- **DwarfStar / ds4**, reviewed 2026-12-24; last commit 2026-12-19; [record](data/projects/dwarfstar.json)
   - **Compatibility:**
-    - Metal, CUDA, and ROCm backends; native coding agent and HTTP server.
-    - OpenAI-style Chat Completions, Responses, and Completions; Anthropic-style Messages.
+    - Metal, CUDA, and ROCm backends (including DGX Spark, multi-GPU CUDA, and Strix Halo); native coding agent and HTTP server.
+    - OpenAI-style Chat Completions, Responses, and Completions; Anthropic-style Messages; vision input on supported models and backends (V4.1 Flash vision is Metal-only).
   - **Limitations:**
-    - Beta-quality software with fast-changing model support; uses project-produced GGUF files, not arbitrary GGUF models.
-    - Metal primarily targets Macs with 96 GB or more; smaller machines and larger models may need SSD streaming.
+    - Beta-quality, fast-changing software with no tagged releases or GitHub releases (source build via Makefile on standard C/Metal/CUDA/ROCm toolchains); uses project-produced GGUF files, not arbitrary GGUF models, and model support is opportunistic.
+    - Metal targets Macs with 64 GB (Qwen3.8 Flash Next) and 96 GB or more (DeepSeek and GLM); smaller machines and very large models need SSD streaming, and Engram/n-gram tables stay on fast local SSD. DeepSeek V4.1 Flash vision requires Metal, and V4.1 pipeline execution is not implemented.
+    - ds4-server binds 127.0.0.1:8000 by default with no built-in authentication or TLS; --host 0.0.0.0 and --cors are opt-in and do not add access control. Native agent chat logs (~/.ds4/chatlogs/), disk KV caches, and traces can hold private content on disk.
 
-- **EIE — Elyne Inference Engine**, reviewed 2026-12-09; repository not checked yet; [record](data/projects/eie.json)
+- **EIE — Elyne Inference Engine**, reviewed 2026-12-09; default-branch commit 2026-12-09, push 2026-12-11; [record](data/projects/eie.json)
   - **Compatibility:**
     - GGUF models through documented llama.cpp runtime forks.
     - HTTP chat and embedding endpoints implement a subset of the OpenAI API format.
@@ -201,7 +203,7 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
     - Updated source enforces a non-empty auth\_token, but older published bundles do not enforce it; setting the token alone does not secure those binaries. Rebuild from the updated source to obtain token enforcement.
     - Android, Hexagon and Adreno have no IDs in this catalog taxonomy and are recorded in compatibility instead. Historical mobile HTP/OpenCL/CPU measurements and Apple Silicon operation are maintainer-reported, not independently replicated; the separate Z Flip6 CPU receipt does not validate all mobile backends. HTP v68 has reported q6\_K repacking and stalled-queue failures, not successful qualification.
 
-- **Kapitsa**, reviewed 2026-11-08; last commit 2026-12-07; [record](data/projects/kapitsa.json)
+- **Kapitsa**, reviewed 2026-11-08; last commit 2026-12-22; [record](data/projects/kapitsa.json)
   - **Compatibility:**
     - OpenAI- and Anthropic-compatible HTTP APIs (/v1/chat/completions, /v1/messages, /v1/responses) and a chat page.
     - Starts opencode, Claude Code, Codex or pi on a local model with one command.
@@ -212,15 +214,25 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
     - Runs the models in its catalog and imported Qwen or Flint GGUFs; Flint, Clover, the text-only Nemotrons and the 35B's 16gb build read text only.
     - Checks GitHub once a day for a new release and can update itself; KAPITSA\_NO\_AUTO\_UPDATE=1 or kapitsa update --auto off turns this off.
 
-- **mlx-serve**, reviewed 2026-10-10; last commit 2026-12-07; [record](data/projects/mlx-serve.json)
-  - **Compatibility:** OpenAI- and Anthropic-compatible HTTP APIs; companion app with agent mode and MCP tools.
-  - **Limitations:** Requires macOS 26.2 or newer; confirm the selected model and modality against upstream documentation.
-
-- **oMLX**, reviewed 2026-10-10; last commit 2026-12-07; [record](data/projects/omlx.json)
-  - **Compatibility:** MLX model serving; optional MCP support.
+- **mlx-serve**, reviewed 2026-12-24; last commit 2026-12-24; [record](data/projects/mlx-serve.json)
+  - **Compatibility:**
+    - OpenAI-compatible (chat, completions, Responses with WebSocket), Anthropic Messages, and Ollama HTTP APIs; zero-config agent launchers (claude, pi, omp, opencode, codex, hermes, aider, fx, grok, zcode); macOS app with agent mode and MCP tools.
+    - Release binaries also target Linux x64/arm64 (RTX 20 to 50, GH200, Jetson Thor, DGX Spark) and Windows x64 with NVIDIA CUDA 13; a separate iOS 26 app is linked upstream.
   - **Limitations:**
-    - Requires Apple Silicon and macOS 15 or newer; source installs require Python 3.11-3.13.
-    - Some model families require custom Metal kernels; use the packaged app or follow the full Xcode build requirements.
+    - macOS app and Apple Silicon builds require macOS 26.2 or newer; upstream Linux, Windows, NVIDIA CUDA 13, and DGX Spark builds (requiring NVIDIA driver 580+ on Linux, CUDA 13, and cuDNN 9, and omitting macOS-only LAN features on Windows) remain unverified here, so linux, windows, nvidia-gpu, and dgx-spark tags are omitted. Confirm the selected model and modality against upstream docs.
+    - The HTTP server binds 0.0.0.0:11234 (all network interfaces) by default; pass --host 127.0.0.1 for loopback-only binding or --api-key for non-localhost authentication. Optional LAN Sharing exposes inference over Bonjour; the macOS app self-updates from GitHub releases (upstream states no analytics or telemetry).
+    - Companion macOS app agent mode includes built-in shell, file, browse, and web-search tools (with per-tool approval and an optional Linux VM sandbox), scheduled tasks, and an optional Telegram bridge.
+    - MIT covers mlx-serve's own code; GitHub detects NOASSERTION due to an appended third-party notice referencing Apache-2.0 (LICENSE-APACHE-2.0), BSD-3-Clause, and MIT attributions in NOTICE. Optional runtime-downloaded third-party weights carry their own licenses, including non-commercial or restricted terms (for example YuE2 CC BY-NC 4.0, DINOv3, Stability AI Community License, BigScience Open RAIL-M, and vendor community licenses).
+
+- **oMLX**, reviewed 2026-12-24; last commit 2026-12-23; [record](data/projects/omlx.json)
+  - **Compatibility:** MLX model serving with OpenAI- and Anthropic-compatible APIs; optional MCP support and external Splash engine for GGUF models.
+  - **Limitations:**
+    - Requires Apple Silicon and macOS 15.0 or newer; source installs require Python 3.11-3.13.
+    - Some model families require custom Metal kernels; use the packaged DMG app or build with full Xcode and the Metal toolchain.
+    - The macOS app includes built-in auto-update. Local usage history is stored on disk in SQLite with no telemetry sent and can be disabled.
+    - Non-loopback binds require a main API key; keyless inference on network binds requires an explicit opt-in and exposes inference, MCP tools, and web search.
+    - Multi-Mac distributed inference and Prefill Accelerator are experimental; the optional Linux CUDA prefill helper covers prefill only, not standalone serving.
+    - Root NOTICE credits code adapted from FITQ (Apache-2.0) and decoders following the CC BY 4.0 FITQ spec; built-in oQ/oQe calibration text includes CC BY-SA 4.0 Wikipedia excerpts.
 
 - **RAI**, reviewed 2026-11-18; last commit 2026-11-17; [record](data/projects/rai.json)
   - **Compatibility:**
@@ -234,30 +246,45 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
     - Needs Windows 10 or 11, macOS 10.12 or later on Intel or 11 or later on Apple Silicon, or x86-64 Linux with glibc 2.28 or later; ARM Linux builds from source.
     - rai-get-model downloads models from Hugging Face; the rai program itself makes no network connections.
 
-- **Splash**, reviewed 2026-10-10; last commit 2026-12-07; [record](data/projects/splash.json)
-  - **Compatibility:** OpenAI Chat Completions, Responses, and Completions; Anthropic Messages; documented Pi launch command.
+- **Splash**, reviewed 2026-12-24; default-branch commit 2026-12-21, push 2026-12-23; [record](data/projects/splash.json)
+  - **Compatibility:**
+    - OpenAI Chat Completions, Responses, and Completions; Anthropic Messages; streaming, tool calling, JSON Schema, and base64 images or PDFs.
+    - Built-in launchers for OpenCode, Claude Code, Codex, Hermes, and Pi; loads GGUF, MLX, AWQ, GPTQ, AutoRound, FP8, MXFP, NVFP4, and LoRA adapters.
   - **Limitations:**
-    - Requires Apple M3 or newer and macOS 26.4 or newer; memory requirements depend on model and quantization.
-    - Model and draft downloads need network access on first use.
+    - Requires Apple M3 or newer and macOS 26.4 or newer; smaller GGUF models are documented for 16 GB and 24 GB Macs, while larger models need more memory.
+    - Model and DFlash2 draft downloads need network access on first use unless serving local files via model-dir and draft-model.
+    - The desktop app embeds Sparkle and prompts on second launch to check GitHub Releases once a day for updates; the server defaults to localhost without authentication.
+    - Third-party notices cover MIT-licensed llama.cpp GGUF kernels, other permissive code, and CC BY 4.0 format constants; model weights keep their own licenses.
 
-- **Strata**, reviewed 2026-10-10; last commit 2026-12-07; [record](data/projects/strata.json)
-  - **Compatibility:** OpenAI-compatible API, Anthropic Messages, OpenAI Responses, and a setup MCP server.
+- **Strata**, reviewed 2026-12-24; last commit 2026-12-23; [record](data/projects/strata.json)
+  - **Compatibility:**
+    - OpenAI Chat Completions, stateless OpenAI Responses, Anthropic Messages, a setup MCP server, and MCP client tools.
+    - Desktop app and terminal CLI with documented guides for Claude Code, Codex CLI, OpenCode, oh-my-pi, pi.dev, Hermes Agent, and OpenClaw.
+    - Upstream install guides also cover Apple Silicon Macs (macOS 15+, DMG app and CLI), DGX Spark ARM64 Linux (CLI only), and Linux Intel Arc (CLI only).
   - **Limitations:**
-    - The standard setup requires a supported GPU with at least 12 GB VRAM, at least 32 GB RAM, and about 80 GB free disk.
-    - Model support is specific; experimental hardware paths and AMD vision support have additional limits.
+    - Memory, VRAM, and SSD needs vary by model, from 4 to 6 GB VRAM hybrid starts for smaller packs to 64 to 136 GB RAM for larger ones.
+    - Prebuilt x86-64 engines require AVX2, FMA, and F16C; upstream-documented macOS 15+ Apple Silicon (no Intel Mac package), DGX Spark (CLI only), and Linux Intel Arc (CLI only) targets remain unverified here, so macos, apple-silicon, and dgx-spark tags are omitted, and macOS 15, Intel Arc, DGX Spark, and AMD have platform-specific limits.
+    - No account or telemetry; sharing beyond loopback or via Cloudflare tunnel requires an API key, and bare server.py only warns if exposed without one.
+    - The launch monitor checks the signed GitHub update feed daily (STRATA\_UPDATE\_CHECK=0 disables) and strata launch auto-updates shape engines unless STRATA\_NO\_AUTO\_UPDATE=1.
+    - Model downloads come from Hugging Face or ModelScope with SHA-256 checks; Windows installer is unsigned, and third-party model weights keep their own licenses.
 
-- **TandemEngine (TandemLLM)**, reviewed 2026-11-24; last commit 2026-12-05; [record](data/projects/tandemllm.json)
+- **TandemEngine (TandemLLM)**, reviewed 2026-11-24; last commit 2026-12-22; [record](data/projects/tandemllm.json)
   - **Compatibility:** OpenAI-compatible model API with tool calls and structured output; documented TandemApp and opencode client paths.
   - **Limitations:**
     - Qualified for one DGX Spark (GB10) serving one supported model at a time; other CUDA GPUs are best effort.
     - Requires the documented Linux, Python 3.11, PyTorch 2.13/CUDA 13.0, and Triton stack; run one engine per board and set an admin password before exposing the port.
     - The web dashboard and chat UI moved to TandemApp; engine code is AGPL-3.0-only with a commercial option, while docs and model weights carry separate licenses.
 
-- **TensorFold**, reviewed 2026-10-10; last commit 2026-12-07; [record](data/projects/tensorfold.json)
-  - **Compatibility:** OpenAI Chat Completions, Completions, and Responses; Anthropic Messages.
+- **TensorFold**, reviewed 2026-12-24; last commit 2026-12-24; [record](data/projects/tensorfold.json)
+  - **Compatibility:**
+    - OpenAI Chat Completions, Completions, and Responses; Anthropic Messages; decision, speech, OCR, and embeddings endpoints on supported models.
+    - Built-in tensorfold mcp server and coding-agent setup for Claude Code, Codex, Cursor, OpenCode, and Continue.
   - **Limitations:**
-    - Model, checkpoint format, and hardware qualification are specific to each release; consult the qualification table.
-    - Experimental Living Weights modifies checkpoint files; teach a copy and keep the original.
+    - Model, checkpoint format, and hardware qualification vary by release; Linux NVIDIA archives require glibc 2.28+ and driver R580+ (CUDA 13.0).
+    - AMD ROCm/HIP and Windows builds are upstream-documented source-only targets (Zig 0.17.0) and remain unverified here, so amd-gpu and windows tags are omitted; experimental DeepSeek Metal and Living Weights remain opt-in.
+    - Persistent tensorfold start and Living Weights require a nonempty API key (TENSORFOLD\_API\_KEY or key file); manual serve allows unauthenticated loopback access.
+    - Experimental Living Weights modifies checkpoint files; teach a copy and keep the original, and note Cortheon web research is off by default.
+    - Apache-2.0 applies from 0.6.0 onward (MIT for pre-0.6.0 code); optional downloaded weights carry separate licenses, including non-commercial terms for Fish Audio Drama 3.
 
 </details>
 
@@ -267,19 +294,23 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
 
 | Project | Summary | Mode | Platforms | Hardware | License | Activity |
 | --- | --- | --- | --- | --- | --- | --- |
-| <a id="project-spark-vllm-docker"></a>[spark-vllm-docker](https://github.com/eugr/spark-vllm-docker) | Run vLLM in Docker on one or more DGX Spark systems with networking and distributed-inference setup scripts. | Local | Linux | DGX Spark / GB10 | [MIT](https://raw.githubusercontent.com/eugr/spark-vllm-docker/a4c172976a5f9f8669b356a0891bf972cae14fd4/LICENSE) | 2026-12-07; [JSON](data/projects/spark-vllm-docker.json) |
-| <a id="project-sparkrun"></a>[sparkrun](https://github.com/spark-arena/sparkrun) | Launch, manage, and stop recipe-based inference workloads on single-node or multi-node DGX Spark setups. | Local | Linux | DGX Spark / GB10 | [Apache-2.0](https://raw.githubusercontent.com/spark-arena/sparkrun/593e3920ca2f74b8aa1cd59446ccbc4eeb307307/LICENSE) | 2026-10-26; [JSON](data/projects/sparkrun.json) |
+| <a id="project-spark-vllm-docker"></a>[spark-vllm-docker](https://github.com/eugr/spark-vllm-docker) | Run vLLM in Docker on one or more DGX Spark systems with networking and distributed-inference setup scripts. | Local | Linux | DGX Spark / GB10 | [MIT](https://raw.githubusercontent.com/eugr/spark-vllm-docker/640c2d69dc56a1a4747b0a1de7c81a5399bc3fa3/LICENSE) | 2026-12-23; [JSON](data/projects/spark-vllm-docker.json) |
+| <a id="project-sparkrun"></a>[sparkrun](https://github.com/spark-arena/sparkrun) | Launch, manage, and stop recipe-based inference workloads on single-node or multi-node DGX Spark setups. | Local | Linux | DGX Spark / GB10 | [Apache-2.0](https://raw.githubusercontent.com/spark-arena/sparkrun/593e3920ca2f74b8aa1cd59446ccbc4eeb307307/LICENSE) | 2026-12-13; [JSON](data/projects/sparkrun.json) |
 | <a id="project-vllm-windows-build"></a>[vLLM Windows Build](https://github.com/aivrar/vllm-windows-build) | Install native Windows builds of vLLM with OpenAI-compatible serving on NVIDIA GPUs, without WSL, Docker, or a Linux VM. | Local | Windows | NVIDIA GPU | [MIT](https://raw.githubusercontent.com/aivrar/vllm-windows-build/3974c4a568351fd2e41ff71922bd26146933c003/LICENSE) | 2026-11-26; [JSON](data/projects/vllm-windows-build.json) |
 | <a id="project-whichquant"></a>[whichquant](https://github.com/ngo-binh0108/whichquant) | Check every GGUF quant in a Hugging Face repo against your GPU and RAM before downloading it, by reading only the file headers, and get the llama.cpp flags for each one. | Client | Linux, macOS, Windows | Not recorded | [MIT](https://raw.githubusercontent.com/ngo-binh0108/whichquant/5e1d9b09cabbf7fee09877b42d0c7775ab3c7f6d/LICENSE) | 2026-11-19; [JSON](data/projects/whichquant.json) |
 
 <details>
 <summary>Compatibility, limitations, and review notes</summary>
 
-- **spark-vllm-docker**, reviewed 2026-10-10; last commit 2026-12-07; [record](data/projects/spark-vllm-docker.json)
-  - **Compatibility:** vLLM; Ray or native PyTorch distributed execution; NCCL/RDMA.
-  - **Limitations:** Targets DGX Spark; multi-node operation depends on compatible networking and model configuration.
+- **spark-vllm-docker**, reviewed 2026-12-24; last commit 2026-12-23; [record](data/projects/spark-vllm-docker.json)
+  - **Compatibility:** vLLM; no-Ray native PyTorch (default) or Ray distributed execution; NCCL/RDMA; fastsafetensors and InstantTensor loaders.
+  - **Limitations:**
+    - Primarily targets DGX Spark; multi-node runs depend on compatible networking and model configuration. Source builds support multi-target Blackwell --gpu-arch lists, and local builds include CUDA-on-WSL memory fixes.
+    - The --exp-b12x profile and B12X loader are experimental and build from the local-inference-lab fork; --use-wheels is incompatible with --exp-b12x.
+    - The experimental cluster setup helper configures passwordless SSH and adds Docker group membership on every node; default container launches use --privileged and --ipc=host unless --non-privileged is passed.
+    - Gated Hugging Face models require an optional HF\_TOKEN; the --api-key auth patch protects the Python frontend only, leaving the Rust frontend unchanged. Retained uv 0.14.0 includes Rust rsa 0.9.10 (GHSA-c38w-74pg-36hr).
 
-- **sparkrun**, reviewed 2026-11-26; default-branch commit 2026-10-26, push 2026-12-06; [record](data/projects/sparkrun.json)
+- **sparkrun**, reviewed 2026-11-26; default-branch commit 2026-12-13, push 2026-12-17; [record](data/projects/sparkrun.json)
   - **Compatibility:**
     - vLLM, SGLang, and llama.cpp recipes; SSH-based node management and InfiniBand/RDMA tensor parallelism.
     - Bundled LiteLLM proxy gateway by default across stable, beta, and alpha channels; optional external plugin integrations such as SparkRoute and ColdSnap.
@@ -316,26 +347,36 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
 
 | Project | Summary | Mode | Platforms | Hardware | License | Activity |
 | --- | --- | --- | --- | --- | --- | --- |
-| <a id="project-deepseek-harness"></a>[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) | Run a plugin-based agent harness with a web UI and configurable model-provider adapters. | Client | Not recorded | Not recorded | [MIT](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/d743267388641bc76f17c45ce8b4c231aed1d32c/LICENSE) | 2026-12-05; [JSON](data/projects/deepseek-harness.json) |
-| <a id="project-oh-my-pi"></a>[Oh My Pi](https://github.com/can1357/oh-my-pi) | Use a coding-agent harness with IDE-oriented tools and configurable local model providers. | Client | Linux, macOS, Windows | Not recorded | [MIT](https://raw.githubusercontent.com/can1357/oh-my-pi/5063baf59ec68ad3f2bff060a3ba44b0547eee15/LICENSE) | 2026-12-07; [JSON](data/projects/oh-my-pi.json) |
-| <a id="project-pi"></a>[Pi](https://github.com/earendil-works/pi) | Use an extensible coding-agent harness with local model connections, skills, extensions, and automation interfaces. | Client | Linux, macOS, Windows | Not recorded | [MIT](https://raw.githubusercontent.com/earendil-works/pi/4ac0bd8c7b96d72cb6a73226edc7c9ecaae1d14e/LICENSE) | 2026-12-07; [JSON](data/projects/pi.json) |
+| <a id="project-deepseek-harness"></a>[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) | Run a plugin-based agent harness with a web UI and configurable model-provider adapters; developer preview with default-on telemetry (env-only opt-out). | Client | Not recorded | Not recorded | [MIT](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/e018ed8b99eca2bef24dcd5299146e4e9ab002c4/LICENSE) | 2026-12-23; [JSON](data/projects/deepseek-harness.json) |
+| <a id="project-oh-my-pi"></a>[Oh My Pi](https://github.com/can1357/oh-my-pi) | Use a coding-agent harness with IDE-oriented tools and configurable local model providers. | Client | Linux, macOS, Windows | Not recorded | [MIT](https://raw.githubusercontent.com/can1357/oh-my-pi/b5d5c0788df0edc83b960a1765eae2158de9b53e/LICENSE) | 2026-12-24; [JSON](data/projects/oh-my-pi.json) |
+| <a id="project-pi"></a>[Pi](https://github.com/earendil-works/pi) | Use an extensible coding-agent harness with local model connections, skills, extensions, and automation interfaces. | Client | Linux, macOS, Windows | Not recorded | [MIT](https://raw.githubusercontent.com/earendil-works/pi/a6f957f279b5ae6285b0e72070719d962ba17c20/LICENSE) | 2026-12-23; [JSON](data/projects/pi.json) |
 
 <details>
 <summary>Compatibility, limitations, and review notes</summary>
 
-- **DeepSeek Harness**, reviewed 2026-10-10; last commit 2026-12-05; [record](data/projects/deepseek-harness.json)
-  - **Compatibility:** Custom self-hosted model APIs using OpenAI Chat Completions, Responses, or Anthropic Messages.
+- **DeepSeek Harness**, reviewed 2026-12-24; last commit 2026-12-23; [record](data/projects/deepseek-harness.json)
+  - **Compatibility:** Custom self-hosted model APIs using OpenAI Chat Completions, OpenAI Responses, Anthropic Messages, or Gemini API (google-generative-ai).
   - **Limitations:**
-    - Developer preview with compatibility-breaking changes; review the upstream safety notice.
-    - Self-hosted endpoints may need explicit request-compatibility settings; protocol support is not full feature certification.
+    - Experimental developer preview (prerelease tags only, such as dsh-v0.4.0-alpha.1) with compatibility-breaking changes and no security audit; can execute model-generated commands and code, load third-party plugins, and access local files, processes, credentials, and network.
+    - Self-hosted endpoints may need explicit request-compatibility settings in cordis.patch.yml; protocol support is not full feature certification. Keyless local OpenAI-compatible servers still require a placeholder credential via apiKeyEnv or an Authorization header, and google-generative-ai always requires an API key.
+    - Desktop and Web enable product analytics by default regardless of DeepSeek sign-in, sending interaction events, Session compaction events, host OS/CPU/memory snapshots, and available login/device identity to dsh-otel-collector.deepseeksvc.com with no UI toggle; set DSH\_TELEMETRY\_DISABLED (nonempty) or DSH\_TELEMETRY\_MODE=DISABLED at launch to disable both product analytics and feedback-only session telemetry.
+    - Auxiliary tasks (titles, Timeline reports, translation) default to automatic mode, which selects a configured DeepSeek account or API key before falling back to the primary model; session log uploads on eligible DeepSeek API requests are on by default.
 
-- **Oh My Pi**, reviewed 2026-10-10; last commit 2026-12-07; [record](data/projects/oh-my-pi.json)
-  - **Compatibility:** Local Ollama, LM Studio, llama.cpp, and vLLM endpoints; custom OpenAI-compatible providers.
-  - **Limitations:** A local provider still needs a separately running model server and model-specific capability checks.
+- **Oh My Pi**, reviewed 2026-12-24; last commit 2026-12-24; [record](data/projects/oh-my-pi.json)
+  - **Compatibility:** Local Ollama, LM Studio, llama.cpp, and vLLM endpoints; custom OpenAI-compatible providers; optional local tiny, speech, and dictation models.
+  - **Limitations:**
+    - Coding-agent turns still need a separately running model server or hosted provider and model-specific capability checks; source installs require Bun 1.4.4 or newer.
+    - Standalone binaries check build.stencil.so for updates at startup; background auto-update defaults to false. Optional OTLP telemetry activates only when OTEL endpoints are set.
+    - Automated tool-issue reporting (dev.autoqa) defaults to on, gated by a one-time consent prompt, and pushes reports with an install ID to qa.omp.sh once consented; disable with PI\_AUTO\_QA=0 or dev.autoqa: false. Composer predictions default to on and send extra model requests.
+    - Opening a repository loads its project configs, skills, tools, and MCP files unless narrowed via CLI flags or config; /collab uses a relay, and optional Apple Foundation Models require macOS 27 or newer.
 
-- **Pi**, reviewed 2026-10-10; last commit 2026-12-07; [record](data/projects/pi.json)
-  - **Compatibility:** llama.cpp router; custom OpenAI-, Anthropic-, or Google-compatible endpoints; skills and extensions.
-  - **Limitations:** Local inference needs a separate model server; endpoint-specific behavior may need configuration.
+- **Pi**, reviewed 2026-12-24; last commit 2026-12-23; [record](data/projects/pi.json)
+  - **Compatibility:** llama.cpp router including decision models; custom OpenAI-, Anthropic-, or Google-compatible endpoints; skills and extensions.
+  - **Limitations:**
+    - Local inference needs a separate model server; endpoint-specific behavior may need configuration. Requires Node.js 22.19 or newer.
+    - Has no built-in permission system or sandbox; runs with the launching user's permissions unless isolated in a container or VM.
+    - Makes automatic startup requests to pi.dev for latest-version checks and model catalog refreshes; set PI\_OFFLINE to disable both (PI\_SKIP\_VERSION\_CHECK skips version checks only).
+    - The pi-telemetry package provides contracts and an in-memory reference with no exporter; enableAnalytics defaults to false for experimental first-run setup. Built-in /login providers require subscriptions or API keys.
 
 </details>
 
@@ -346,22 +387,26 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
 | Project | Summary | Mode | Platforms | Hardware | License | Activity |
 | --- | --- | --- | --- | --- | --- | --- |
 | <a id="project-llama-benchy"></a>[llama-benchy](https://github.com/eugr/llama-benchy) | Measure prompt-processing and token-generation speed at different context depths through a model server's API. | Client | Not recorded | Not recorded | [MIT](https://raw.githubusercontent.com/eugr/llama-benchy/e9be344578cec17745066b220798b80a0d2686d3/LICENSE) | 2026-07-10; [JSON](data/projects/llama-benchy.json) |
-| <a id="project-tool-eval-bench"></a>[tool-eval-bench](https://github.com/SeraphimSerapis/tool-eval-bench) | Evaluate tool-calling quality and benchmark self-hosted model endpoints with deterministic scenarios and conversation traces. | Client | Not recorded | Not recorded | [MIT](https://raw.githubusercontent.com/SeraphimSerapis/tool-eval-bench/b60e2f00f6c44352a3680356e7c7948f777c5280/LICENSE) | 2026-12-07; [JSON](data/projects/tool-eval-bench.json) |
+| <a id="project-tool-eval-bench"></a>[tool-eval-bench](https://github.com/SeraphimSerapis/tool-eval-bench) | Evaluate tool-calling quality, KL drift, and throughput on self-hosted model endpoints with 109 deterministic scenarios and traces. | Client | Not recorded | Not recorded | [MIT](https://raw.githubusercontent.com/SeraphimSerapis/tool-eval-bench/d4f7f0ebc25faee39453eb16fbd60be6dc7ebac2/LICENSE) | 2026-12-23; [JSON](data/projects/tool-eval-bench.json) |
 
 <details>
 <summary>Compatibility, limitations, and review notes</summary>
 
-- **llama-benchy**, reviewed 2026-10-10; last commit 2026-07-10; [record](data/projects/llama-benchy.json)
-  - **Compatibility:** OpenAI-compatible /v1/chat/completions endpoints.
-  - **Limitations:** Measures serving performance, not tool-calling correctness or complete coding-agent quality.
-
-- **tool-eval-bench**, reviewed 2026-10-10; last commit 2026-12-07; [record](data/projects/tool-eval-bench.json)
-  - **Compatibility:**
-    - OpenAI-compatible Chat Completions endpoints; additional hosted-provider adapters.
-    - Python 3.11 or newer; optional Docker deployment.
+- **llama-benchy**, reviewed 2026-12-24; last commit 2026-07-10; [record](data/projects/llama-benchy.json)
+  - **Compatibility:** OpenAI-compatible /v1/chat/completions endpoints (key-free by default with --api-key EMPTY).
   - **Limitations:**
-    - Tests assistant conversations with mock tools, not full agent systems or multi-agent handoffs.
-    - Difficulty tiers are author estimates; localization coverage is German-focused.
+    - Measures serving performance on /v1/chat/completions only, not tool-calling correctness or complete coding-agent quality; requires Python 3.10+.
+    - By default downloads source prompt text from Project Gutenberg (override with --book-url) and a Hugging Face tokenizer (override with --tokenizer), and runs a coherence check after warmup (--skip-coherence); --post-run-cmd executes an opt-in shell command after each test run.
+
+- **tool-eval-bench**, reviewed 2026-12-24; last commit 2026-12-23; [record](data/projects/tool-eval-bench.json)
+  - **Compatibility:**
+    - 13 self-hosted OpenAI-compatible engines (including vLLM, SGLang, llama.cpp, Strata, TensorFold, Splash) plus OpenAI, native Gemini, and Anthropic APIs.
+    - Python 3.11 or newer; optional perf, web, card, and hf extras, plus Docker deployment and llama.cpp /v1/systemone decision models.
+  - **Limitations:**
+    - Tests single-assistant conversations with deterministic mock tools, not open-ended multi-agent systems or delegation.
+    - Difficulty tiers are author estimates rather than empirically calibrated weights.
+    - Locale packs (de, es, zh, ja) cover 26 scenarios, were model-drafted needing native review, and have a Japanese negation look-back limit.
+    - Optional hosted providers require API keys; bundled Typed Decisions test data is Apache-2.0 and separate from the MIT code license.
 
 </details>
 
@@ -371,23 +416,30 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
 
 | Project | Summary | Mode | Platforms | Hardware | License | Activity |
 | --- | --- | --- | --- | --- | --- | --- |
-| <a id="project-spark-doctor"></a>[Spark Doctor](https://github.com/joeynyc/spark-doctor) | Collect DGX Spark diagnostics and explain likely system, runtime, network, and recipe problems from local evidence. | Local | Linux | DGX Spark / GB10 | [MIT](https://raw.githubusercontent.com/joeynyc/spark-doctor/e50a14faf5fed4a9f202663451db92da34979298/LICENSE) | 2026-11-18; [JSON](data/projects/spark-doctor.json) |
-| <a id="project-sparkdash"></a>[SparkDash](https://github.com/MiaAI-Lab/sparkDash) | Monitor GPU, memory, network, and local model metrics across DGX Spark and other hosts in a web dashboard. | Local | Linux | DGX Spark / GB10, NVIDIA GPU | [Apache-2.0](https://raw.githubusercontent.com/MiaAI-Lab/sparkDash/1403c1ce79db030645c4787ca3b78529c9ea6b5b/LICENSE) | 2026-12-06; [JSON](data/projects/sparkdash.json) |
+| <a id="project-spark-doctor"></a>[Spark Doctor](https://github.com/joeynyc/spark-doctor) | Collect DGX Spark diagnostics and explain likely system, runtime, network, and recipe problems from local evidence. | Local | Linux | DGX Spark / GB10 | [MIT](https://raw.githubusercontent.com/joeynyc/spark-doctor/eff229e1912230275d7e130e497607c1dd4fcfa2/LICENSE) | 2026-11-18; [JSON](data/projects/spark-doctor.json) |
+| <a id="project-sparkdash"></a>[SparkDash](https://github.com/MiaAI-Lab/sparkDash) | Monitor GPU, memory, network, storage, and local model metrics across DGX Spark and other hosts in a web dashboard. | Local | Linux | DGX Spark / GB10, NVIDIA GPU | [Apache-2.0](https://raw.githubusercontent.com/MiaAI-Lab/sparkDash/e9504e532b8b1c865bfe8314ee25dedd45d860a2/LICENSE) | 2026-12-22; [JSON](data/projects/sparkdash.json) |
 
 <details>
 <summary>Compatibility, limitations, and review notes</summary>
 
-- **Spark Doctor**, reviewed 2026-10-10; last commit 2026-11-18; [record](data/projects/spark-doctor.json)
-  - **Compatibility:** DGX Spark system and Docker diagnostics; JSON and Markdown reports.
+- **Spark Doctor**, reviewed 2026-12-24; last commit 2026-11-18; [record](data/projects/spark-doctor.json)
+  - **Compatibility:** DGX Spark system, GPU, Docker, kernel log, and recipe diagnostics; JSON, Markdown, forum, and GitHub reports.
   - **Limitations:**
-    - Read-only diagnostics, not automatic repairs; requires Python 3.11 or newer.
-    - Review and anonymize diagnostic reports before sharing them.
+    - Read-only diagnostics with no telemetry or automatic repairs; requires Python 3.11 or newer and inspects only local Unix Docker sockets.
+    - Reports are anonymized by default and saved owner-only (0600), but automatic redaction cannot catch every secret; review before sharing, especially with --include-sensitive-data or --include-logs.
 
-- **SparkDash**, reviewed 2026-10-10; last commit 2026-12-06; [record](data/projects/sparkdash.json)
-  - **Compatibility:** SSH collectors for Linux, macOS, and Windows hosts; HTTP probes for local model servers.
+- **SparkDash**, reviewed 2026-12-24; last commit 2026-12-22; [record](data/projects/sparkdash.json)
+  - **Compatibility:**
+    - SSH collectors for Linux, GPU-less NAS, macOS (optional node agent), and Windows hosts; HTTP probes for local model servers.
+    - Optional Prometheus metrics export, MQTT, Home Assistant, ComfyUI, Hermes Agent, and tool-eval-bench integrations.
   - **Limitations:**
-    - The dashboard runs on Linux; monitored hosts may use other operating systems.
-    - Remote monitoring needs SSH access; review authentication before exposing the dashboard.
+    - The dashboard runs on Linux; monitored hosts may use macOS, Windows, or GPU-less Linux NAS units over read-only SSH.
+    - Intel Arc documentation covers the Linux xe driver, while the v2.95.0 summary also claims i915 support that the Intel Arc section excludes.
+    - Remote monitoring needs SSH access; non-loopback binds without SPARKDASH\_TOKEN stay open by default unless SPARKDASH\_ALLOW\_OPEN\_REMOTE=0 and grant admin access across configured units.
+    - Outbound update checks against upstream main run by default (disable with SPARKDASH\_UPDATE\_CHECK=off); price catalog fetches, Hermes updates, and the read-only LiteLLM API keys page are opt-in.
+    - No phone-home usage telemetry; collected hardware telemetry stays on the dashboard host.
+    - Apache-2.0 covers v2.0.0 onward; NOTICE retains MIT terms for pre-2.0 code, SIL OFL 1.1 for Geist fonts, and MIT notices for bundled benchmark datasets.
+    - Optional Storage Manager deletion and GPU clock/power controls can use sudo over SSH; remembering sudo passwords or sending them over plain HTTP is off by default.
 
 </details>
 
@@ -397,19 +449,20 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
 
 | Project | Summary | Mode | Platforms | Hardware | License | Activity |
 | --- | --- | --- | --- | --- | --- | --- |
-| <a id="project-audiosmith"></a>[AudioSmith](https://github.com/hehehai/AudioSmith) | macOS voice studio that runs text to speech, voice cloning, audiobooks, dubbing and transcription on the Mac's GPU with MLX, with a local OpenAI-compatible API and MCP server. | Local | macOS | Apple Silicon | [AGPL-3.0-only](https://raw.githubusercontent.com/hehehai/AudioSmith/4e52f9102efa57b03feadbfb1bf7ce4937835884/LICENSE) | 2026-11-27; [JSON](data/projects/audiosmith.json) |
-| <a id="project-contemplative-agent"></a>[Contemplative Agent](https://github.com/shimo4228/contemplative-agent) | Run an autonomous agent on a local LLM through Ollama that posts on Moltbook, logs every action, and stages changes to its own prompts for a person to adopt or reject. | Client | macOS | Apple Silicon | [MIT](https://raw.githubusercontent.com/shimo4228/contemplative-agent/620728552019f8be5ae9cb843400592ce5cde12d/LICENSE) | 2026-11-28; [JSON](data/projects/contemplative-agent.json) |
-| <a id="project-knovum"></a>[Knovum](https://github.com/madebyzan/knovum) | Desktop knowledge workspace where notes, PDFs and recordings are indexed on device and answers cite the page, paragraph or timestamp. | Local | macOS | Apple Silicon | [MIT](https://raw.githubusercontent.com/madebyzan/knovum/67abd73cdb7f451183bcc4f7d9ea743d61b2f006/LICENSE) | 2026-12-07; [JSON](data/projects/knovum.json) |
+| <a id="project-audiosmith"></a>[AudioSmith](https://github.com/hehehai/AudioSmith) | macOS voice studio that runs text to speech, voice cloning, audiobooks, dubbing and transcription on the Mac's GPU with MLX, with a local OpenAI-compatible API and MCP server. | Local | macOS | Apple Silicon | [AGPL-3.0-only](https://raw.githubusercontent.com/hehehai/AudioSmith/4e52f9102efa57b03feadbfb1bf7ce4937835884/LICENSE) | 2026-12-23; [JSON](data/projects/audiosmith.json) |
+| <a id="project-contemplative-agent"></a>[Contemplative Agent](https://github.com/shimo4228/contemplative-agent) | Run an autonomous agent on a local LLM through Ollama that posts on Moltbook, logs every action, and stages changes to its own prompts for a person to adopt or reject. | Client | macOS | Apple Silicon | [MIT](https://raw.githubusercontent.com/shimo4228/contemplative-agent/6d6411ef21afffd8aecb8af179106ca59feb350a/LICENSE) | 2026-12-23; [JSON](data/projects/contemplative-agent.json) |
+| <a id="project-knovum"></a>[Knovum](https://github.com/madebyzan/knovum) | Desktop knowledge workspace where notes, PDFs and recordings are indexed on device and answers cite the page, paragraph or timestamp. | Local | macOS | Apple Silicon | [MIT](https://raw.githubusercontent.com/madebyzan/knovum/67abd73cdb7f451183bcc4f7d9ea743d61b2f006/LICENSE) | 2026-12-22; [JSON](data/projects/knovum.json) |
 | <a id="project-live-translator"></a>[Live Translator](https://github.com/umutcetinkaya/live-translator) | Mac menu bar app that shows live translated subtitles for any system audio, translating on-device with TranslateGemma through MLX and optionally reading them aloud. | Local | macOS | Apple Silicon | [MIT](https://raw.githubusercontent.com/umutcetinkaya/live-translator/2708f8dd81f014fa811e4d98abdbf863efed2356/LICENSE) | 2026-11-21; [JSON](data/projects/live-translator.json) |
-| <a id="project-off-grid-ai"></a>[Off Grid AI](https://github.com/off-grid-ai/OGAD) | Desktop app for local chat with text and vision models, image generation, speech-to-text and text-to-speech, plus a local OpenAI-compatible API. | Local | macOS, Windows, Linux | Apple Silicon, CPU | [AGPL-3.0-only](https://raw.githubusercontent.com/off-grid-ai/OGAD/312b8f45ef6afdd2bff3f7be130b4d0a23124bc8/LICENSE) | 2026-12-07; [JSON](data/projects/off-grid-ai.json) |
-| <a id="project-plainsay"></a>[Plainsay](https://github.com/conrader/plainsay) | Native macOS menu bar dictation app for Apple Silicon that transcribes speech on device with WhisperKit or FluidAudio Parakeet and inserts text at the cursor. | Local | macOS | Apple Silicon | [MIT](https://raw.githubusercontent.com/conrader/plainsay/c1fad8da6491c3953ca0eb75f5b3f6c9af814bc6/LICENSE) | **Not checked yet**; [JSON](data/projects/plainsay.json) |
-| <a id="project-threadshelf"></a>[ThreadShelf](https://github.com/ChrystianSchutz/ThreadShelf) | Index ChatGPT, Claude, Google AI Studio, OpenRouter, LM Studio and Grok exports locally for semantic and exact search, then continue old threads with local GGUF models. | Local | Linux, macOS, Windows | CPU | [MIT](https://raw.githubusercontent.com/ChrystianSchutz/ThreadShelf/f13b721561305c3b040dc701ce86553ec36c4447/LICENSE) | 2026-10-28; [JSON](data/projects/threadshelf.json) |
-| <a id="project-voxtmini"></a>[VoxtMini](https://github.com/hehehai/VoxtMini) | macOS voice input: press a shortcut in any app, speak, and local Qwen3-ASR models on MLX (Whisper experimental) type, translate or rewrite the text at your cursor. | Local | macOS | Apple Silicon | [Apache-2.0](https://raw.githubusercontent.com/hehehai/VoxtMini/50cb2cc85169aea88032185db2917e91e3d04bdd/LICENSE) | 2026-11-30; [JSON](data/projects/voxtmini.json) |
+| <a id="project-off-grid-ai"></a>[Off Grid AI](https://github.com/off-grid-ai/OGAD) | Desktop app for local chat with text and vision models, image generation, speech-to-text and text-to-speech, plus a local OpenAI-compatible API. | Local | macOS, Windows, Linux | Apple Silicon, CPU | [AGPL-3.0-only](https://raw.githubusercontent.com/off-grid-ai/OGAD/312b8f45ef6afdd2bff3f7be130b4d0a23124bc8/LICENSE) | 2026-12-22; [JSON](data/projects/off-grid-ai.json) |
+| <a id="project-plainsay"></a>[Plainsay](https://github.com/conrader/plainsay) | Native macOS menu bar dictation app for Apple Silicon that transcribes speech on device with WhisperKit or FluidAudio Parakeet and inserts text at the cursor. | Local | macOS | Apple Silicon | [MIT](https://raw.githubusercontent.com/conrader/plainsay/c1fad8da6491c3953ca0eb75f5b3f6c9af814bc6/LICENSE) | 2026-12-13; [JSON](data/projects/plainsay.json) |
+| <a id="project-threadshelf"></a>[ThreadShelf](https://github.com/ChrystianSchutz/ThreadShelf) | Index ChatGPT, Claude, Google AI Studio, OpenRouter, LM Studio and Grok exports locally for semantic and exact search, then continue old threads with local GGUF models. | Local | Linux, macOS, Windows | CPU | [MIT](https://raw.githubusercontent.com/ChrystianSchutz/ThreadShelf/f13b721561305c3b040dc701ce86553ec36c4447/LICENSE) | 2026-12-10; [JSON](data/projects/threadshelf.json) |
+| <a id="project-uniquechat"></a>[UniqueChat](https://github.com/uniqueopensource/uniquechat) | Local Python chat app for downloaded Hugging Face models, with a browser interface for text and image attachments. | Local | Not recorded | Not recorded | [MIT](https://raw.githubusercontent.com/uniqueopensource/uniquechat/7127c3faca62b9a80b64dc22d4d4ae6d839fb844/LICENSE) | 2026-12-15; [JSON](data/projects/uniquechat.json) |
+| <a id="project-voxtmini"></a>[VoxtMini](https://github.com/hehehai/VoxtMini) | macOS voice input: press a shortcut in any app, speak, and local Qwen3-ASR models on MLX (Whisper experimental) type, translate or rewrite the text at your cursor. | Local | macOS | Apple Silicon | [Apache-2.0](https://raw.githubusercontent.com/hehehai/VoxtMini/50cb2cc85169aea88032185db2917e91e3d04bdd/LICENSE) | 2026-12-20; [JSON](data/projects/voxtmini.json) |
 
 <details>
 <summary>Compatibility, limitations, and review notes</summary>
 
-- **AudioSmith**, reviewed 2026-11-25; default-branch commit 2026-11-27, push 2026-11-28; [record](data/projects/audiosmith.json)
+- **AudioSmith**, reviewed 2026-11-25; last commit 2026-12-23; [record](data/projects/audiosmith.json)
   - **Compatibility:**
     - Runs Qwen3-TTS, Kokoro, Chatterbox, VoxCPM2, Qwen3-ASR, Whisper and other models with MLX on Apple silicon, without Python.
     - Serves an OpenAI-compatible speech and transcription API on 127.0.0.1:3901/v1 and an MCP server over HTTP and stdio.
@@ -421,15 +474,15 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
     - Microphone and Accessibility permissions are asked only for recording and dictation. Official builds check actnow.dev once a day for software updates and, when the user downloads them, fetch ffmpeg and yt-dlp from github.com or mirror.actnow.dev; feedback is sent to actnow.dev only when the user sends it.
     - Official builds add dictation sounds from a private library that is not under the AGPL; builds from source use system sounds instead.
 
-- **Contemplative Agent**, reviewed 2026-10-17; default-branch commit 2026-11-28, push 2026-12-02; [record](data/projects/contemplative-agent.json)
-  - **Compatibility:** Ollama on localhost for generation (Gemma 4 E4B by default, or another local chat model) and embeddings (nomic-embed-text).
+- **Contemplative Agent**, reviewed 2026-12-24; last commit 2026-12-23; [record](data/projects/contemplative-agent.json)
+  - **Compatibility:** Ollama on localhost for generation (Gemma 4 E4B by default, relevance gate validated on Ollama 0.34.2) and embeddings (nomic-embed-text); other local chat models via OLLAMA\_MODEL.
   - **Limitations:**
-    - Needs a separately installed Ollama and about 10 GB of disk for the models; the documented tested setup is an Apple Silicon Mac with 16 GB of memory.
-    - Posting is public and needs a Moltbook account; the owner verifies an email address and an X account (as of October 2026). A local two-agent dialogue runs without an account.
-    - Posts wait for confirmation by default, but scheduled sessions run with --auto and post without asking. The agent talks only to moltbook.com and to Ollama on localhost.
-    - A long-running research experiment, not a productivity tool; changes it proposes to its constitution, identity, and skills take effect only after a person adopts them.
+    - Requires Python 3.11+, an editable clone install (wheels and uv tool install omit prompts and config unless CONTEMPLATIVE\_CONFIG\_DIR is set), Ollama, and about 10 GB of disk; tested on an Apple Silicon M1 Mac with 16 GB. POSIX fcntl run lock targets macOS or Linux (Windows via WSL); install-schedule is macOS launchd only.
+    - Posting is public and needs a Moltbook account and API key (email and X account verification as of October 2026); register also sets a fixed English public profile description regardless of template. A local two-agent dialogue runs without an account.
+    - By default the agent waits for confirmation on every outward action, but --guarded filters automatically and --auto (used by launchd scheduled runs) posts without asking. The agent loop contacts only moltbook.com and localhost Ollama; optional maintenance commands and sync-data schedules push to GitHub, call gh repo view, and upload patterns to Hugging Face, and the research harness weekly report and eval judges invoke the claude CLI.
+    - Long-running research experiment (v2.14.0), not a productivity tool; proposed changes to constitution, identity, and skills take effect only after human adoption. Root NOTICE notes that config/templates/contemplative/constitution/contemplative-axioms.md quotes a verbatim excerpt from Laukkonen et al. (2025, arXiv:2504.15125) that remains outside the MIT license.
 
-- **Knovum**, reviewed 2026-12-04; last commit 2026-12-07; [record](data/projects/knovum.json)
+- **Knovum**, reviewed 2026-12-04; default-branch commit 2026-12-22, push 2026-12-23; [record](data/projects/knovum.json)
   - **Compatibility:**
     - Transcribes audio and video on device with Whisper through the bundled whisper.cpp worker or Qwen3-ASR through audio.cpp with Silero VAD. Speaker diarization is a separate sherpa-onnx capability using Pyannote 3.0 and speaker-embedding models to label timestamped segments.
     - Indexes the library with Qwen3-Embedding-0.6B through Candle; keyword and semantic search need no model server. Embeddings and supported transcription paths use Metal on Apple Silicon.
@@ -454,7 +507,7 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
     - The first run downloads 2.2 to 6.7 GB of model weights, which follow the Gemma Terms of Use.
     - Needs the Screen and System Audio Recording permission.
 
-- **Off Grid AI**, reviewed 2026-11-18; last commit 2026-12-07; [record](data/projects/off-grid-ai.json)
+- **Off Grid AI**, reviewed 2026-11-18; default-branch commit 2026-12-22, push 2026-12-23; [record](data/projects/off-grid-ai.json)
   - **Compatibility:**
     - Runs GGUF models from a built-in catalog or Hugging Face search through bundled llama.cpp, image models through stable-diffusion.cpp, transcription through whisper.cpp and speech through Kokoro.
     - Serves chat, vision, images, transcription, speech and embeddings on an OpenAI-compatible API at `http://127.0.0.1:7878/v1` with no key by default, and can run as a headless gateway without the UI.
@@ -465,7 +518,7 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
     - The gateway listens on all IPv4 interfaces. API-key authentication is optional and off by default; reachable network peers can use model routes unless authentication is enabled.
     - An optional paid Pro layer (screen memory, meetings, dictation, clipboard) lives in a separate private package; the Linux build does not include it.
 
-- **Plainsay**, reviewed 2026-12-07; repository not checked yet; [record](data/projects/plainsay.json)
+- **Plainsay**, reviewed 2026-12-07; last commit 2026-12-13; [record](data/projects/plainsay.json)
   - **Compatibility:**
     - Runs on-device speech-to-text on Apple Silicon (macOS 14+) using WhisperKit (CoreML) or FluidAudio Parakeet with no account or cloud sign-in required.
     - Distributes as a signed and notarized ~12 MB DMG and Homebrew cask (\`brew install --cask conrader/plainsay/plainsay\`), built natively in Swift, SwiftUI, and AppKit.
@@ -477,7 +530,7 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
     - Optional Cloud mode requires an account and subscription; Local mode is free and offline.
     - Automatic checks for signed updates are enabled by default and can be disabled in Settings.
 
-- **ThreadShelf**, reviewed 2026-11-08; default-branch commit 2026-10-28, push 2026-12-01; [record](data/projects/threadshelf.json)
+- **ThreadShelf**, reviewed 2026-11-08; default-branch commit 2026-12-10, push 2026-12-18; [record](data/projects/threadshelf.json)
   - **Compatibility:**
     - Runs GGUF models through a managed, loopback-only llama.cpp llama-server, with guided setup of an official llama.cpp build.
     - Serves its GGUF models over OpenAI- and Anthropic-compatible endpoints at /v1 (chat/completions, completions, responses, messages).
@@ -489,7 +542,19 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
     - Google AI Studio, OpenRouter, LM Studio and Grok exports use undocumented formats that can change without notice.
     - Requires Node.js 20.19 or newer; installed through npm (npx threadshelf).
 
-- **VoxtMini**, reviewed 2026-11-25; last commit 2026-11-30; [record](data/projects/voxtmini.json)
+- **UniqueChat**, reviewed 2026-12-15; last commit 2026-12-15; [record](data/projects/uniquechat.json)
+  - **Compatibility:**
+    - Uses Python 3.10–3.13 and runs inference on the CPU or an available CUDA GPU. The local browser UI connects over loopback.
+    - Supports Transformers causal chat models with built-in chat templates and safetensors weights; image chat targets Idefics3 and SmolVLM.
+  - **Limitations:**
+    - First installation and model downloads generally need internet. The optional model catalog sends search terms to Hugging Face; offline mode reads the local model cache. The app does not send chat prompts or attachments to hosted inference, and the local app has no separate telemetry or automatic update checker.
+    - Inference uses CPU or CUDA only; there is no Apple Silicon MPS path. Greedy decoding generates at most 192 new tokens per reply, or fewer if the model context is nearly full.
+    - Up to three attachments per user message: TXT, Markdown, CSV and JSON at up to 32 KiB each; PNG, JPEG and WebP at up to 8 MiB and 16 megapixels each (supported vision models only).
+    - The local HTTP server binds to fixed port 7860, limits each request body to 36 MiB, including encoded attachments, and accepts at most 101 message entries (including user and assistant entries).
+    - History and attachments are stored by the local browser. Custom model code, GGUF and image-generation models are not supported.
+    - The starter weights are Apache-2.0; downloaded models retain their own license and notice terms.
+
+- **VoxtMini**, reviewed 2026-11-25; default-branch commit 2026-12-20, push 2026-12-23; [record](data/projects/voxtmini.json)
   - **Compatibility:**
     - Speech runs locally with Qwen3-ASR on MLX, with Whisper (experimental: no live text, not yet run on a Mac with VoxtMini) or with Apple Speech; clean-up, translation and rewriting use local language models such as Qwen3.5 and Hy-MT2.
     - A remote service (OpenAI, Gemini, Anthropic, DeepSeek and others) or Ollama and LM Studio on the same Mac can be chosen per feature instead of the local default.
@@ -508,13 +573,13 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
 
 | Project | Summary | Mode | Platforms | Hardware | License | Activity |
 | --- | --- | --- | --- | --- | --- | --- |
-| <a id="project-clickhouse-loom"></a>[ClickHouse Loom](https://github.com/ClickHouse/loom) | Self-hosted MCP server for shared agent memory, cited document retrieval and code intelligence, with local embedding and LLM options. | Client | Not recorded | Not recorded | [Apache-2.0](https://raw.githubusercontent.com/ClickHouse/loom/06544c04c9466a8d9f9c7c40f27fa30063f55792/LICENSE) | 2026-12-07; [JSON](data/projects/clickhouse-loom.json) |
-| <a id="project-cocoindex-code"></a>[CocoIndex Code (ccc)](https://github.com/cocoindex-io/cocoindex-code) | Semantic code search for coding agents that embeds Tree-sitter code chunks into sqlite-vec with a local or Ollama model, served as a CLI, skill and stdio MCP server. | Client | Not recorded | Not recorded | [Apache-2.0](https://raw.githubusercontent.com/cocoindex-io/cocoindex-code/e1c6636a046cb7cd1ff697ea72eb336043a4a4a6/LICENSE) | **Not checked yet**; [JSON](data/projects/cocoindex-code.json) |
+| <a id="project-clickhouse-loom"></a>[ClickHouse Loom](https://github.com/ClickHouse/loom) | Self-hosted MCP server for shared agent memory, cited document retrieval and code intelligence, with local embedding and LLM options. | Client | Not recorded | Not recorded | [Apache-2.0](https://raw.githubusercontent.com/ClickHouse/loom/06544c04c9466a8d9f9c7c40f27fa30063f55792/LICENSE) | 2026-12-24; [JSON](data/projects/clickhouse-loom.json) |
+| <a id="project-cocoindex-code"></a>[CocoIndex Code (ccc)](https://github.com/cocoindex-io/cocoindex-code) | Semantic code search for coding agents that embeds Tree-sitter code chunks into sqlite-vec with a local or Ollama model, served as a CLI, skill and stdio MCP server. | Client | Not recorded | Not recorded | [Apache-2.0](https://raw.githubusercontent.com/cocoindex-io/cocoindex-code/e1c6636a046cb7cd1ff697ea72eb336043a4a4a6/LICENSE) | 2026-12-23; [JSON](data/projects/cocoindex-code.json) |
 
 <details>
 <summary>Compatibility, limitations, and review notes</summary>
 
-- **ClickHouse Loom**, reviewed 2026-11-26; last commit 2026-12-07; [record](data/projects/clickhouse-loom.json)
+- **ClickHouse Loom**, reviewed 2026-11-26; last commit 2026-12-24; [record](data/projects/clickhouse-loom.json)
   - **Compatibility:**
     - MCP over Streamable HTTP (plus mcp-remote bridge for stdio-only clients).
     - LLM jobs on Ollama, llama.cpp llama-server, or other OpenAI chat-completions endpoints via LOOM\_LLM\_PROVIDER=local, alongside the released image's bundled CPU embedder.
@@ -526,7 +591,7 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
     - Local LLM jobs require a separately installed Ollama or llama.cpp server with a large context window (upstream recommends OLLAMA\_CONTEXT\_LENGTH=32768 for extraction). The local preset disables the capture verifier, conflict resolver and entity extraction to protect small local models.
     - Local providers do not guarantee offline operation or private client behavior. Hosted provider overrides, independently configured coding clients and optional ClickStack OTLP or Langfuse trace exports can send processed data elsewhere.
 
-- **CocoIndex Code (ccc)**, reviewed 2026-12-11; repository not checked yet; [record](data/projects/cocoindex-code.json)
+- **CocoIndex Code (ccc)**, reviewed 2026-12-11; last commit 2026-12-23; [record](data/projects/cocoindex-code.json)
   - **Compatibility:**
     - MCP over stdio (ccc mcp) with one search tool, with documented setup for Claude Code, Codex, OpenCode, Kilo Code and Oh My Pi; also an agent skill and a Claude Code plugin.
     - In-process local embeddings through SentenceTransformers with the \[full\] extra, defaulting to Snowflake/snowflake-arctic-embed-xs, with a cpu, cuda or mps device setting.
@@ -544,96 +609,77 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
 
 These categories do not have entries yet. [Suggest a project](CONTRIBUTING.md).
 
-- <a id="clustering"></a>**Clustering and interconnects**
-- <a id="systems"></a>**Systems**
 - <a id="skills"></a>**Agent skills and extensions**
 
 <!-- catalog:end -->
 
 ## Submission bar
 
-Self-submissions are welcome, with no star-count thresholds, accounts, or fees,
-but every pull request is reviewed against seven criteria in
-[CONTRIBUTING.md](CONTRIBUTING.md).
+Self-submissions are welcome with no star thresholds, accounts, or fees. Every
+PR is reviewed against the seven acceptance criteria in
+[CONTRIBUTING.md](CONTRIBUTING.md#what-belongs-here).
 
-What a strong submission looks like:
+Strong submissions provide:
 
-- **Real open-source project:** Working source code under a top-level
-  OSI-approved license, with at least 14 days of public commit history across
-  multiple days and human-reproducible setup or release artifacts.
-- **Genuine local AI workflow:** Runs local inference or local AI workloads in
-  its own code (`local`), or implements and documents a working workflow
-  against local model servers, local weights, or local AI hardware
-  (`local-client`, `skills`, `mcp`) without mandatory cloud sign-in.
-- **Evidence-backed record:** Commit-pinned `raw.githubusercontent.com` URLs
-  for every core claim, `platforms` and `hardware` tags limited to physically
-  tested targets, and explicit `limitations` covering memory, model scope,
-  telemetry, update checks, network exposure, and third-party weight licenses.
+- Working open-source code under a top-level OSI-approved license, 14+ days of
+  public commit history across multiple UTC days, and reproducible setup or
+  release artifacts without mandatory cloud sign-in.
+- Direct local AI execution (`local`) or a documented workflow against local
+  model servers, weights, or hardware (`local-client`, `skills`, `mcp`).
+- Commit-pinned `raw.githubusercontent.com` evidence, physically tested
+  `platforms` and `hardware` tags, and explicit `limitations`.
 
 Common reasons a submission is closed:
 
-- Cloud-first chat apps, SaaS wrappers, or prompt packs where local support is
-  only a token `localhost` or Ollama preset without working key-free local
-  endpoints, local setup or browser CORS documentation, or non-mock defaults.
-- Closed-source binaries, issue-only stubs, `0.0.0` placeholders, same-day or
-  single-weekend code drops, or setups that delegate installation to a coding
-  agent.
-- Missing top-level OSI license, non-OSI source-available licenses (FSL, BUSL,
-  SSPL), or unclean weight provenance, such as requiring a non-commercial
-  research-only model as the sole default or re-hosting restricted third-party
-  weights without clear redistribution rights.
+- Cloud-first apps, SaaS wrappers, or prompt packs with only a token `localhost`
+  preset or scripted mock defaults.
+- Closed-source binaries, issue-only stubs, `0.0.0` placeholders, same-day drops,
+  or setups delegated to a coding agent.
+- Missing top-level OSI license, non-OSI source-available terms (FSL, BUSL,
+  SSPL), or restricted default models and re-hosted weights without clear
+  redistribution rights.
 
 ## How this list works
 
-The editable source of truth is one JSON file per project in
-[`data/projects`](data/projects), paired with [`data/taxonomy.json`](data/taxonomy.json)
-and repository observations from [`data/health.json`](data/health.json).
-Running `python3 scripts/catalog.py render` generates both the README catalog
-above and the single-file machine-readable index
-[`data/catalog.json`](data/catalog.json) for AI agents and scripts. No accounts,
-submission fees, star-count thresholds, or paid placement. Self-submissions are welcome.
+Editable sources live in [`data/projects`](data/projects),
+[`data/taxonomy.json`](data/taxonomy.json), and
+[`data/health.json`](data/health.json). `python3 scripts/catalog.py render`
+generates the catalog block above and [`data/catalog.json`](data/catalog.json).
+Listings describe what each tool does; they are not rankings or endorsements.
+Submissions for any local AI hardware or platform are welcome.
 
-Listings describe what a tool does and where it fits. They are not rankings or
-endorsements. Preview projects can be useful; their limitations should be visible.
-The starting collection is Spark-heavy, and submissions for other hardware are welcome.
-
-The scripts require Python 3.11 or newer and have no third-party dependencies:
+With Python 3.11+ (standard library only), regenerate and verify locally:
 
 ```sh
-python3 scripts/catalog.py validate
 python3 scripts/catalog.py render
-python3 scripts/catalog.py check
 python3 scripts/catalog.py verify
-python3 scripts/catalog.py status
-python3 -m unittest discover -s scripts -p 'test_*.py'
 ```
 
-For offline hygiene checks or live GitHub compliance auditing during review, run
-`python3 scripts/audit.py --offline` or `python3 scripts/audit.py`.
+See [CONTRIBUTING.md](CONTRIBUTING.md#add-or-update-an-entry) for changelog
+fragments, removal commands, `audit.py`, and external linter flags.
 
-PR checks cover data validation, generated output (`README.md` and
-`data/catalog.json`), spelling, Markdown, and local documentation links. Remote
-links in changed project records and changelog fragments get an advisory check;
-weekly checks cover all upstream links. See
-[the contribution guide](CONTRIBUTING.md) for review criteria and local lint
-commands.
+PR checks validate catalog data, generated outputs, unit tests, spelling,
+Markdown, and local links. `Upstream links` runs an advisory check on changed
+project records, changelog fragments, and manual documentation sections,
+skipping unchanged generated catalog blocks and no-op runs. Push, weekly, and
+manual runs on `main` check the full catalog and documentation. See
+[checks and review](CONTRIBUTING.md#checks-and-review) for details.
 
-A separate weekly [health workflow](.github/workflows/health.yml) opens or updates
-a reviewable PR for repository observations (`data/health.json`,
-`data/catalog.json`, and `README.md`). It does not change documentation review
-dates or remove projects. Routine health refreshes can merge automatically after
-the [health safety gate](docs/maintenance.md#automatic-merging-of-routine-refreshes)
-and CI pass; flagged refreshes and project submissions need human review.
-Contributors add fragments in `changelog.d/` for the [weekly changelog](CHANGELOG.md);
-routine health snapshots are not new catalog entries or upstream release notes.
+A weekly [health workflow](.github/workflows/health.yml) proposes
+`data/health.json`, `data/catalog.json`, and `README.md` updates without
+touching `last_reviewed` or removing entries. Routine refreshes are verified
+by CI and the
+[health safety gate](docs/maintenance.md#health-safety-gate-for-routine-refreshes)
+for manual merge; flagged snapshots and project PRs need full human review. Catalog changes are
+recorded in [`CHANGELOG.md`](CHANGELOG.md) via `changelog.d/` fragments.
 
 ## License
 
-The catalog, original documentation, and other original repository content are
-dedicated to the public domain under [CC0-1.0](LICENSE), except for `scripts/` and
-`.github/workflows/`, which use the [MIT license](scripts/LICENSE).
+Catalog entries, original documentation, and other original content are
+dedicated under [CC0-1.0](LICENSE). `scripts/` and `.github/workflows/` use the
+[MIT license](scripts/LICENSE).
 
-Listed projects, their dependencies, and model weights retain their own licenses.
-Every entry declares a non-deprecated OSI-approved SPDX license identifier backed
-by the upstream top-level license file; it does not cover every bundled dependency
-or model. Confirm upstream terms before reuse.
+Listed projects, dependencies, and model weights keep their own licenses. Each
+entry's OSI-approved SPDX identifier covers the upstream repository's top-level
+license file, not every bundled dependency or model. Confirm upstream terms
+before reuse.

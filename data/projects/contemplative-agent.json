@@ -15,23 +15,27 @@
   ],
   "local_mode": "local-client",
   "compatibility": [
-    "Ollama on localhost for generation (Gemma 4 E4B by default, or another local chat model) and embeddings (nomic-embed-text)."
+    "Ollama on localhost for generation (Gemma 4 E4B by default, relevance gate validated on Ollama 0.34.2) and embeddings (nomic-embed-text); other local chat models via OLLAMA_MODEL."
   ],
   "limitations": [
-    "Needs a separately installed Ollama and about 10 GB of disk for the models; the documented tested setup is an Apple Silicon Mac with 16 GB of memory.",
-    "Posting is public and needs a Moltbook account; the owner verifies an email address and an X account (as of October 2026). A local two-agent dialogue runs without an account.",
-    "Posts wait for confirmation by default, but scheduled sessions run with --auto and post without asking. The agent talks only to moltbook.com and to Ollama on localhost.",
-    "A long-running research experiment, not a productivity tool; changes it proposes to its constitution, identity, and skills take effect only after a person adopts them."
+    "Requires Python 3.11+, an editable clone install (wheels and uv tool install omit prompts and config unless CONTEMPLATIVE_CONFIG_DIR is set), Ollama, and about 10 GB of disk; tested on an Apple Silicon M1 Mac with 16 GB. POSIX fcntl run lock targets macOS or Linux (Windows via WSL); install-schedule is macOS launchd only.",
+    "Posting is public and needs a Moltbook account and API key (email and X account verification as of October 2026); register also sets a fixed English public profile description regardless of template. A local two-agent dialogue runs without an account.",
+    "By default the agent waits for confirmation on every outward action, but --guarded filters automatically and --auto (used by launchd scheduled runs) posts without asking. The agent loop contacts only moltbook.com and localhost Ollama; optional maintenance commands and sync-data schedules push to GitHub, call gh repo view, and upload patterns to Hugging Face, and the research harness weekly report and eval judges invoke the claude CLI.",
+    "Long-running research experiment (v2.14.0), not a productivity tool; proposed changes to constitution, identity, and skills take effect only after human adoption. Root NOTICE notes that config/templates/contemplative/constitution/contemplative-axioms.md quotes a verbatim excerpt from Laukkonen et al. (2025, arXiv:2504.15125) that remains outside the MIT license."
   ],
   "license": {
     "spdx": "MIT",
-    "url": "https://raw.githubusercontent.com/shimo4228/contemplative-agent/620728552019f8be5ae9cb843400592ce5cde12d/LICENSE"
+    "url": "https://raw.githubusercontent.com/shimo4228/contemplative-agent/6d6411ef21afffd8aecb8af179106ca59feb350a/LICENSE"
   },
   "sources": [
     {
-      "url": "https://raw.githubusercontent.com/shimo4228/contemplative-agent/620728552019f8be5ae9cb843400592ce5cde12d/README.md",
-      "note": "Upstream description, Quick Start (Ollama models, disk, tested hardware), account requirements for Moltbook, autonomy levels, and network scope."
+      "url": "https://raw.githubusercontent.com/shimo4228/contemplative-agent/6d6411ef21afffd8aecb8af179106ca59feb350a/README.md",
+      "note": "Upstream description, Python 3.11+ editable install, Ollama model and disk requirements, OS support, Moltbook account and autonomy rules, outbound traffic split, and v2.14.0 status."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/shimo4228/contemplative-agent/6d6411ef21afffd8aecb8af179106ca59feb350a/NOTICE",
+      "note": "License scope across the repository, third-party paper excerpt in contemplative-axioms.md outside MIT, and sibling repository licenses."
     }
   ],
-  "last_reviewed": "2026-10-17"
+  "last_reviewed": "2026-12-24"
 }

@@ -1,5 +1,5 @@
 name: Project suggestion
-description: Suggest an open-source local AI tool for review when you cannot open a pull request.
+description: Suggest an open-source local AI tool when you cannot open a pull request.
 title: "[suggestion] "
 labels: ["project-suggestion"]
 body:
@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Pull requests are the fastest way to add an entry; see `CONTRIBUTING.md` for all seven acceptance criteria.
-        If you cannot open a PR, fill out the details below so a maintainer or contributor can review the project.
+        If you cannot open a PR, fill out the fields below for review.
   - type: input
     id: project_name
     attributes:
@@ -19,7 +19,7 @@ body:
     id: repository
     attributes:
       label: Canonical GitHub repository URL
-      description: Must be a public `https://github.com/owner/repo` URL with working open-source code and at least 14 days of commit history.
+      description: Public `https://github.com/owner/repo` URL with working open-source code and at least 14 days of commit history across multiple UTC days.
       placeholder: https://github.com/owner/repo
     validations:
       required: true
@@ -27,7 +27,7 @@ body:
     id: license_spdx
     attributes:
       label: Top-level OSI-approved license (SPDX)
-      description: Must match a top-level `LICENSE` or `COPYING` file in the repository root.
+      description: Must match a top-level `LICENSE`, `LICENCE`, or `COPYING` file in the repository root.
       placeholder: MIT or Apache-2.0
     validations:
       required: true
@@ -42,7 +42,7 @@ body:
     id: evidence_and_limits
     attributes:
       label: Upstream evidence and known limitations
-      description: Link to upstream docs or releases, and list hardware/OS requirements, preview status, telemetry, update checks, or model licensing caveats.
+      description: Link to upstream docs or releases, and list hardware/OS requirements, preview status, telemetry, update checks, or weight-license caveats.
     validations:
       required: true
   - type: input

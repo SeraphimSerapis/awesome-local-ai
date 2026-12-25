@@ -5,6 +5,38 @@ Monday in UTC. Contributors add a fragment in `changelog.d/` with their catalog
 PR, and maintainers compile fragments into weekly sections with
 `python3 scripts/catalog.py changelog`.
 
+## Week of 2026-12-21
+
+### Updated
+
+- Refreshed commit-pinned evidence, review dates, and upstream documentation notes for 15 entries (contemplative-agent, deepseek-harness, dwarfstar, llama-benchy, mlx-serve, oh-my-pi, omlx, pi, spark-doctor, spark-vllm-docker, sparkdash, splash, strata, tensorfold, and tool-eval-bench).
+- Surfaced developer-preview and default-on telemetry caveats in [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness), marked upstream-documented unverified platform targets on [Strata](https://github.com/Niko1221/Strata), [TensorFold](https://github.com/ashhart/TensorFold), and [mlx-serve](https://github.com/ddalcu/mlx-serve), and pruned retired taxonomy IDs (`clustering`, `systems`, `diagnose-systems`, `validate-inference-configs`) while merging diagnostics into `monitor-systems`.
+
+## Week of 2026-12-14
+
+### Added
+
+- [UniqueChat](https://github.com/uniqueopensource/uniquechat), local browser chat for downloaded Hugging Face models.
+
+## Week of 2026-12-07
+
+### Added
+
+- [AX Engine SGLang](https://github.com/defai-digital/ax-engine-sglang), adds speculative decoding and recurrent-state replay to a local SGLang server on supported NVIDIA GPUs.
+- [CocoIndex Code](https://github.com/cocoindex-io/cocoindex-code), semantic code search for coding agents with local SentenceTransformers or Ollama embeddings, served as a CLI, skill and stdio MCP server.
+- [EIE](https://github.com/ELYNE-CORP/EIE), a local GGUF inference server with chat, embeddings and experimental expert-weight streaming.
+- [Plainsay](https://github.com/conrader/plainsay), native macOS menu bar dictation app running WhisperKit or FluidAudio Parakeet locally on Apple Silicon.
+
+### Updated
+
+- [EIE](https://github.com/ELYNE-CORP/EIE): record tested desktop hardware and Android devices, including Hexagon and Adreno, with pinned evidence and per-configuration limits.
+
+## Week of 2026-11-30
+
+### Added
+
+- [Knovum](https://github.com/madebyzan/knovum), a desktop knowledge workspace with on-device transcription, embedding and OCR over whisper.cpp, Qwen3 and Candle, plus a loopback MCP server, for macOS and Windows.
+
 ## Week of 2026-11-23
 
 ### Added

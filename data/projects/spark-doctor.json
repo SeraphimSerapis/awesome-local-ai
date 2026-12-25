@@ -5,7 +5,7 @@
   "description": "Collect DGX Spark diagnostics and explain likely system, runtime, network, and recipe problems from local evidence.",
   "category": "monitoring",
   "use_cases": [
-    "diagnose-systems"
+    "monitor-systems"
   ],
   "platforms": [
     "linux"
@@ -15,21 +15,21 @@
   ],
   "local_mode": "local",
   "compatibility": [
-    "DGX Spark system and Docker diagnostics; JSON and Markdown reports."
+    "DGX Spark system, GPU, Docker, kernel log, and recipe diagnostics; JSON, Markdown, forum, and GitHub reports."
   ],
   "limitations": [
-    "Read-only diagnostics, not automatic repairs; requires Python 3.11 or newer.",
-    "Review and anonymize diagnostic reports before sharing them."
+    "Read-only diagnostics with no telemetry or automatic repairs; requires Python 3.11 or newer and inspects only local Unix Docker sockets.",
+    "Reports are anonymized by default and saved owner-only (0600), but automatic redaction cannot catch every secret; review before sharing, especially with --include-sensitive-data or --include-logs."
   ],
   "license": {
     "spdx": "MIT",
-    "url": "https://raw.githubusercontent.com/joeynyc/spark-doctor/e50a14faf5fed4a9f202663451db92da34979298/LICENSE"
+    "url": "https://raw.githubusercontent.com/joeynyc/spark-doctor/eff229e1912230275d7e130e497607c1dd4fcfa2/LICENSE"
   },
   "sources": [
     {
-      "url": "https://raw.githubusercontent.com/joeynyc/spark-doctor/e50a14faf5fed4a9f202663451db92da34979298/README.md",
-      "note": "Upstream description, setup, and documented requirements."
+      "url": "https://raw.githubusercontent.com/joeynyc/spark-doctor/eff229e1912230275d7e130e497607c1dd4fcfa2/README.md",
+      "note": "Upstream description, Python 3.11 requirement, no-telemetry policy, report formats, local-only Docker checks, and privacy redaction details."
     }
   ],
-  "last_reviewed": "2026-10-10"
+  "last_reviewed": "2026-12-24"
 }

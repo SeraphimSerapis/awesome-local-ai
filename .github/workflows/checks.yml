@@ -12,6 +12,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   catalog:
     name: Catalog / ${{ matrix.os }} / Python ${{ matrix.python }}
@@ -28,12 +32,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          fetch-depth: ${{ github.event_name != 'pull_request' && 1 || 0 }}
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
-      - run: python scripts/catalog.py check
+      - name: Check catalog and generated outputs
+        if: github.event_name != 'pull_request'
+        run: python scripts/catalog.py check
       - name: Check PR taxonomy additions
         if: github.event_name == 'pull_request'
         shell: bash
@@ -69,28 +75,58 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          fetch-depth: ${{ github.event_name != 'pull_request' && 1 || 0 }}
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
-      - name: Collect changed project links
+      - name: Collect changed project links and Markdown
+        id: collect
         if: github.event_name == 'pull_request'
+        shell: bash
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: python scripts/catalog.py links --base-ref "$BASE_SHA" > .catalog-links.txt
+          PR_MD_DIR: ${{ runner.temp }}/pr-md
+        run: |
+          rm -rf "$PR_MD_DIR"
+          python scripts/catalog.py links --base-ref "$BASE_SHA" --markdown-dir "$PR_MD_DIR" > .catalog-links.txt
+          has_links=false
+          has_md=false
+          targets=""
+          if [[ -s .catalog-links.txt ]]; then
+            has_links=true
+            targets=".catalog-links.txt"
+          fi
+          if [[ -d "$PR_MD_DIR" ]] && [[ -n "$(find "$PR_MD_DIR" -type f -name '*.md' -print -quit)" ]]; then
+            has_md=true
+            targets="${targets:+$targets }\"\$RUNNER_TEMP/pr-md/**/*.md\""
+          fi
+          if [[ "$has_links" == "true" || "$has_md" == "true" ]]; then
+            has_targets=true
+          else
+            has_targets=false
+          fi
+          {
+            echo "has_links=$has_links"
+            echo "has_md=$has_md"
+            echo "has_targets=$has_targets"
+            echo "targets=$targets"
+          } >> "$GITHUB_OUTPUT"
       - name: Collect all project links
         if: github.event_name != 'pull_request'
         run: python scripts/catalog.py links > .catalog-links.txt
       - name: Check changed upstream and documentation links (advisory)
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && steps.collect.outputs.has_targets == 'true'
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2
         with:
           lycheeVersion: v0.24.2
-          args: --config .lychee.toml .catalog-links.txt './**/*.md'
+          args: --config .lychee.toml --hidden --scheme https --scheme http ${{ steps.collect.outputs.targets }}
           fail: false
           failIfEmpty: false
           token: ${{ github.token }}
+      - name: Skip upstream link check when no targets changed
+        if: github.event_name == 'pull_request' && steps.collect.outputs.has_targets != 'true'
+        run: echo "No changed project URLs or Markdown files to check."
       - name: Check all upstream and documentation links
         if: github.event_name != 'pull_request'
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2
