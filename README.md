@@ -59,6 +59,7 @@ commit date, last push, archived or disabled flags, and redirects). See
   [Strata](#project-strata),
   [TandemEngine (TandemLLM)](#project-tandemllm),
   [TensorFold](#project-tensorfold),
+  [Tingo (听过)](#project-tingo),
   [vLLM Windows Build](#project-vllm-windows-build),
   [VoxtMini](#project-voxtmini)
 - **Connect a coding agent to a local model:**
@@ -456,6 +457,7 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
 | <a id="project-off-grid-ai"></a>[Off Grid AI](https://github.com/off-grid-ai/OGAD) | Desktop app for local chat with text and vision models, image generation, speech-to-text and text-to-speech, plus a local OpenAI-compatible API. | Local | macOS, Windows, Linux | Apple Silicon, CPU | [AGPL-3.0-only](https://raw.githubusercontent.com/off-grid-ai/OGAD/312b8f45ef6afdd2bff3f7be130b4d0a23124bc8/LICENSE) | 2026-12-22; [JSON](data/projects/off-grid-ai.json) |
 | <a id="project-plainsay"></a>[Plainsay](https://github.com/conrader/plainsay) | Native macOS menu bar dictation app for Apple Silicon that transcribes speech on device with WhisperKit or FluidAudio Parakeet and inserts text at the cursor. | Local | macOS | Apple Silicon | [MIT](https://raw.githubusercontent.com/conrader/plainsay/c1fad8da6491c3953ca0eb75f5b3f6c9af814bc6/LICENSE) | 2026-12-13; [JSON](data/projects/plainsay.json) |
 | <a id="project-threadshelf"></a>[ThreadShelf](https://github.com/ChrystianSchutz/ThreadShelf) | Index ChatGPT, Claude, Google AI Studio, OpenRouter, LM Studio and Grok exports locally for semantic and exact search, then continue old threads with local GGUF models. | Local | Linux, macOS, Windows | CPU | [MIT](https://raw.githubusercontent.com/ChrystianSchutz/ThreadShelf/f13b721561305c3b040dc701ce86553ec36c4447/LICENSE) | 2026-12-10; [JSON](data/projects/threadshelf.json) |
+| <a id="project-tingo"></a>[Tingo (听过)](https://github.com/tancheng33/tingo) | Tingo transcribes Mandarin and English meetings locally, separates speakers and links action items to the original audio. | Local | macOS | Apple Silicon | [MIT](https://raw.githubusercontent.com/tancheng33/tingo/d52a2df1ffb8b4dcc3d9b7a9e327680f8480828b/LICENSE) | **Not checked yet**; [JSON](data/projects/tingo.json) |
 | <a id="project-uniquechat"></a>[UniqueChat](https://github.com/uniqueopensource/uniquechat) | Local Python chat app for downloaded Hugging Face models, with a browser interface for text and image attachments. | Local | Not recorded | Not recorded | [MIT](https://raw.githubusercontent.com/uniqueopensource/uniquechat/7127c3faca62b9a80b64dc22d4d4ae6d839fb844/LICENSE) | 2026-12-15; [JSON](data/projects/uniquechat.json) |
 | <a id="project-voxtmini"></a>[VoxtMini](https://github.com/hehehai/VoxtMini) | macOS voice input: press a shortcut in any app, speak, and local Qwen3-ASR models on MLX (Whisper experimental) type, translate or rewrite the text at your cursor. | Local | macOS | Apple Silicon | [Apache-2.0](https://raw.githubusercontent.com/hehehai/VoxtMini/50cb2cc85169aea88032185db2917e91e3d04bdd/LICENSE) | 2026-12-20; [JSON](data/projects/voxtmini.json) |
 
@@ -541,6 +543,18 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
     - Optional OpenRouter generation is off-device: it sends the selected conversation history and prompt to OpenRouter and the routed provider.
     - Google AI Studio, OpenRouter, LM Studio and Grok exports use undocumented formats that can change without notice.
     - Requires Node.js 20.19 or newer; installed through npm (npx threadshelf).
+
+- **Tingo (听过)**, reviewed 2026-12-26; repository not checked yet; [record](data/projects/tingo.json)
+  - **Compatibility:**
+    - The desktop engine runs X-ASR zh-en with sherpa-onnx.
+    - A local Ollama model can turn the transcript into minutes.
+  - **Limitations:**
+    - The desktop app downloads about 645 MB of speech models before offline transcription. X-ASR zh-en, Silero VAD and CAM++ weights have separate upstream terms.
+    - Mac support starts at macOS 13 on Apple silicon. Capturing both sides of a call requires macOS 15 or later, microphone access and Screen & System Audio Recording permission.
+    - The unsigned installer targets x64 Windows 10 version 1809 or later and Windows 11. Only macOS was tested on physical hardware for this entry.
+    - The desktop server listens on loopback. The project reports no analytics or telemetry. The app checks GitHub for updates.
+    - Offline minutes need a separate local language model. Selecting a cloud model sends transcript text, including names, to that provider.
+    - Speaker labels may need correction. Voice memory is off by default. Get consent before saving a voice and verify name suggestions against the audio. Deleting a meeting keeps saved voice profiles.
 
 - **UniqueChat**, reviewed 2026-12-15; last commit 2026-12-15; [record](data/projects/uniquechat.json)
   - **Compatibility:**
