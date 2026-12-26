@@ -1,0 +1,78 @@
+{
+  "id": "decisiongator",
+  "name": "DecisionGator",
+  "repository": "https://github.com/CarlFreeAiEngineer/DecisionGator",
+  "description": "Offline library with a small built-in model that answers yes/no questions about English text, or picks one option from a list, with a probability.",
+  "category": "inference",
+  "use_cases": [
+    "serve-models"
+  ],
+  "platforms": [
+    "linux",
+    "macos",
+    "windows"
+  ],
+  "hardware": [
+    "apple-silicon",
+    "cpu"
+  ],
+  "local_mode": "local",
+  "compatibility": [
+    "Exposes is_yes(text, question) and choose(text, question, options) as packages for Python, Java, TypeScript/JavaScript (Node.js) and C#, and as a C library with a header. Rust and Go are covered by examples that call that C library (C ABI and cgo), not by packages of their own. A WebAssembly build runs in desktop browsers.",
+    "Runs a DeBERTa-v3-large model (435M parameters, mixed 4-bit and 8-bit weights, about 578 MB) on the CPU inside the application process, with no network, API key or telemetry."
+  ],
+  "limitations": [
+    "Total input is capped at 256 tokens, counting content, question, criteria and special tokens together. Longer input returns an explicit error; it is not truncated.",
+    "All three native bundles (macOS arm64, Windows x64, Linux x64) are marked 'experimental native prototype' in their manifests.",
+    "OS and runtime floors: macOS 13.3+ (the Python wheel targets macOS 14+), Linux with glibc 2.34+, and Windows x64 with the Microsoft Visual C++ 2015-2022 x64 Redistributable. Tested on macOS 26.6.2 (Apple silicon), Windows 11 x64 and one Linux x64 machine with glibc 2.44; other systems are untested.",
+    "Browser tests ran in Chromium, Firefox and Playwright's WebKit build, not in the installed Safari application. Mobile browsers are untested.",
+    "The 0.4.0 and 0.4.1 weights derive from MoritzLaurer/deberta-v3-large-zeroshot-v2.0, the variant without '-c'. Its model card declares MIT but warns that its training data includes datasets with non-commercial licenses, and recommends the '-c' variant for strict commercial or legal requirements.",
+    "notices/README.md says the inventory of bundled ONNX Runtime and Rust crate notices is not a completed release audit.",
+    "English text only. Accuracy was 90.6% (435 of 480) on held-out synthetic, machine-written yes/no tests. On public human-labeled samples of 500 each it was 95.8% on SMS spam, 91.2% on movie reviews and 79.4% on offensive tweets; some of the spam and review data was in the base model's training.",
+    "A GitHub release (v0.4.1) carries the three Python wheels. It is not on PyPI, npm or Maven Central. Other bundles are fetched from DecisionGator.com with a script in the repository, or built from source with Rust.",
+    "A running process holds about 1.5 GB. Quantized arithmetic can give a different answer on a borderline case on different processors."
+  ],
+  "license": {
+    "spdx": "Apache-2.0",
+    "url": "https://raw.githubusercontent.com/CarlFreeAiEngineer/DecisionGator/0dccf8d713443cfe0011b8d7850df24f2f5749c1/LICENSE"
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/CarlFreeAiEngineer/DecisionGator/0dccf8d713443cfe0011b8d7850df24f2f5749c1/README.md",
+      "note": "Functions, languages, platforms, offline operation without telemetry, model size and base model, setup steps."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/CarlFreeAiEngineer/DecisionGator/0dccf8d713443cfe0011b8d7850df24f2f5749c1/reports/accuracy-v4.1.md",
+      "note": "Accuracy of 435 of 480 on held-out synthetic yes/no tests, size and memory."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/CarlFreeAiEngineer/DecisionGator/0dccf8d713443cfe0011b8d7850df24f2f5749c1/reports/public-benchmarks-v4.1.md",
+      "note": "Accuracy on public human-labeled samples, and which of them the base model saw in training."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/CarlFreeAiEngineer/DecisionGator/0dccf8d713443cfe0011b8d7850df24f2f5749c1/released/README.md",
+      "note": "Per-platform bundles, OS and runtime floors, what was tested on each platform, and the untested scope."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/CarlFreeAiEngineer/DecisionGator/0dccf8d713443cfe0011b8d7850df24f2f5749c1/released/linux-x64/manifest.json",
+      "note": "max_tokens of 256 and the experimental native prototype status; the macOS and Windows manifests carry the same status."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/CarlFreeAiEngineer/DecisionGator/0dccf8d713443cfe0011b8d7850df24f2f5749c1/specs/behavior.md",
+      "note": "Input contract, including the error returned for input over the token limit."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/CarlFreeAiEngineer/DecisionGator/0dccf8d713443cfe0011b8d7850df24f2f5749c1/code/README.md",
+      "note": "Building the native library from source with Rust."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/CarlFreeAiEngineer/DecisionGator/0dccf8d713443cfe0011b8d7850df24f2f5749c1/reports/browser-webassembly.md",
+      "note": "Browser test setup, including Playwright WebKit rather than installed Safari."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/CarlFreeAiEngineer/DecisionGator/0dccf8d713443cfe0011b8d7850df24f2f5749c1/notices/README.md",
+      "note": "Base checkpoint, its training-data license caveat, and the unfinished audit of bundled notices."
+    }
+  ],
+  "last_reviewed": "2026-12-25"
+}

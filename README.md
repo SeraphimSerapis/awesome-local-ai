@@ -43,6 +43,7 @@ commit date, last push, archived or disabled flags, and redirects). See
 - **Run a model on my hardware:**
   [AudioSmith](#project-audiosmith),
   [AX Engine SGLang](#project-ax-engine-sglang),
+  [DecisionGator](#project-decisiongator),
   [DwarfStar / ds4](#project-dwarfstar),
   [EIE — Elyne Inference Engine](#project-eie),
   [Kapitsa](#project-kapitsa),
@@ -133,6 +134,7 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
 | Project | Summary | Mode | Platforms | Hardware | License | Activity |
 | --- | --- | --- | --- | --- | --- | --- |
 | <a id="project-ax-engine-sglang"></a>[AX Engine SGLang](https://github.com/defai-digital/ax-engine-sglang) | Add model-specific speculative decoding and recurrent-state replay to a local SGLang server on compatible NVIDIA GPUs. | Local | Linux | NVIDIA GPU | [Apache-2.0](https://raw.githubusercontent.com/defai-digital/ax-engine-sglang/16bc3411c3932c6b273f9ec220913659056cd0cd/LICENSE) | 2026-12-23; [JSON](data/projects/ax-engine-sglang.json) |
+| <a id="project-decisiongator"></a>[DecisionGator](https://github.com/CarlFreeAiEngineer/DecisionGator) | Offline library with a small built-in model that answers yes/no questions about English text, or picks one option from a list, with a probability. | Local | Linux, macOS, Windows | Apple Silicon, CPU | [Apache-2.0](https://raw.githubusercontent.com/CarlFreeAiEngineer/DecisionGator/0dccf8d713443cfe0011b8d7850df24f2f5749c1/LICENSE) | **Not checked yet**; [JSON](data/projects/decisiongator.json) |
 | <a id="project-dwarfstar"></a>[DwarfStar / ds4](https://github.com/antirez/ds4) | Run a focused native inference engine and coding agent for selected large models on consumer hardware. | Local | macOS, Linux | Apple Silicon, NVIDIA GPU, AMD GPU, DGX Spark / GB10 | [MIT](https://raw.githubusercontent.com/antirez/ds4/dd23541a2df726dae82fbba1cbb4fb233a6e5f02/LICENSE) | 2026-12-19; [JSON](data/projects/dwarfstar.json) |
 | <a id="project-eie"></a>[EIE — Elyne Inference Engine](https://github.com/ELYNE-CORP/EIE) | C++ GGUF inference server for local chat, embeddings and optional multi-model execution, with experimental MoE expert-weight streaming. | Local | Windows, macOS | CPU, NVIDIA GPU, AMD GPU, Apple Silicon | [Apache-2.0](https://raw.githubusercontent.com/ELYNE-CORP/EIE/b21d3fe067a1c676a24311b29e7a0476e55f9ce3/LICENSE) | 2026-12-09; [JSON](data/projects/eie.json) |
 | <a id="project-kapitsa"></a>[Kapitsa](https://github.com/nace-ai/kapitsa) | Serve Qwen, Nemotron, Flint and Clover models on Apple Silicon with a native C++ engine on Metal kernels and the Neural Engine, without an MLX or llama.cpp runtime. | Local | macOS | Apple Silicon | [Apache-2.0](https://raw.githubusercontent.com/nace-ai/kapitsa/95a0a552fab5c359dd91b716e9936918d436d713/LICENSE) | 2026-12-22; [JSON](data/projects/kapitsa.json) |
@@ -160,6 +162,21 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
     - On Jetson Thor, the 32-node tree matched stock DFlash2 block 16 on 2 of 20 requests at each of 1, 2, 4 and 8 concurrent clients. Block-8 replay matched stock DFlash2 block 8 on 18 of 20 requests at eight clients.
     - Adaptive tree sizing (AX\_BTREE\_NODES\_BY\_BATCH=adaptive), static chain width by batch size (AX\_CHAIN\_WIDTH\_BY\_BATCH), and adaptive chain width (AX\_POLICY\_MODE=adaptive) are experimental opt-ins.
     - The package NOTICE attributes code to DForkTree v0.1.0 and SGLang under Apache-2.0 and to Flash Linear Attention under MIT.
+
+- **DecisionGator**, reviewed 2026-12-25; repository not checked yet; [record](data/projects/decisiongator.json)
+  - **Compatibility:**
+    - Exposes is\_yes(text, question) and choose(text, question, options) as packages for Python, Java, TypeScript/JavaScript (Node.js) and C#, and as a C library with a header. Rust and Go are covered by examples that call that C library (C ABI and cgo), not by packages of their own. A WebAssembly build runs in desktop browsers.
+    - Runs a DeBERTa-v3-large model (435M parameters, mixed 4-bit and 8-bit weights, about 578 MB) on the CPU inside the application process, with no network, API key or telemetry.
+  - **Limitations:**
+    - Total input is capped at 256 tokens, counting content, question, criteria and special tokens together. Longer input returns an explicit error; it is not truncated.
+    - All three native bundles (macOS arm64, Windows x64, Linux x64) are marked 'experimental native prototype' in their manifests.
+    - OS and runtime floors: macOS 13.3+ (the Python wheel targets macOS 14+), Linux with glibc 2.34+, and Windows x64 with the Microsoft Visual C++ 2015-2022 x64 Redistributable. Tested on macOS 26.6.2 (Apple silicon), Windows 11 x64 and one Linux x64 machine with glibc 2.44; other systems are untested.
+    - Browser tests ran in Chromium, Firefox and Playwright's WebKit build, not in the installed Safari application. Mobile browsers are untested.
+    - The 0.4.0 and 0.4.1 weights derive from MoritzLaurer/deberta-v3-large-zeroshot-v2.0, the variant without '-c'. Its model card declares MIT but warns that its training data includes datasets with non-commercial licenses, and recommends the '-c' variant for strict commercial or legal requirements.
+    - notices/README.md says the inventory of bundled ONNX Runtime and Rust crate notices is not a completed release audit.
+    - English text only. Accuracy was 90.6% (435 of 480) on held-out synthetic, machine-written yes/no tests. On public human-labeled samples of 500 each it was 95.8% on SMS spam, 91.2% on movie reviews and 79.4% on offensive tweets; some of the spam and review data was in the base model's training.
+    - A GitHub release (v0.4.1) carries the three Python wheels. It is not on PyPI, npm or Maven Central. Other bundles are fetched from DecisionGator.com with a script in the repository, or built from source with Rust.
+    - A running process holds about 1.5 GB. Quantized arithmetic can give a different answer on a borderline case on different processors.
 
 - **DwarfStar / ds4**, reviewed 2026-12-24; last commit 2026-12-19; [record](data/projects/dwarfstar.json)
   - **Compatibility:**
