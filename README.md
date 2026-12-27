@@ -60,6 +60,7 @@ commit date, last push, archived or disabled flags, and redirects). See
   [TandemEngine (TandemLLM)](#project-tandemllm),
   [TensorFold](#project-tensorfold),
   [vLLM Windows Build](#project-vllm-windows-build),
+  [VoType](#project-votype),
   [VoxtMini](#project-voxtmini)
 - **Connect a coding agent to a local model:**
   [DeepSeek Harness](#project-deepseek-harness),
@@ -457,6 +458,7 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
 | <a id="project-plainsay"></a>[Plainsay](https://github.com/conrader/plainsay) | Native macOS menu bar dictation app for Apple Silicon that transcribes speech on device with WhisperKit or FluidAudio Parakeet and inserts text at the cursor. | Local | macOS | Apple Silicon | [MIT](https://raw.githubusercontent.com/conrader/plainsay/c1fad8da6491c3953ca0eb75f5b3f6c9af814bc6/LICENSE) | 2026-12-13; [JSON](data/projects/plainsay.json) |
 | <a id="project-threadshelf"></a>[ThreadShelf](https://github.com/ChrystianSchutz/ThreadShelf) | Index ChatGPT, Claude, Google AI Studio, OpenRouter, LM Studio and Grok exports locally for semantic and exact search, then continue old threads with local GGUF models. | Local | Linux, macOS, Windows | CPU | [MIT](https://raw.githubusercontent.com/ChrystianSchutz/ThreadShelf/f13b721561305c3b040dc701ce86553ec36c4447/LICENSE) | 2026-12-10; [JSON](data/projects/threadshelf.json) |
 | <a id="project-uniquechat"></a>[UniqueChat](https://github.com/uniqueopensource/uniquechat) | Local Python chat app for downloaded Hugging Face models, with a browser interface for text and image attachments. | Local | Not recorded | Not recorded | [MIT](https://raw.githubusercontent.com/uniqueopensource/uniquechat/7127c3faca62b9a80b64dc22d4d4ae6d839fb844/LICENSE) | 2026-12-15; [JSON](data/projects/uniquechat.json) |
+| <a id="project-votype"></a>[VoType](https://github.com/stillcuriouscat/votype) | Offline voice typing for Ubuntu on Xorg: press a hotkey, speak Chinese, English or both, and the words appear at your cursor. | Local | Linux | CPU | [MIT](https://raw.githubusercontent.com/stillcuriouscat/votype/40c80d1e0ce9fd5d22666b794f7de1ce847ee2bf/LICENSE) | **Not checked yet**; [JSON](data/projects/votype.json) |
 | <a id="project-voxtmini"></a>[VoxtMini](https://github.com/hehehai/VoxtMini) | macOS voice input: press a shortcut in any app, speak, and local Qwen3-ASR models on MLX (Whisper experimental) type, translate or rewrite the text at your cursor. | Local | macOS | Apple Silicon | [Apache-2.0](https://raw.githubusercontent.com/hehehai/VoxtMini/50cb2cc85169aea88032185db2917e91e3d04bdd/LICENSE) | 2026-12-20; [JSON](data/projects/voxtmini.json) |
 
 <details>
@@ -553,6 +555,17 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
     - The local HTTP server binds to fixed port 7860, limits each request body to 36 MiB, including encoded attachments, and accepts at most 101 message entries (including user and assistant entries).
     - History and attachments are stored by the local browser. Custom model code, GGUF and image-generation models are not supported.
     - The starter weights are Apache-2.0; downloaded models retain their own license and notice terms.
+
+- **VoType**, reviewed 2026-12-27; repository not checked yet; [record](data/projects/votype.json)
+  - **Compatibility:**
+    - Runs the SenseVoice speech model through FunASR on the CPU, with no graphics card needed.
+    - Installs from source with install.sh on Ubuntu 22.04 and 24.04.
+  - **Limitations:**
+    - Needs an Xorg session; Wayland is not supported.
+    - Downloads about 1.5 GB once (the speech model is about 900 MB) and uses about 2.5 GB of memory while running.
+    - SenseVoiceSmall weights are under the FunASR model license.
+    - Dictated sentences are kept in ~/.config/voice-input until you delete them.
+    - Optional AI clean-up sends the text of longer sentences to your own server; it is off by default.
 
 - **VoxtMini**, reviewed 2026-11-25; default-branch commit 2026-12-20, push 2026-12-23; [record](data/projects/voxtmini.json)
   - **Compatibility:**

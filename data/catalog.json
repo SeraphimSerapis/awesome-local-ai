@@ -2598,6 +2598,67 @@
       "health_flags": []
     },
     {
+      "id": "votype",
+      "name": "VoType",
+      "repository": "https://github.com/stillcuriouscat/votype",
+      "description": "Offline voice typing for Ubuntu on Xorg: press a hotkey, speak Chinese, English or both, and the words appear at your cursor.",
+      "category": "applications",
+      "use_cases": [
+        "serve-models"
+      ],
+      "platforms": [
+        "linux"
+      ],
+      "hardware": [
+        "cpu"
+      ],
+      "local_mode": "local",
+      "compatibility": [
+        "Runs the SenseVoice speech model through FunASR on the CPU, with no graphics card needed.",
+        "Installs from source with install.sh on Ubuntu 22.04 and 24.04."
+      ],
+      "limitations": [
+        "Needs an Xorg session; Wayland is not supported.",
+        "Downloads about 1.5 GB once (the speech model is about 900 MB) and uses about 2.5 GB of memory while running.",
+        "SenseVoiceSmall weights are under the FunASR model license.",
+        "Dictated sentences are kept in ~/.config/voice-input until you delete them.",
+        "Optional AI clean-up sends the text of longer sentences to your own server; it is off by default."
+      ],
+      "license": {
+        "spdx": "MIT",
+        "url": "https://raw.githubusercontent.com/stillcuriouscat/votype/40c80d1e0ce9fd5d22666b794f7de1ce847ee2bf/LICENSE"
+      },
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/stillcuriouscat/votype/40c80d1e0ce9fd5d22666b794f7de1ce847ee2bf/README.md",
+          "note": "Ubuntu and Xorg requirement, install steps, offline use, mixed Chinese and English, hardware, stored files and optional clean-up."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/stillcuriouscat/votype/40c80d1e0ce9fd5d22666b794f7de1ce847ee2bf/requirements.txt",
+          "note": "FunASR dependency."
+        }
+      ],
+      "last_reviewed": "2026-12-27",
+      "record_path": "data/projects/votype.json",
+      "labels": {
+        "category": "Applications and model management",
+        "local_mode": "Local workload",
+        "use_cases": [
+          "Run a model on my hardware"
+        ],
+        "platforms": [
+          "Linux"
+        ],
+        "hardware": [
+          "CPU"
+        ]
+      },
+      "health": null,
+      "health_flags": [
+        "unchecked"
+      ]
+    },
+    {
       "id": "voxtmini",
       "name": "VoxtMini",
       "repository": "https://github.com/hehehai/VoxtMini",
