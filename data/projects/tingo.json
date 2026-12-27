@@ -1,0 +1,48 @@
+{
+  "id": "tingo",
+  "name": "Tingo (听过)",
+  "repository": "https://github.com/tancheng33/tingo",
+  "description": "Tingo transcribes Mandarin and English meetings locally, separates speakers and links action items to the original audio.",
+  "category": "applications",
+  "use_cases": [
+    "serve-models"
+  ],
+  "platforms": [
+    "macos"
+  ],
+  "hardware": [
+    "apple-silicon"
+  ],
+  "local_mode": "local",
+  "compatibility": [
+    "The desktop engine runs X-ASR zh-en with sherpa-onnx.",
+    "A local Ollama model can turn the transcript into minutes."
+  ],
+  "limitations": [
+    "The desktop app downloads about 645 MB of speech models before offline transcription. X-ASR zh-en, Silero VAD and CAM++ weights have separate upstream terms.",
+    "Mac support starts at macOS 13 on Apple silicon. Capturing both sides of a call requires macOS 15 or later, microphone access and Screen & System Audio Recording permission.",
+    "The unsigned installer targets x64 Windows 10 version 1809 or later and Windows 11. Only macOS was tested on physical hardware for this entry.",
+    "The desktop server listens on loopback. The project reports no analytics or telemetry. The app checks GitHub for updates.",
+    "Offline minutes need a separate local language model. Selecting a cloud model sends transcript text, including names, to that provider.",
+    "Speaker labels may need correction. Voice memory is off by default. Get consent before saving a voice and verify name suggestions against the audio. Deleting a meeting keeps saved voice profiles."
+  ],
+  "license": {
+    "spdx": "MIT",
+    "url": "https://raw.githubusercontent.com/tancheng33/tingo/d52a2df1ffb8b4dcc3d9b7a9e327680f8480828b/LICENSE"
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/tancheng33/tingo/d52a2df1ffb8b4dcc3d9b7a9e327680f8480828b/README.md",
+      "note": "Desktop setup, local transcription, speaker labels, playback, Ollama, permissions, voice memory and privacy."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/tancheng33/tingo/d52a2df1ffb8b4dcc3d9b7a9e327680f8480828b/app/engine/src/models.rs",
+      "note": "Speech recognition, voice activity detection and speaker embedding model downloads."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/tancheng33/tingo/d52a2df1ffb8b4dcc3d9b7a9e327680f8480828b/app/engine/src/update.rs",
+      "note": "GitHub release and update manifest requests."
+    }
+  ],
+  "last_reviewed": "2026-12-26"
+}
