@@ -1,0 +1,40 @@
+{
+  "id": "voltip-with-tinyasr",
+  "name": "Voltip with TinyASR",
+  "repository": "https://github.com/sma-abyar/voltip",
+  "description": "Independent fork of Voltip (sunerpy/voltip) with a native TinyASR engine: offline desktop dictation on CPU, live preview bubble, and text inserted at the cursor after a pause.",
+  "category": "applications",
+  "use_cases": [
+    "serve-models"
+  ],
+  "platforms": [
+    "windows",
+    "linux",
+    "macos"
+  ],
+  "hardware": [
+    "cpu"
+  ],
+  "local_mode": "local",
+  "compatibility": [
+    "Runs TinyASR speech recognition locally on the CPU in the Voltip desktop app (Windows, Linux, macOS) with no account, API key or discrete GPU in local mode.",
+    "Imports compatible TinyASR models (.tzf/.tzf.gz) by file or link after a Check step; a Persian/English model (~32 MB) is ready to download in Speech models, and the model's Silero VAD file is required.",
+    "Maintainer disclosure: independent fork of sunerpy/voltip by sma-abyar; the fork's contribution is the TinyASR integration and model import. TinyASR is by dkaraush (GPL-3.0); Shenava Rizeh models are by Reza2kn."
+  ],
+  "limitations": [
+    "Models download separately from the app (about 30-32 MB each); first use needs the internet once.",
+    "Dictation uses a live preview and inserts finished text at the cursor after a pause; it does not rewrite already-inserted text in real time.",
+    "Independent builds are not publisher-signed; OS first-launch warnings may appear and the release SHA256SUMS should be verified."
+  ],
+  "license": {
+    "spdx": "AGPL-3.0",
+    "url": "https://raw.githubusercontent.com/sma-abyar/voltip/0b5f4236c6d650ba69a4ca28e1387549959eed18/LICENSE"
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/sma-abyar/voltip/0b5f4236c6d650ba69a4ca28e1387549959eed18/README.md",
+      "note": "Fork disclosure, TinyASR model import, offline CPU dictation, platforms and third-party credits (dkaraush/TinyASR GPL-3.0, Reza2kn Shenava Rizeh)."
+    }
+  ],
+  "last_reviewed": "2026-12-28"
+}
