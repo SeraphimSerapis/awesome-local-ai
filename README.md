@@ -61,6 +61,7 @@ commit date, last push, archived or disabled flags, and redirects). See
   [TensorFold](#project-tensorfold),
   [Tingo (听过)](#project-tingo),
   [vLLM Windows Build](#project-vllm-windows-build),
+  [Voltip with TinyASR](#project-voltip-with-tinyasr),
   [VoxtMini](#project-voxtmini)
 - **Connect a coding agent to a local model:**
   [DeepSeek Harness](#project-deepseek-harness),
@@ -459,8 +460,8 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
 | <a id="project-threadshelf"></a>[ThreadShelf](https://github.com/ChrystianSchutz/ThreadShelf) | Index ChatGPT, Claude, Google AI Studio, OpenRouter, LM Studio and Grok exports locally for semantic and exact search, then continue old threads with local GGUF models. | Local | Linux, macOS, Windows | CPU | [MIT](https://raw.githubusercontent.com/ChrystianSchutz/ThreadShelf/f13b721561305c3b040dc701ce86553ec36c4447/LICENSE) | 2026-12-10; [JSON](data/projects/threadshelf.json) |
 | <a id="project-tingo"></a>[Tingo (听过)](https://github.com/tancheng33/tingo) | Tingo transcribes Mandarin and English meetings locally, separates speakers and links action items to the original audio. | Local | macOS | Apple Silicon | [MIT](https://raw.githubusercontent.com/tancheng33/tingo/d52a2df1ffb8b4dcc3d9b7a9e327680f8480828b/LICENSE) | **Not checked yet**; [JSON](data/projects/tingo.json) |
 | <a id="project-uniquechat"></a>[UniqueChat](https://github.com/uniqueopensource/uniquechat) | Local Python chat app for downloaded Hugging Face models, with a browser interface for text and image attachments. | Local | Not recorded | Not recorded | [MIT](https://raw.githubusercontent.com/uniqueopensource/uniquechat/7127c3faca62b9a80b64dc22d4d4ae6d839fb844/LICENSE) | 2026-12-15; [JSON](data/projects/uniquechat.json) |
+| <a id="project-voltip-with-tinyasr"></a>[Voltip with TinyASR](https://github.com/sma-abyar/voltip) | Desktop fork of Voltip that runs TinyASR on the CPU, previews dictation and inserts finished sentences at the cursor after a pause. | Local | Windows | CPU | [AGPL-3.0-or-later](https://raw.githubusercontent.com/sma-abyar/voltip/0b5f4236c6d650ba69a4ca28e1387549959eed18/LICENSE) | **Not checked yet**; [JSON](data/projects/voltip-with-tinyasr.json) |
 | <a id="project-voxtmini"></a>[VoxtMini](https://github.com/hehehai/VoxtMini) | macOS voice input: press a shortcut in any app, speak, and local Qwen3-ASR models on MLX (Whisper experimental) type, translate or rewrite the text at your cursor. | Local | macOS | Apple Silicon | [Apache-2.0](https://raw.githubusercontent.com/hehehai/VoxtMini/50cb2cc85169aea88032185db2917e91e3d04bdd/LICENSE) | 2026-12-20; [JSON](data/projects/voxtmini.json) |
-| <a id="project-voltip-with-tinyasr"></a>[Voltip with TinyASR](https://github.com/sma-abyar/voltip) | Independent fork of Voltip (sunerpy/voltip) with a native TinyASR engine: offline desktop dictation on CPU, live preview bubble, and text inserted at the cursor after a pause. | Local | Windows, Linux, macOS | CPU | [AGPL-3.0](https://raw.githubusercontent.com/sma-abyar/voltip/0b5f4236c6d650ba69a4ca28e1387549959eed18/LICENSE) | 2026-12-28; [JSON](data/projects/voltip-with-tinyasr.json) |
 
 <details>
 <summary>Compatibility, limitations, and review notes</summary>
@@ -568,6 +569,17 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
     - The local HTTP server binds to fixed port 7860, limits each request body to 36 MiB, including encoded attachments, and accepts at most 101 message entries (including user and assistant entries).
     - History and attachments are stored by the local browser. Custom model code, GGUF and image-generation models are not supported.
     - The starter weights are Apache-2.0; downloaded models retain their own license and notice terms.
+
+- **Voltip with TinyASR**, reviewed 2026-12-29; repository not checked yet; [record](data/projects/voltip-with-tinyasr.json)
+  - **Compatibility:**
+    - Tested file transcription on Windows x64 using two CPU threads. Linux x64 and Apple silicon builds are available but not tagged as tested here.
+    - The Speech models panel accepts compatible .tzf and .tzf.gz files from disk or a link. The Persian/English model and Silero VAD together download about 32 MB.
+    - Local dictation does not require an account, API key or discrete GPU.
+  - **Limitations:**
+    - Select an on-device model and turn off cloud fallbacks and AI polish for offline use. The app can also use online providers.
+    - Microphone access is needed for dictation. History is stored locally and can be disabled. Update checks and other network activity were not audited.
+    - Models are separate downloads and have their own terms. Language support varies by model. The live preview can change before insertion.
+    - Fork builds are unsigned or ad hoc signed. Compare the package hash with the release checksums before installation.
 
 - **VoxtMini**, reviewed 2026-11-25; default-branch commit 2026-12-20, push 2026-12-23; [record](data/projects/voxtmini.json)
   - **Compatibility:**
