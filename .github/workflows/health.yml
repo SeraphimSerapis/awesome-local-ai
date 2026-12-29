@@ -74,5 +74,20 @@ jobs:
           run_id="$(gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/checks.yml/dispatches" \
             -f ref=automation/catalog-health -F return_run_details=true --jq '.workflow_run_id')"
           [[ "$run_id" =~ ^[0-9]+$ ]] || { echo "Missing CI run ID; leaving PR for review."; exit 1; }
-          gh run watch "$run_id" --exit-status --interval 5
+          watch_ok=false
+          for attempt in $(seq 1 12); do
+            if gh run watch "$run_id" --exit-status --interval 5; then
+              watch_ok=true
+              break
+            fi
+            run_status="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id?exclude_pull_requests=true" --jq '.status' 2>/dev/null || true)"
+            if [[ "$run_status" == "completed" ]]; then
+              exit 1
+            fi
+            if [[ "$attempt" -lt 12 ]]; then
+              echo "Waiting for CI run $run_id (status: ${run_status:-unavailable}; attempt $attempt/12)..."
+              sleep 5
+            fi
+          done
+          [[ "$watch_ok" == "true" ]] || { echo "Timed out watching CI run $run_id; leaving PR for review."; exit 1; }
           HEALTH_CI_RUN_ID="$run_id" python scripts/merge_health.py --verify-only
