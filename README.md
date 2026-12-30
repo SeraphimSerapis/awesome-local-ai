@@ -48,6 +48,7 @@ commit date, last push, archived or disabled flags, and redirects). See
   [EIE — Elyne Inference Engine](#project-eie),
   [Kapitsa](#project-kapitsa),
   [Live Translator](#project-live-translator),
+  [mimi](#project-mimi),
   [mlx-serve](#project-mlx-serve),
   [Off Grid AI](#project-off-grid-ai),
   [oMLX](#project-omlx),
@@ -66,6 +67,7 @@ commit date, last push, archived or disabled flags, and redirects). See
   [DeepSeek Harness](#project-deepseek-harness),
   [DwarfStar / ds4](#project-dwarfstar),
   [Kapitsa](#project-kapitsa),
+  [mimi](#project-mimi),
   [mlx-serve](#project-mlx-serve),
   [Oh My Pi](#project-oh-my-pi),
   [oMLX](#project-omlx),
@@ -97,6 +99,7 @@ commit date, last push, archived or disabled flags, and redirects). See
   [EIE — Elyne Inference Engine](#project-eie),
   [Kapitsa](#project-kapitsa),
   [Knovum](#project-knovum),
+  [mimi](#project-mimi),
   [mlx-serve](#project-mlx-serve),
   [Off Grid AI](#project-off-grid-ai),
   [oMLX](#project-omlx),
@@ -454,6 +457,7 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
 | <a id="project-contemplative-agent"></a>[Contemplative Agent](https://github.com/shimo4228/contemplative-agent) | Run an autonomous agent on a local LLM through Ollama that posts on Moltbook, logs every action, and stages changes to its own prompts for a person to adopt or reject. | Client | macOS | Apple Silicon | [MIT](https://raw.githubusercontent.com/shimo4228/contemplative-agent/6d6411ef21afffd8aecb8af179106ca59feb350a/LICENSE) | 2026-12-26; [JSON](data/projects/contemplative-agent.json) |
 | <a id="project-knovum"></a>[Knovum](https://github.com/madebyzan/knovum) | Desktop knowledge workspace where notes, PDFs and recordings are indexed on device and answers cite the page, paragraph or timestamp. | Local | macOS | Apple Silicon | [MIT](https://raw.githubusercontent.com/madebyzan/knovum/67abd73cdb7f451183bcc4f7d9ea743d61b2f006/LICENSE) | 2026-12-28; [JSON](data/projects/knovum.json) |
 | <a id="project-live-translator"></a>[Live Translator](https://github.com/umutcetinkaya/live-translator) | Mac menu bar app that shows live translated subtitles for any system audio, translating on-device with TranslateGemma through MLX and optionally reading them aloud. | Local | macOS | Apple Silicon | [MIT](https://raw.githubusercontent.com/umutcetinkaya/live-translator/2708f8dd81f014fa811e4d98abdbf863efed2356/LICENSE) | 2026-12-28; [JSON](data/projects/live-translator.json) |
+| <a id="project-mimi"></a>[mimi](https://github.com/imi4u36d/mimi) | Mac local LLM console that installs and orchestrates Splash, oMLX, MTPLX and MLX-Serve, shares model weights across engines, and serves OpenAI and Claude APIs locally. | Local | macOS | Apple Silicon | [MIT](https://raw.githubusercontent.com/imi4u36d/mimi/53196750721d8d10f9058b26cf0f41ba5a4cadc2/LICENSE) | **Not checked yet**; [JSON](data/projects/mimi.json) |
 | <a id="project-off-grid-ai"></a>[Off Grid AI](https://github.com/off-grid-ai/OGAD) | Desktop app for local chat with text and vision models, image generation, speech-to-text and text-to-speech, plus a local OpenAI-compatible API. | Local | macOS, Windows, Linux | Apple Silicon, CPU | [AGPL-3.0-only](https://raw.githubusercontent.com/off-grid-ai/OGAD/312b8f45ef6afdd2bff3f7be130b4d0a23124bc8/LICENSE) | 2026-12-28; [JSON](data/projects/off-grid-ai.json) |
 | <a id="project-plainsay"></a>[Plainsay](https://github.com/conrader/plainsay) | Native macOS menu bar dictation app for Apple Silicon that transcribes speech on device with WhisperKit or FluidAudio Parakeet and inserts text at the cursor. | Local | macOS | Apple Silicon | [MIT](https://raw.githubusercontent.com/conrader/plainsay/c1fad8da6491c3953ca0eb75f5b3f6c9af814bc6/LICENSE) | 2026-12-13; [JSON](data/projects/plainsay.json) |
 | <a id="project-threadshelf"></a>[ThreadShelf](https://github.com/ChrystianSchutz/ThreadShelf) | Index ChatGPT, Claude, Google AI Studio, OpenRouter, LM Studio and Grok exports locally for semantic and exact search, then continue old threads with local GGUF models. | Local | Linux, macOS, Windows | CPU | [MIT](https://raw.githubusercontent.com/ChrystianSchutz/ThreadShelf/f13b721561305c3b040dc701ce86553ec36c4447/LICENSE) | 2026-12-10; [JSON](data/projects/threadshelf.json) |
@@ -508,6 +512,17 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
     - Apple speech recognition runs on-device only for languages whose dictation model is installed; other languages use Apple's servers.
     - The first run downloads 2.2 to 6.7 GB of model weights, which follow the Gemma Terms of Use.
     - Needs the Screen and System Audio Recording permission.
+
+- **mimi**, reviewed 2026-12-30; repository not checked yet; [record](data/projects/mimi.json)
+  - **Compatibility:**
+    - Installs and updates Splash, oMLX, MTPLX and MLX-Serve runtimes in-app, assigns their ports automatically, and shares one copy of model weights across engines.
+    - Serves OpenAI chat completions and Claude messages APIs from one loopback-only local gateway port, starting the matching engine when a request needs it.
+    - Ships a stdio MCP server (mimi mcp) exposing status, metrics, engine start/stop and model switching to agents such as Claude Code and Codex.
+  - **Limitations:**
+    - Apple Silicon only, on macOS 12.0 or newer; no Intel, Windows or Linux build.
+    - Release builds are ad-hoc signed and not Apple-notarized, so Gatekeeper may require a first-launch confirmation in Finder or Privacy & Security settings.
+    - Engine runtimes and model weights are downloaded on demand rather than bundled with the app; downloaded models keep their own upstream licenses.
+    - The local gateway listens on loopback only and does not check API keys, so any local process can call it; exposing it beyond the machine needs a reverse proxy the user sets up.
 
 - **Off Grid AI**, reviewed 2026-11-18; last commit 2026-12-28; [record](data/projects/off-grid-ai.json)
   - **Compatibility:**
