@@ -570,15 +570,16 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
     - History and attachments are stored by the local browser. Custom model code, GGUF and image-generation models are not supported.
     - The starter weights are Apache-2.0; downloaded models retain their own license and notice terms.
 
-- **Voltip with TinyASR**, reviewed 2026-12-29; repository not checked yet; [record](data/projects/voltip-with-tinyasr.json)
+- **Voltip with TinyASR**, reviewed 2026-12-30; repository not checked yet; [record](data/projects/voltip-with-tinyasr.json)
   - **Compatibility:**
     - Tested file transcription on Windows x64 using two CPU threads. Linux x64 and Apple silicon builds are available but not tagged as tested here.
     - The Speech models panel accepts compatible .tzf and .tzf.gz files from disk or a link. The Persian/English model and Silero VAD together download about 32 MB.
     - Local dictation does not require an account, API key or discrete GPU.
   - **Limitations:**
     - Select an on-device model and turn off cloud fallbacks and AI polish for offline use. The app can also use online providers.
-    - Microphone access is needed for dictation. History is stored locally and can be disabled. Update checks and other network activity were not audited.
-    - Models are separate downloads and have their own terms. Language support varies by model. The live preview can change before insertion.
+    - Microphone access is needed for dictation. Text injection requires Accessibility permission on macOS. On pure Wayland, bind a compositor shortcut to \`voltip-desktop --toggle\` because global hotkeys are unavailable. History is stored locally and can be disabled. Update checks and other network activity were not audited.
+    - Models are separate downloads with their own terms. Google MedASR is optional, is not downloaded by default, and requires acceptance of Google's Health AI Developer Foundations (HAI-DEF) Terms of Use before download. Language support varies by model. The live preview can change before insertion.
+    - The workspace is licensed under AGPL-3.0-or-later. Vendored TinyASR (\`vendor/tinyasr\`) and its upstream model weights are licensed under GPL-3.0-or-later.
     - Fork builds are unsigned or ad hoc signed. Compare the package hash with the release checksums before installation.
 
 - **VoxtMini**, reviewed 2026-11-25; default-branch commit 2026-12-20, push 2026-12-23; [record](data/projects/voxtmini.json)
