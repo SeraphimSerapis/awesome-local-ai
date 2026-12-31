@@ -1,0 +1,41 @@
+{
+  "id": "mimi",
+  "name": "mimi",
+  "repository": "https://github.com/imi4u36d/mimi",
+  "description": "Mac local LLM console that installs and orchestrates Splash, oMLX, MTPLX and MLX-Serve, shares model weights across engines, and serves OpenAI and Claude APIs locally.",
+  "category": "applications",
+  "use_cases": [
+    "serve-models",
+    "chat-with-models",
+    "use-local-agents"
+  ],
+  "platforms": [
+    "macos"
+  ],
+  "hardware": [
+    "apple-silicon"
+  ],
+  "local_mode": "local",
+  "compatibility": [
+    "Installs and updates Splash, oMLX, MTPLX and MLX-Serve runtimes in-app, assigns their ports automatically, and shares one copy of model weights across engines.",
+    "Serves OpenAI chat completions and Claude messages APIs from one loopback-only local gateway port, starting the matching engine when a request needs it.",
+    "Ships a stdio MCP server (mimi mcp) exposing status, metrics, engine start/stop and model switching to agents such as Claude Code and Codex."
+  ],
+  "limitations": [
+    "Apple Silicon only, on macOS 12.0 or newer; no Intel, Windows or Linux build.",
+    "Release builds are ad-hoc signed and not Apple-notarized, so Gatekeeper may require a first-launch confirmation in Finder or Privacy & Security settings.",
+    "Engine runtimes and model weights are downloaded on demand rather than bundled with the app; downloaded models keep their own upstream licenses.",
+    "The local gateway listens on loopback only and does not check API keys, so any local process can call it; exposing it beyond the machine needs a reverse proxy the user sets up."
+  ],
+  "license": {
+    "spdx": "MIT",
+    "url": "https://raw.githubusercontent.com/imi4u36d/mimi/53196750721d8d10f9058b26cf0f41ba5a4cadc2/LICENSE"
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/imi4u36d/mimi/53196750721d8d10f9058b26cf0f41ba5a4cadc2/README.en.md",
+      "note": "Four in-app engines with shared weights, model downloads and chat, OpenAI and Claude gateway on loopback, stdio MCP server, Apple Silicon and macOS 12+ requirements, ad-hoc signing without notarization, and on-demand runtime downloads."
+    }
+  ],
+  "last_reviewed": "2026-12-30"
+}
