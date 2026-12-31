@@ -2680,6 +2680,80 @@
       "health_flags": []
     },
     {
+      "id": "voltip-with-tinyasr",
+      "name": "Voltip with TinyASR",
+      "repository": "https://github.com/sma-abyar/voltip",
+      "description": "Desktop fork of Voltip that runs TinyASR on the CPU, previews dictation and inserts finished sentences at the cursor after a pause.",
+      "category": "applications",
+      "use_cases": [
+        "serve-models"
+      ],
+      "platforms": [
+        "windows"
+      ],
+      "hardware": [
+        "cpu"
+      ],
+      "local_mode": "local",
+      "compatibility": [
+        "Tested file transcription on Windows x64 using two CPU threads. Linux x64 and Apple silicon builds are available but not tagged as tested here.",
+        "The Speech models panel accepts compatible .tzf and .tzf.gz files from disk or a link. The Persian/English model and Silero VAD together download about 32 MB.",
+        "Local dictation does not require an account, API key or discrete GPU."
+      ],
+      "limitations": [
+        "Select an on-device model and turn off cloud fallbacks and AI polish for offline use. The app can also use online providers.",
+        "Microphone access is needed for dictation. Text injection requires Accessibility permission on macOS. On pure Wayland, bind a compositor shortcut to `voltip-desktop --toggle` because global hotkeys are unavailable. History is stored locally and can be disabled. Update checks and other network activity were not audited.",
+        "Models are separate downloads with their own terms. Google MedASR is optional, is not downloaded by default, and requires acceptance of Google's Health AI Developer Foundations (HAI-DEF) Terms of Use before download. Language support varies by model. The live preview can change before insertion.",
+        "The workspace is licensed under AGPL-3.0-or-later. Vendored TinyASR (`vendor/tinyasr`) and its upstream model weights are licensed under GPL-3.0-or-later.",
+        "Fork builds are unsigned or ad hoc signed. Compare the package hash with the release checksums before installation."
+      ],
+      "license": {
+        "spdx": "AGPL-3.0-or-later",
+        "url": "https://raw.githubusercontent.com/sma-abyar/voltip/0b5f4236c6d650ba69a4ca28e1387549959eed18/LICENSE"
+      },
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/sma-abyar/voltip/0b5f4236c6d650ba69a4ca28e1387549959eed18/README.md",
+          "note": "Fork attribution, model import instructions, local inference, Windows test, privacy settings and release platforms."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/sma-abyar/voltip/0b5f4236c6d650ba69a4ca28e1387549959eed18/Cargo.toml",
+          "note": "Workspace license declaration."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/sma-abyar/voltip/0b5f4236c6d650ba69a4ca28e1387549959eed18/crates/voltip-asr-local/src/catalogue.rs",
+          "note": "TinyASR model files, download sizes and Silero VAD dependency."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/sma-abyar/voltip/0b5f4236c6d650ba69a4ca28e1387549959eed18/crates/voltip-asr-local/src/tiny.rs",
+          "note": "Native TinyASR recognition and streaming implementation."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/sma-abyar/voltip/0b5f4236c6d650ba69a4ca28e1387549959eed18/vendor/tinyasr/README.md",
+          "note": "Vendored TinyASR and its upstream model weights are licensed under GPL-3.0-or-later."
+        }
+      ],
+      "last_reviewed": "2026-12-30",
+      "record_path": "data/projects/voltip-with-tinyasr.json",
+      "labels": {
+        "category": "Applications and model management",
+        "local_mode": "Local workload",
+        "use_cases": [
+          "Run a model on my hardware"
+        ],
+        "platforms": [
+          "Windows"
+        ],
+        "hardware": [
+          "CPU"
+        ]
+      },
+      "health": null,
+      "health_flags": [
+        "unchecked"
+      ]
+    },
+    {
       "id": "voxtmini",
       "name": "VoxtMini",
       "repository": "https://github.com/hehehai/VoxtMini",
