@@ -602,6 +602,7 @@ Mode: **Local** runs the main AI workload locally; **Client** connects to a sepa
 | Project | Summary | Mode | Platforms | Hardware | License | Activity |
 | --- | --- | --- | --- | --- | --- | --- |
 | <a id="project-clickhouse-loom"></a>[ClickHouse Loom](https://github.com/ClickHouse/loom) | Self-hosted MCP server for shared agent memory, cited document retrieval and code intelligence, with local embedding and LLM options. | Client | Not recorded | Not recorded | [Apache-2.0](https://raw.githubusercontent.com/ClickHouse/loom/06544c04c9466a8d9f9c7c40f27fa30063f55792/LICENSE) | 2026-12-28; [JSON](data/projects/clickhouse-loom.json) |
+| [Artificial Persona Local](https://github.com/Artificial-Persona/artificial-persona-local) | MIT local-first MCP persona server storing isolated `AGENTS.md`, `SKILL.md` skills, workspace files, and private notes on disk with no account or cloud dependency. | | | | | |
 | <a id="project-cocoindex-code"></a>[CocoIndex Code (ccc)](https://github.com/cocoindex-io/cocoindex-code) | Semantic code search for coding agents that embeds Tree-sitter code chunks into sqlite-vec with a local or Ollama model, served as a CLI, skill and stdio MCP server. | Client | Not recorded | Not recorded | [Apache-2.0](https://raw.githubusercontent.com/cocoindex-io/cocoindex-code/e1c6636a046cb7cd1ff697ea72eb336043a4a4a6/LICENSE) | 2026-12-23; [JSON](data/projects/cocoindex-code.json) |
 
 <details>
